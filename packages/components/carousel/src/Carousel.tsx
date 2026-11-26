@@ -62,6 +62,8 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
 
     // Unwrapped start index: while a loop wraps it sits on a clone, outside [0, count - 1].
     const [position, setPosition] = useState(0);
+    // Mirrors `position` synchronously, so two calls in one tick see each other's move.
+    const positionRef = useRef(0);
     const [isRepositioning, setIsRepositioning] = useState(false);
     const trackRef = useRef<HTMLDivElement>(null);
     const transitionTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -70,15 +72,21 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
 
     const index = count === 0 ? 0 : mod(position, count);
 
+    const place = useCallback((target: number): void => {
+      positionRef.current = target;
+      setPosition(target);
+    }, []);
+
     const moveTo = useCallback(
       (target: number): void => {
-        if (count === 0 || isWrapping.current || target === position) {
+        const from = positionRef.current;
+        if (count === 0 || isWrapping.current || target === from) {
           return;
         }
         const targetIndex = mod(target, count);
         const wraps = target < 0 || target >= count;
-        beforeChange?.(index, targetIndex);
-        setPosition(target);
+        beforeChange?.(mod(from, count), targetIndex);
+        place(target);
         isWrapping.current = wraps;
         if (transitionTimer.current) {
           clearTimeout(transitionTimer.current);
@@ -87,12 +95,12 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
           if (wraps) {
             isWrapping.current = false;
             setIsRepositioning(true);
-            setPosition(targetIndex);
+            place(targetIndex);
           }
           afterChange?.(targetIndex);
         }, TRANSITION_MS);
       },
-      [count, position, index, beforeChange, afterChange],
+      [count, place, beforeChange, afterChange],
     );
 
     const goTo = useCallback(
@@ -103,13 +111,14 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
 
     const stepBy = useCallback(
       (delta: number): void => {
+        const target = positionRef.current + delta;
         if (loops) {
-          moveTo(position + delta);
+          moveTo(target);
           return;
         }
-        goTo(position + delta);
+        goTo(target);
       },
-      [loops, moveTo, goTo, position],
+      [loops, moveTo, goTo],
     );
 
     const next = useCallback((): void => stepBy(step), [stepBy, step]);
@@ -132,13 +141,13 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
       }
       const maxStart = Math.max(0, lastStart);
       if (position < 0 || position > maxStart) {
-        setPosition(
+        place(
           infinite && count > 0
             ? mod(position, count)
             : clamp(position, 0, maxStart),
         );
       }
-    }, [position, lastStart, infinite, count]);
+    }, [position, lastStart, infinite, count, place]);
 
     // A change in clones shifts the track offset; move there without animating.
     useLayoutEffect(() => {
@@ -175,30 +184,47 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
     const activePage = clamp(Math.round(index / step), 0, pageCount - 1);
     const showDots = dots && count > visible;
 
-    const isInView = (slideIndex: number): boolean =>
-      loops
-        ? mod(slideIndex - index, count) < visible
-        : slideIndex >= index && slideIndex < index + visible;
+    // Track slots: clones of the last slides, the real slides, clones of the first slides.
+    const offset = position + cloneCount;
+    const slotCount = count + 2 * cloneCount;
+    const isSlotInView = (slot: number): boolean =>
+      slot >= offset && slot < offset + visible;
 
-    const renderClone = (sourceIndex: number, key: string): ReactNode => (
-      <S.Slide
-        key={key}
-        className="ds-carousel-slide ds-carousel-slide-clone"
-        $effect={effect}
-        $active={false}
-        $slidesToShow={visible}
-        aria-hidden
-      >
-        {slides[sourceIndex]}
-      </S.Slide>
-    );
+    // Focus in an off-screen slot scrolls the clipped list out from under the track. Set as a
+    // DOM attribute: React 18 has no `inert` prop and React 19 reads `inert=""` as false.
+    useLayoutEffect(() => {
+      Array.from(trackRef.current?.children ?? []).forEach((slot, i) => {
+        slot.toggleAttribute('inert', !isSlotInView(i));
+      });
+    });
 
-    const clonesBefore = Array.from({ length: cloneCount }, (_, i) =>
-      renderClone(mod(i - cloneCount, count), `clone-before-${i}`),
-    );
-    const clonesAfter = Array.from({ length: cloneCount }, (_, i) =>
-      renderClone(mod(i, count), `clone-after-${i}`),
-    );
+    const renderSlide = (slot: number): ReactNode => {
+      const realIndex = slot - cloneCount;
+      const isClone = realIndex < 0 || realIndex >= count;
+      const inView = isSlotInView(slot);
+      let key: string | number = realIndex;
+      if (realIndex < 0) {
+        key = `clone-before-${slot}`;
+      } else if (realIndex >= count) {
+        key = `clone-after-${realIndex - count}`;
+      }
+      return (
+        <S.Slide
+          key={key}
+          className={cx(
+            'ds-carousel-slide',
+            isClone && 'ds-carousel-slide-clone',
+            inView && 'ds-carousel-slide-active',
+          )}
+          $effect={effect}
+          $active={!isClone && realIndex === index}
+          $slidesToShow={visible}
+          aria-hidden={!inView}
+        >
+          {slides[mod(realIndex, count)]}
+        </S.Slide>
+      );
+    };
 
     return (
       <S.Root className={cx('ds-carousel', className)} style={style}>
@@ -207,30 +233,11 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
             ref={trackRef}
             className="ds-carousel-track"
             $effect={effect}
-            $offset={position + cloneCount}
+            $offset={offset}
             $slidesToShow={visible}
             $animate={!isRepositioning}
           >
-            {clonesBefore}
-            {slides.map((child, i) => {
-              const isActive = isInView(i);
-              return (
-                <S.Slide
-                  key={i}
-                  className={cx(
-                    'ds-carousel-slide',
-                    isActive && 'ds-carousel-slide-active',
-                  )}
-                  $effect={effect}
-                  $active={i === index}
-                  $slidesToShow={visible}
-                  aria-hidden={!isActive}
-                >
-                  {child}
-                </S.Slide>
-              );
-            })}
-            {clonesAfter}
+            {Array.from({ length: slotCount }, (_, slot) => renderSlide(slot))}
           </S.Track>
         </S.List>
         {showDots && (

@@ -204,11 +204,15 @@ Exposed via `ref`; mirrors antd's `CarouselRef`. `index` wraps modulo the slide 
 - **`ds-carousel-*` class hooks only** — no antd / slick classes. Target the root
   `.ds-carousel`, then `.ds-carousel-list` → `.ds-carousel-track`, slides
   `.ds-carousel-slide` (+ `.ds-carousel-slide-active` on the visible one(s)), and dots
-  `.ds-carousel-dots` → `.ds-carousel-dot` (+ `.ds-carousel-dot-active`).
+  `.ds-carousel-dots` → `.ds-carousel-dot` (+ `.ds-carousel-dot-active`). Slides outside
+  the visible window are `aria-hidden` and `inert`, so their controls cannot take focus.
 - **Infinite loop** — with `infinite` and `scrollx`, `next()` / `prev()` / autoplay keep
   sliding the same way past the last or first slide instead of rewinding. The track holds
-  hidden copies of the edge slides (`.ds-carousel-slide.ds-carousel-slide-clone`,
-  `aria-hidden`); count real slides with `.ds-carousel-slide:not(.ds-carousel-slide-clone)`.
+  copies of the edge slides (`.ds-carousel-slide.ds-carousel-slide-clone`); count real
+  slides with `.ds-carousel-slide:not(.ds-carousel-slide-clone)`. In a multi-slide view a
+  clone can sit in the visible window, and then it is the one marked active, while the real
+  slide it copies is off-screen. Each clone mounts its own copy of the slide content, so
+  avoid duplicate `id`s and side effects on mount (fetches, impression tracking) in slides.
   Dots and `goTo(index)` jump straight to the target.
 - **Multi-slide** — the track translates by `slidesToShow`-wide steps and the
   list clips with `overflow: hidden`; each slide is `100 / slidesToShow %` wide.

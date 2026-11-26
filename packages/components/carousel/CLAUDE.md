@@ -45,9 +45,10 @@ No LESS, no antd. Pure styled-components + `var(--ds-*)` design tokens.
 `ds-carousel-*` only (no antd/slick classes — this is a new component, nothing legacy depends on them):
 - root `ds-carousel`
 - `ds-carousel-list` → `ds-carousel-track`
-- slides `ds-carousel-slide` (+ `ds-carousel-slide-active` on the visible one(s))
-- loop clones `ds-carousel-slide ds-carousel-slide-clone` (infinite `scrollx` only; `aria-hidden`, never active) —
-  count real slides with `.ds-carousel-slide:not(.ds-carousel-slide-clone)`
+- slides `ds-carousel-slide` (+ `ds-carousel-slide-active` on whatever sits in the visible track slots, real
+  slide or clone); every slide outside those slots is `aria-hidden` and carries the `inert` attribute
+- loop clones `ds-carousel-slide ds-carousel-slide-clone` (infinite `scrollx` only) — count real slides with
+  `.ds-carousel-slide:not(.ds-carousel-slide-clone)`
 - dots `ds-carousel-dots` → `ds-carousel-dot` (+ `ds-carousel-dot-active` on the current page)
 
 ## Implementation notes
@@ -63,7 +64,13 @@ No LESS, no antd. Pure styled-components + `var(--ds-*)` design tokens.
   sliding the same way; when the transition timer fires, the track jumps to the real slide the clone
   duplicates with `transition: none`, a layout effect forces a reflow, and the transition comes back on.
   Navigation is ignored while a wrap is in flight (≤500ms). `fade`, and `infinite` with too few slides to
-  scroll, wrap the index modulo without clones.
+  scroll, wrap the index modulo without clones. With `slidesToShow > 1` the carousel rests with clones on
+  screen (e.g. 5 slides, 3 shown, at slide 4: real 4, real 5, clone of 1), so active / `aria-hidden` /
+  `inert` are decided per track slot, never per real index. Each clone re-mounts its slide's content:
+  duplicate DOM ids, and mount effects run once per clone.
+- **inert** is set with `toggleAttribute` in a layout effect, not as a JSX prop: React 18 has no `inert`
+  prop and React 19 reads `inert=""` as false.
+- `position` is mirrored in `positionRef`, so two `next()` calls in one tick advance twice.
 - **fade** stacks slides absolutely; the active one is `position: relative` (so it drives height) and
   fades via `opacity`.
 - `beforeChange` fires from the navigation call, `afterChange` on a 500ms timer matching the CSS

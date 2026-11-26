@@ -20,6 +20,9 @@ const realSlides = (container: HTMLElement): NodeListOf<Element> =>
 const clones = (container: HTMLElement): NodeListOf<Element> =>
   container.querySelectorAll('.ds-carousel-slide-clone');
 
+const allSlides = (container: HTMLElement): Element[] =>
+  Array.from(container.querySelectorAll('.ds-carousel-slide'));
+
 const trackStyle = (container: HTMLElement): CSSStyleDeclaration =>
   window.getComputedStyle(
     container.querySelector('.ds-carousel-track') as HTMLElement,
@@ -200,13 +203,18 @@ describe('Carousel', () => {
       expect(realSlides(container)).toHaveLength(3);
       clones(container).forEach((clone) => {
         expect(clone.getAttribute('aria-hidden')).toBe('true');
+        expect(clone.hasAttribute('inert')).toBe(true);
         expect(clone.classList.contains('ds-carousel-slide-active')).toBe(false);
       });
-      expect(
-        Array.from(container.querySelectorAll('.ds-carousel-slide')).map(
-          (el) => el.textContent,
-        ),
-      ).toEqual(['B', 'C', 'A', 'B', 'C', 'A', 'B']);
+      expect(allSlides(container).map((el) => el.textContent)).toEqual([
+        'B',
+        'C',
+        'A',
+        'B',
+        'C',
+        'A',
+        'B',
+      ]);
     });
 
     it('should keep sliding forward from the last slide onto the first', () => {
@@ -278,10 +286,9 @@ describe('Carousel', () => {
       expect(trackOffset(container)).toBe(firstOffset);
     });
 
-    it('should fill a multi-slide view across the wrap', () => {
-      vi.useFakeTimers();
+    const renderMultiLoop = () => {
       const ref = createRef<CarouselRef>();
-      const { container } = renderWithProvider(
+      const utils = renderWithProvider(
         <Carousel ref={ref} dots={false} slidesToShow={3}>
           <div>1</div>
           <div>2</div>
@@ -290,13 +297,82 @@ describe('Carousel', () => {
           <div>5</div>
         </Carousel>,
       );
+      return { ref, ...utils };
+    };
+
+    it('should fill a multi-slide view across the wrap with clones', () => {
+      vi.useFakeTimers();
+      const { ref, container } = renderMultiLoop();
 
       expect(clones(container)).toHaveLength(8);
 
       act(() => ref.current?.goTo(4));
       settle();
-      expect(activeTexts(container)).toEqual(['1', '2', '5']);
+      const active = Array.from(
+        container.querySelectorAll('.ds-carousel-slide-active'),
+      );
+      expect(active.map((el) => el.textContent)).toEqual(['5', '1', '2']);
+      expect(
+        active.map((el) => el.classList.contains('ds-carousel-slide-clone')),
+      ).toEqual([false, true, true]);
     });
+
+    it('should mark only the slides in the visible slots as in view', () => {
+      vi.useFakeTimers();
+      const { ref, container } = renderMultiLoop();
+
+      act(() => ref.current?.goTo(3));
+      settle();
+
+      const slides = allSlides(container);
+      const inView = slides.filter((el) => !el.hasAttribute('inert'));
+      expect(inView.map((el) => el.textContent)).toEqual(['4', '5', '1']);
+      inView.forEach((el) => {
+        expect(el.classList.contains('ds-carousel-slide-active')).toBe(true);
+        expect(el.getAttribute('aria-hidden')).toBe('false');
+      });
+      slides
+        .filter((el) => el.hasAttribute('inert'))
+        .forEach((el) => {
+          expect(el.classList.contains('ds-carousel-slide-active')).toBe(false);
+          expect(el.getAttribute('aria-hidden')).toBe('true');
+        });
+
+      // The real first slide is off-screen to the left while its clone is shown.
+      const realFirst = realSlides(container)[0];
+      expect(realFirst.hasAttribute('inert')).toBe(true);
+    });
+
+    it('should apply two next() calls made in the same tick', () => {
+      vi.useFakeTimers();
+      const beforeChange = vi.fn();
+      const { ref, container } = renderLoop({ beforeChange });
+
+      act(() => {
+        ref.current?.next();
+        ref.current?.next();
+      });
+      expect(beforeChange.mock.calls).toEqual([
+        [0, 1],
+        [1, 2],
+      ]);
+
+      settle();
+      expect(activeText(container)).toBe('C');
+    });
+  });
+
+  it('should make the inactive slides inert when not looping', () => {
+    const { container } = renderWithProvider(
+      <Carousel effect="fade">
+        <div>A</div>
+        <div>B</div>
+      </Carousel>,
+    );
+
+    expect(
+      allSlides(container).map((el) => el.hasAttribute('inert')),
+    ).toEqual([false, true]);
   });
 
   it('should render no clones when not looping', () => {
