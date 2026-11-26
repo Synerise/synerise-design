@@ -30,7 +30,8 @@ export type CarouselProps = {
    */
   slidesToScroll?: number;
   /**
-   * Loop around at the ends. When `false`, navigation clamps to the first/last view.
+   * Loop around at the ends: with `scrollx`, `next()` / `prev()` keep sliding the same way onto the
+   * first / last slide. When `false`, navigation clamps to the first/last view.
    * @default true
    */
   infinite?: boolean;

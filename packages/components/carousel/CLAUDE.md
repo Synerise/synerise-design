@@ -37,7 +37,8 @@ No LESS, no antd. Pure styled-components + `var(--ds-*)` design tokens.
 
 ### `CarouselRef` (imperative handle)
 
-`{ goTo(index), next(), prev() }` — index wraps modulo slide count. Mirrors antd's `CarouselRef`.
+`{ goTo(index), next(), prev() }` — `goTo` index wraps modulo slide count and jumps straight to it;
+`next`/`prev` keep moving the same way past either end (see *Infinite loop*). Mirrors antd's `CarouselRef`.
 
 ### DOM / class hooks
 
@@ -45,19 +46,29 @@ No LESS, no antd. Pure styled-components + `var(--ds-*)` design tokens.
 - root `ds-carousel`
 - `ds-carousel-list` → `ds-carousel-track`
 - slides `ds-carousel-slide` (+ `ds-carousel-slide-active` on the visible one(s))
+- loop clones `ds-carousel-slide ds-carousel-slide-clone` (infinite `scrollx` only; `aria-hidden`, never active) —
+  count real slides with `.ds-carousel-slide:not(.ds-carousel-slide-clone)`
 - dots `ds-carousel-dots` → `ds-carousel-dot` (+ `ds-carousel-dot-active` on the current page)
 
 ## Implementation notes
 
-- **scrollx** translates the flex track by `-index * (100 / slidesToShow)%`; each slide is
+- **scrollx** translates the flex track by `-(position + cloneCount) * (100 / slidesToShow)%`; each slide is
   `100 / slidesToShow %` wide and the `List` clips with `overflow: hidden`. `next()`/`prev()` step by
   `slidesToScroll`. This covers multi-slide product strips (e.g. puib `CardWithSlider`: `slidesToShow`
   1–4, `slidesToScroll={1}`, `infinite={false}`, `dots={false}`, ref `next/prev` + `afterChange`).
-- **infinite=false** clamps navigation to `[0, count - slidesToShow]`; `infinite=true` wraps modulo.
+- **infinite=false** clamps navigation to `[0, count - slidesToShow]`.
+- **Infinite loop** (`infinite` + `scrollx` + `count > slidesToShow`): the track renders
+  `slidesToShow + slidesToScroll` clones of the last slides before the real ones and of the first slides
+  after them. `next()`/`prev()`/autoplay move an unwrapped `position` onto the clones, so the track keeps
+  sliding the same way; when the transition timer fires, the track jumps to the real slide the clone
+  duplicates with `transition: none`, a layout effect forces a reflow, and the transition comes back on.
+  Navigation is ignored while a wrap is in flight (≤500ms). `fade`, and `infinite` with too few slides to
+  scroll, wrap the index modulo without clones.
 - **fade** stacks slides absolutely; the active one is `position: relative` (so it drives height) and
   fades via `opacity`.
-- `afterChange` fires on a 500ms timer matching the CSS transition (cleared on unmount / re-trigger).
-- The active index is clamped if the slide count shrinks.
+- `beforeChange` fires from the navigation call, `afterChange` on a 500ms timer matching the CSS
+  transition (cleared on unmount / re-trigger).
+- The position is clamped (or wrapped) if the slide count shrinks.
 
 ## Key dependencies
 

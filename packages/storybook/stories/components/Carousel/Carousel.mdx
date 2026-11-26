@@ -205,7 +205,12 @@ Exposed via `ref`; mirrors antd's `CarouselRef`. `index` wraps modulo the slide 
   `.ds-carousel`, then `.ds-carousel-list` → `.ds-carousel-track`, slides
   `.ds-carousel-slide` (+ `.ds-carousel-slide-active` on the visible one(s)), and dots
   `.ds-carousel-dots` → `.ds-carousel-dot` (+ `.ds-carousel-dot-active`).
-- **Multi-slide** — the track translates by `-index * (100 / slidesToShow)%` and the
+- **Infinite loop** — with `infinite` and `scrollx`, `next()` / `prev()` / autoplay keep
+  sliding the same way past the last or first slide instead of rewinding. The track holds
+  hidden copies of the edge slides (`.ds-carousel-slide.ds-carousel-slide-clone`,
+  `aria-hidden`); count real slides with `.ds-carousel-slide:not(.ds-carousel-slide-clone)`.
+  Dots and `goTo(index)` jump straight to the target.
+- **Multi-slide** — the track translates by `slidesToShow`-wide steps and the
   list clips with `overflow: hidden`; each slide is `100 / slidesToShow %` wide.
 - **`afterChange` timing** — fires on a 500 ms timer matching the CSS transition
   (cleared on unmount / re-trigger), so it lags `beforeChange`.
