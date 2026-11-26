@@ -343,6 +343,48 @@ describe('Carousel', () => {
       expect(realFirst.hasAttribute('inert')).toBe(true);
     });
 
+    it('should autoplay forward through the wrap', () => {
+      vi.useFakeTimers();
+      const { container } = renderLoop({ autoplay: true, autoplaySpeed: 3000 });
+
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(activeText(container)).toBe('B');
+
+      act(() => {
+        vi.advanceTimersByTime(6000);
+      });
+      expect(activeText(container)).toBe('A');
+      settle();
+      expect(activeTexts(container)).toEqual(['A']);
+    });
+
+    it('should restart the autoplay countdown after a manual move', () => {
+      vi.useFakeTimers();
+      const { ref, container } = renderLoop({
+        autoplay: true,
+        autoplaySpeed: 3000,
+      });
+
+      act(() => {
+        vi.advanceTimersByTime(2900);
+      });
+      act(() => ref.current?.goTo(2));
+      settle();
+      expect(activeText(container)).toBe('C');
+
+      act(() => {
+        vi.advanceTimersByTime(2499);
+      });
+      expect(activeText(container)).toBe('C');
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(activeText(container)).toBe('A');
+    });
+
     it('should apply two next() calls made in the same tick', () => {
       vi.useFakeTimers();
       const beforeChange = vi.fn();

@@ -126,13 +126,14 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
 
     useImperativeHandle(ref, () => ({ goTo, next, prev }), [goTo, next, prev]);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `index` restarts the countdown after every move
     useEffect(() => {
       if (!autoplay || count <= visible) {
         return undefined;
       }
       const id = setInterval(next, autoplaySpeed);
       return () => clearInterval(id);
-    }, [autoplay, autoplaySpeed, count, visible, next]);
+    }, [autoplay, autoplaySpeed, count, visible, next, index]);
 
     // Clamp the position if the slide count shrinks.
     useEffect(() => {
