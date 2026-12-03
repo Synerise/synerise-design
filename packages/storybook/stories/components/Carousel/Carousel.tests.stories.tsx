@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import Carousel from '@synerise/ds-carousel';
 
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import { CarouselWithControls, colorfulSlides, productSlides } from './data';
 
 /**
@@ -119,6 +120,52 @@ export const ImperativeNavigation: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Prev' }));
     await waitFor(
       () => expect(activeSlideText(canvasElement)).toBe('Slide 5'),
+      WAIT_FOR_OPTIONS,
+    );
+  },
+};
+
+// ── Interaction: infinite scrollx keeps sliding the same way past either end ──────
+
+const trackTransform = (root: HTMLElement): string =>
+  window.getComputedStyle(
+    root.querySelector('.ds-carousel-track') as HTMLElement,
+  ).transform;
+
+export const InfiniteLoop: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  render: () => <CarouselWithControls dots={false} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const startTransform = trackTransform(canvasElement);
+
+    expect(
+      canvasElement.querySelectorAll('.ds-carousel-slide-clone').length,
+    ).toBeGreaterThan(0);
+
+    // prev() from the first slide slides back onto the last…
+    await userEvent.click(canvas.getByRole('button', { name: 'Prev' }));
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByText('Current index (afterChange): 4'),
+        ).toBeVisible(),
+      WAIT_FOR_OPTIONS,
+    );
+    expect(activeSlideText(canvasElement)).toBe('Slide 5');
+
+    // …and next() from the last slides on to the first, landing on the real slide.
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByText('Current index (afterChange): 0'),
+        ).toBeVisible(),
+      WAIT_FOR_OPTIONS,
+    );
+    expect(activeSlideText(canvasElement)).toBe('Slide 1');
+    await waitFor(
+      () => expect(trackTransform(canvasElement)).toBe(startTransform),
       WAIT_FOR_OPTIONS,
     );
   },

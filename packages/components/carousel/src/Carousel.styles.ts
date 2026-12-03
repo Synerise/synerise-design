@@ -19,10 +19,11 @@ export const List = styled.div`
 
 export const Track = styled.div<{
   $effect: CarouselEffect;
-  $index: number;
+  $offset: number;
   $slidesToShow: number;
+  $animate: boolean;
 }>`
-  ${({ $effect, $index, $slidesToShow }) =>
+  ${({ $effect, $offset, $slidesToShow, $animate }) =>
     $effect === 'fade'
       ? css`
           position: relative;
@@ -31,8 +32,8 @@ export const Track = styled.div<{
       : css`
           display: flex;
           flex-wrap: nowrap;
-          transform: translateX(-${($index * 100) / $slidesToShow}%);
-          transition: transform 0.5s ease;
+          transform: translateX(-${($offset * 100) / $slidesToShow}%);
+          transition: ${$animate ? 'transform 0.5s ease' : 'none'};
         `}
 `;
 
