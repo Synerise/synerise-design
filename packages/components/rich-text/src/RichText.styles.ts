@@ -43,6 +43,7 @@ export const SubtleSuffix = styled.div`
 `;
 
 export const EditorWrapper = styled.div<{
+  $fullscreen?: boolean;
   $hasError?: boolean;
   $noBorder?: boolean;
   $isFocused?: boolean;
@@ -70,6 +71,13 @@ export const EditorWrapper = styled.div<{
   transition:
     border-color 0.2s ease,
     background 0.1s ease-in;
+
+  ${(props) =>
+    props.$fullscreen &&
+    css`
+      flex: 1 1 auto;
+      min-height: 0;
+    `};
 
   ${(props) =>
     props.$subtlePreview &&
@@ -209,29 +217,59 @@ export const ToolbarEntry = styled.span`
   flex: 0 0 auto;
 `;
 
-export const EditorArea = styled.div<{
+const toCssSize = (size: string | number | undefined, fallback: string) =>
+  !size ? fallback : typeof size === 'number' ? `${size}px` : size;
+
+type EditorSizeProps = {
   $height?: string | number;
   $maxHeight?: string | number;
-  $readOnly?: boolean;
-  $subtlePreview?: boolean;
-}>`
+  $fullscreen?: boolean;
+};
+
+const editorSize = css<EditorSizeProps>`
+  height: ${(props) => toCssSize(props.$height, 'auto')};
+  max-height: ${(props) => toCssSize(props.$maxHeight, 'none')};
+  overflow-y: auto;
+
+  ${(props) =>
+    props.$fullscreen &&
+    css`
+      flex: 1 1 auto;
+      height: auto;
+      max-height: none;
+    `};
+`;
+
+export const EditorArea = styled.div<
+  EditorSizeProps & {
+    $readOnly?: boolean;
+    $subtlePreview?: boolean;
+    $hidden?: boolean;
+  }
+>`
+  ${(props) => props.$hidden && 'display: none;'}
+
+  ${(props) =>
+    props.$fullscreen &&
+    css`
+      flex: 1 1 auto;
+      display: ${props.$hidden ? 'none' : 'flex'};
+      flex-direction: column;
+      min-height: 0;
+
+      > div {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+    `};
+
   .ProseMirror {
     padding: 12px;
     outline: none;
     min-height: ${(props) => (props.$subtlePreview ? '32px' : '120px')};
-    height: ${(props) =>
-      props.$height
-        ? typeof props.$height === 'number'
-          ? `${props.$height}px`
-          : props.$height
-        : 'auto'};
-    max-height: ${(props) =>
-      props.$maxHeight
-        ? typeof props.$maxHeight === 'number'
-          ? `${props.$maxHeight}px`
-          : props.$maxHeight
-        : 'none'};
-    overflow-y: auto;
+    ${editorSize};
     font-size: 13px;
     line-height: 1.6;
     color: var(--ds-color-text-base-default);
@@ -404,6 +442,62 @@ export const EditorArea = styled.div<{
     float: left;
     height: 0;
     pointer-events: none;
+  }
+`;
+
+export const MarkdownSource = styled.textarea<EditorSizeProps>`
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  margin: 0;
+  padding: 12px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--ds-color-text-base-default);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  ${editorSize};
+
+  &::placeholder {
+    color: var(--ds-color-text-base-disabled);
+  }
+`;
+
+export const BottomBar = styled.div`
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px;
+  box-shadow: inset 0 1px 0 0 var(--ds-color-border-base-default);
+`;
+
+export const BottomBarEnd = styled.div`
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+`;
+
+export const InlineSlot = styled.div<{ $placeholderHeight?: number }>`
+  ${(props) =>
+    props.$placeholderHeight !== undefined &&
+    `height: ${props.$placeholderHeight}px;`}
+`;
+
+export const FullscreenSlot = styled.div`
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  > div {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
 `;
 

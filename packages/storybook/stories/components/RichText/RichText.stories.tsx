@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import RichText, { RichTextProps } from '@synerise/ds-rich-text';
 
@@ -48,6 +48,9 @@ export default {
     autoFocus: BOOLEAN_CONTROL,
     height: STRING_CONTROL,
     maxHeight: STRING_CONTROL,
+    allowMarkdownSource: BOOLEAN_CONTROL,
+    allowFullscreen: BOOLEAN_CONTROL,
+    fullscreenLabel: REACT_NODE_AS_STRING,
   },
   args: {
     value: '',
@@ -64,6 +67,7 @@ export default {
     autoFocus: false,
     onChange: fn(),
     onEditorReady: fn(),
+    onFullscreenChange: fn(),
   },
 } as Meta<RichTextProps>;
 
@@ -523,5 +527,57 @@ export const Workflow: Story = {
       new Promise<string>((resolve) => {
         setTimeout(() => resolve(text), 600);
       }),
+  },
+};
+
+const MARKDOWN_SAMPLE = [
+  '## Release notes',
+  '',
+  'This release adds **two** features:',
+  '',
+  '- a Markdown / Preview toggle',
+  '- a fullscreen mode',
+].join('\n');
+
+/**
+ * `allowMarkdownSource` (only with `format="markdown"`) and `allowFullscreen`
+ * add a bottom bar: edit the raw markdown, or open the editor in a fullscreen modal.
+ */
+export const MarkdownSourceAndFullscreen: Story = {
+  args: {
+    format: 'markdown',
+    allowMarkdownSource: true,
+    allowFullscreen: true,
+    label: 'Release notes',
+    description: 'Switch to Markdown to edit the source.',
+    value: MARKDOWN_SAMPLE,
+  },
+};
+
+export const MarkdownSourceMode: Story = {
+  ...MarkdownSourceAndFullscreen,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Markdown' }));
+    const source = await canvas.findByRole('textbox', {
+      name: 'Markdown source',
+    });
+    await expect(source).toHaveValue(MARKDOWN_SAMPLE);
+    await expect(
+      canvas.getByRole('button', { name: 'Preview' }),
+    ).not.toHaveAttribute('aria-pressed');
+  },
+};
+
+export const FullscreenOpen: Story = {
+  ...MarkdownSourceAndFullscreen,
+  play: async ({ canvasElement, args }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(page.getByRole('button', { name: 'Fullscreen' }));
+    const dialog = await page.findByRole('dialog');
+    await waitFor(() =>
+      expect(dialog.querySelector('.ProseMirror')).toBeInTheDocument(),
+    );
+    await expect(args.onFullscreenChange).toHaveBeenCalledWith(true);
   },
 };
