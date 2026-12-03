@@ -43,6 +43,7 @@
     "@synerise/ds-form-field": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
     "@synerise/ds-input": "workspace:^",
+    "@synerise/ds-modal": "workspace:^",
     "@synerise/ds-popover": "workspace:^",
     "@synerise/ds-toolbar": "workspace:^",
     "@synerise/ds-tooltip": "workspace:^",
@@ -65,6 +66,7 @@
   "peerDependencies": {
     "@synerise/ds-core": "*",
     "react": ">=16.9.0 <= 18.3.1",
+    "react-dom": ">=16.9.0 <= 18.3.1",
     "styled-components": "^5.3.3"
   },
   "devDependencies": {

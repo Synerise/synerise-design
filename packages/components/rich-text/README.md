@@ -59,6 +59,21 @@ const [doc, setDoc] = useState<RichTextDocument>();
 - **Save:** line breaks are saved as `<br>`, and `\`, `<` and `&` in text are escaped (`List\<String>`).
 - Only the formats in `toolbarFeatures` are kept. The text of any other block stays as plain paragraphs.
 
+### Markdown source and fullscreen
+
+```tsx
+<RichText
+  format="markdown"
+  allowMarkdownSource
+  allowFullscreen
+  value={markdown}
+  onChange={(markdown) => setMarkdown(markdown)}
+/>
+```
+
+- `allowMarkdownSource` adds a Markdown / Preview toggle under the editor: Markdown swaps the visual editor for a plain-text editor of the raw markdown, and every keystroke there calls `onChange` with that string. Only with `format="markdown"`; hidden when `readOnly` or `disabled`. The formatting toolbar is disabled while the source is shown. Text alignment has no markdown form and is dropped.
+- `allowFullscreen` adds a Fullscreen button that opens the same editor in a `ds-modal` (`size="fullScreen"`), keeping its content, undo history and mode. It closes with the close button or `Escape`.
+
 ### With image upload
 
 ```tsx
@@ -111,6 +126,10 @@ const [doc, setDoc] = useState<RichTextDocument>();
 | noBorder | Remove the border | `boolean` | `false` |
 | autoFocus | Auto-focus the editor on mount | `boolean` | `false` |
 | onImageUpload | Custom image upload handler; receives File, returns URL | `(file: File) => string \| Promise<string>` | - |
+| allowMarkdownSource | Markdown / Preview toggle for editing the raw markdown (`format="markdown"` only) | `boolean` | `false` |
+| allowFullscreen | Fullscreen button that opens the editor in a fullscreen modal | `boolean` | `false` |
+| onFullscreenChange | Called with the new state when fullscreen opens or closes | `(isFullscreen: boolean) => void` | - |
+| fullscreenLabel | Fullscreen modal title; falls back to `label`, then `texts.fullscreenTitle` | `ReactNode` | `label` |
 | style | Inline styles on wrapper | `CSSProperties` | - |
 | className | Class name on wrapper | `string` | - |
 
@@ -146,6 +165,12 @@ Customisable user-facing labels:
 | imagePlaceholder | Image URL input placeholder | `'Enter image URL...'` |
 | imageConfirm | Image confirm button label | `'Insert'` |
 | imageUpload | Image upload button label | `'Upload file'` |
+| markdown | Bottom-bar button that shows the markdown source | `'Markdown'` |
+| preview | Bottom-bar button that returns to the visual editor | `'Preview'` |
+| markdownSource | Accessible name of the markdown source editor | `'Markdown source'` |
+| fullscreen | Bottom-bar button that opens fullscreen | `'Fullscreen'` |
+| fullscreenTitle | Fullscreen modal title when there is no `fullscreenLabel` or `label` | `'Rich text'` |
+| closeFullscreen | Accessible name of the fullscreen close button | `'Close fullscreen'` |
 
 ## Block Model
 

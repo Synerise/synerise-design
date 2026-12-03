@@ -7,6 +7,7 @@ import RichTextMeta, {
   SubtleAnimated,
   LimitedToolbar,
   MarkdownFormat,
+  MarkdownSourceAndFullscreen,
   EditWithAI,
 } from './RichText.stories';
 
@@ -67,6 +68,20 @@ Pass `toolbarFeatures` to render only the tools you need.
 With `format="markdown"` the `value` and `onChange` payloads are Markdown strings.
 
 <Canvas of={MarkdownFormat} />
+
+## Markdown source and fullscreen
+
+`allowMarkdownSource` adds a **Markdown / Preview** toggle under the editor that swaps
+the visual editor for a plain-text editor of the raw markdown. It only works with
+`format="markdown"`, so the source is exactly what `onChange` emits; the formatting
+toolbar is disabled while the source is shown. Text alignment has no markdown
+representation and is not kept.
+
+`allowFullscreen` adds a **Fullscreen** button that opens the same editor (same
+content, undo history and mode) in a `ds-modal` with `size="fullScreen"`. Close it
+with the close button or `Escape`. The modal title is `fullscreenLabel`, then `label`.
+
+<Canvas of={MarkdownSourceAndFullscreen} />
 
 ## Edit with AI
 
@@ -227,6 +242,30 @@ string replaces it. The design system performs no AI call itself.
       <td><code>RichTextAIOption[]</code></td>
       <td>—</td>
       <td>Turns the "Edit with AI" button into a dropdown; each option (<code>key</code>, <code>label</code>, <code>icon?</code>, <code>onSelect</code>) is consumer-defined and follows the same replace-selection contract</td>
+    </tr>
+    <tr>
+      <td><code>allowMarkdownSource</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Markdown / Preview toggle for editing the raw markdown; <code>format="markdown"</code> only, hidden when <code>readOnly</code> or <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>allowFullscreen</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Fullscreen button that opens the editor in a fullscreen modal; hidden when <code>disabled</code></td>
+    </tr>
+    <tr>
+      <td><code>onFullscreenChange</code></td>
+      <td><code>(isFullscreen: boolean) =&gt; void</code></td>
+      <td>—</td>
+      <td>Called with the new state when fullscreen opens or closes</td>
+    </tr>
+    <tr>
+      <td><code>fullscreenLabel</code></td>
+      <td><code>ReactNode</code></td>
+      <td><code>label</code></td>
+      <td>Fullscreen modal title; falls back to <code>label</code>, then <code>texts.fullscreenTitle</code></td>
     </tr>
     <tr>
       <td><code>style</code> / <code>className</code></td>

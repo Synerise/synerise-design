@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 
 import type { TooltipProps } from '@synerise/ds-tooltip';
 
@@ -41,6 +41,12 @@ export type RichTextTexts = {
   imagePlaceholder: string;
   imageConfirm: string;
   imageUpload: string;
+  markdown: string;
+  preview: string;
+  markdownSource: string;
+  fullscreen: string;
+  fullscreenTitle: string;
+  closeFullscreen: string;
 };
 
 export type ToolbarFeature =
@@ -111,6 +117,12 @@ export const DEFAULT_TEXTS: RichTextTexts = {
   imagePlaceholder: 'Enter image URL...',
   imageConfirm: 'Insert',
   imageUpload: 'Upload file',
+  markdown: 'Markdown',
+  preview: 'Preview',
+  markdownSource: 'Markdown source',
+  fullscreen: 'Fullscreen',
+  fullscreenTitle: 'Rich text',
+  closeFullscreen: 'Close fullscreen',
 };
 
 export type RichTextFormat = 'html' | 'document' | 'markdown';
@@ -189,6 +201,18 @@ export type RichTextProps = {
    * When disabled (default), hovering the preview only tints the background.
    */
   animations?: boolean;
+  /**
+   * Shows a Markdown / Preview toggle under the editor that swaps the visual
+   * editor for a plain-text editor of the raw markdown. Only takes effect with
+   * `format="markdown"`; hidden when `readOnly` or `disabled`.
+   */
+  allowMarkdownSource?: boolean;
+  /** Shows a Fullscreen button under the editor that opens it in a fullscreen modal. */
+  allowFullscreen?: boolean;
+  /** Called with the new fullscreen state when fullscreen opens or closes. */
+  onFullscreenChange?: (isFullscreen: boolean) => void;
+  /** Fullscreen modal title. Defaults to `label`, then `texts.fullscreenTitle`. */
+  fullscreenLabel?: ReactNode;
 };
 
 export type ToolbarProps = {
@@ -200,6 +224,16 @@ export type ToolbarProps = {
   onImageUpload?: (file: File) => string | Promise<string>;
   onEditWithAI?: (selectedText: string) => Promise<string | null | undefined>;
   editWithAIOptions?: RichTextAIOption[];
+};
+
+export type BottomBarProps = {
+  texts: RichTextTexts;
+  showMarkdownToggle: boolean;
+  isMarkdownSource: boolean;
+  onMarkdownSourceToggle: () => void;
+  showFullscreenButton: boolean;
+  onFullscreenOpen: () => void;
+  fullscreenButtonRef: Ref<HTMLButtonElement>;
 };
 
 export type LinkPopoverProps = {
