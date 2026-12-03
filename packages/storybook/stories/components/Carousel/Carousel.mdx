@@ -30,8 +30,9 @@ ref. Built to replace the antd `Carousel` that `@synerise/ds-banner` and
   `slidesToScroll` sets how many advance per step.
 - **Navigation**: built-in `dots` (hidden for a single slide), or drive it yourself
   via the `ref` (`goTo` / `next` / `prev`) — the surface antd's `CarouselRef` gave.
-- **Autoplay**: `autoplay` + `autoplaySpeed` (ms). `infinite` loops at the ends;
-  `infinite={false}` clamps to the first / last view.
+- **Autoplay**: `autoplay` + `autoplaySpeed` (ms), paused while the pointer is over the
+  carousel or focus is inside it. `infinite` loops at the ends; `infinite={false}` clamps
+  to the first / last view.
 - **Callbacks**: `beforeChange(from, to)` fires as a transition starts;
   `afterChange(current)` ~500 ms later when it completes.
 
@@ -61,7 +62,9 @@ the shape consumers like the puib `CardWithSlider` product strip use
 
 ## Autoplay
 
-`autoplay` auto-advances every `autoplaySpeed` milliseconds.
+`autoplay` auto-advances every `autoplaySpeed` milliseconds. It pauses while the pointer
+is over the carousel or keyboard focus is inside it, and restarts a full `autoplaySpeed`
+countdown once both have left (WCAG 2.2.2 Pause, Stop, Hide).
 
 <Canvas of={Autoplay} />
 
@@ -130,7 +133,7 @@ new index once the transition settles.
       <td><code>autoplay</code></td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
-      <td>Auto-advance the slides.</td>
+      <td>Auto-advance the slides; pauses on hover and while focus is inside.</td>
     </tr>
     <tr>
       <td><code>autoplaySpeed</code></td>
@@ -218,5 +221,8 @@ Exposed via `ref`; mirrors antd's `CarouselRef`. `index` wraps modulo the slide 
   list clips with `overflow: hidden`; each slide is `100 / slidesToShow %` wide.
 - **`afterChange` timing** — fires on a 500 ms timer matching the CSS transition
   (cleared on unmount / re-trigger), so it lags `beforeChange`.
-- **Autoplay** — only runs while there is more than one view (`count > slidesToShow`)
-  and pauses nothing on hover; drive it manually via the ref if you need finer control.
+- **Autoplay** — only runs while there is more than one view (`count > slidesToShow`),
+  and pauses while the pointer is over the root or focus is inside it, so a keyboard
+  user's focused link never turns `inert` under them. Moving focus between slides keeps it
+  paused; it resumes with a full countdown once pointer and focus have both left. Drive it
+  manually via the ref if you need finer control.
