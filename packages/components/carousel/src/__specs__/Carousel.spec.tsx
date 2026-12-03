@@ -437,4 +437,112 @@ describe('Carousel', () => {
 
     expect(clones(container)).toHaveLength(0);
   });
+
+  describe('autoplay pause', () => {
+    const AUTOPLAY_SPEED = 1000;
+
+    const renderAutoplay = () => {
+      const beforeChange = vi.fn();
+      const utils = renderWithProvider(
+        <>
+          <Carousel
+            autoplay
+            autoplaySpeed={AUTOPLAY_SPEED}
+            dots={false}
+            beforeChange={beforeChange}
+          >
+            <button type="button">A</button>
+            <button type="button">B</button>
+            <button type="button">C</button>
+          </Carousel>
+          <button type="button">Outside</button>
+        </>,
+      );
+      const root = utils.container.querySelector('.ds-carousel') as HTMLElement;
+      const focusSlide = (text: string): void =>
+        act(() => {
+          utils
+            .getByText(text, {
+              selector: '.ds-carousel-slide:not(.ds-carousel-slide-clone) button',
+            })
+            .focus();
+        });
+      return { root, beforeChange, focusSlide, ...utils };
+    };
+
+    const tick = (ms: number): void => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    };
+
+    it('should advance on its own when nothing is over or inside it', () => {
+      vi.useFakeTimers();
+      const { beforeChange } = renderAutoplay();
+
+      tick(AUTOPLAY_SPEED);
+      expect(beforeChange).toHaveBeenCalledTimes(1);
+      expect(beforeChange).toHaveBeenCalledWith(0, 1);
+    });
+
+    it('should pause while the pointer is over the carousel', () => {
+      vi.useFakeTimers();
+      const { root, beforeChange } = renderAutoplay();
+
+      fireEvent.mouseEnter(root);
+      tick(AUTOPLAY_SPEED * 5);
+      expect(beforeChange).not.toHaveBeenCalled();
+    });
+
+    it('should resume with a full countdown when the pointer leaves', () => {
+      vi.useFakeTimers();
+      const { root, beforeChange } = renderAutoplay();
+
+      tick(AUTOPLAY_SPEED - 100);
+      fireEvent.mouseEnter(root);
+      tick(AUTOPLAY_SPEED);
+      fireEvent.mouseLeave(root);
+
+      tick(AUTOPLAY_SPEED - 1);
+      expect(beforeChange).not.toHaveBeenCalled();
+
+      tick(1);
+      expect(beforeChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('should pause while focus is inside, also when it moves between slides', () => {
+      vi.useFakeTimers();
+      const { beforeChange, focusSlide } = renderAutoplay();
+
+      focusSlide('A');
+      tick(AUTOPLAY_SPEED * 2);
+      focusSlide('B');
+      tick(AUTOPLAY_SPEED * 2);
+      expect(beforeChange).not.toHaveBeenCalled();
+    });
+
+    it('should resume when focus leaves the carousel', () => {
+      vi.useFakeTimers();
+      const { beforeChange, focusSlide, getByText } = renderAutoplay();
+
+      focusSlide('A');
+      tick(AUTOPLAY_SPEED * 2);
+      act(() => getByText('Outside').focus());
+      expect(beforeChange).not.toHaveBeenCalled();
+
+      tick(AUTOPLAY_SPEED);
+      expect(beforeChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stay paused while focus is inside after the pointer leaves', () => {
+      vi.useFakeTimers();
+      const { root, beforeChange, focusSlide } = renderAutoplay();
+
+      fireEvent.mouseEnter(root);
+      focusSlide('A');
+      fireEvent.mouseLeave(root);
+      tick(AUTOPLAY_SPEED * 2);
+      expect(beforeChange).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import React, {
   Children,
+  type FocusEvent,
   forwardRef,
   type ReactNode,
   useCallback,
@@ -69,6 +70,9 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
     const transitionTimer = useRef<ReturnType<typeof setTimeout>>();
     const isWrapping = useRef(false);
     const previousCloneCount = useRef(cloneCount);
+    const [isHovered, setIsHovered] = useState(false);
+    const [hasFocusWithin, setHasFocusWithin] = useState(false);
+    const isAutoplayPaused = isHovered || hasFocusWithin;
 
     const index = count === 0 ? 0 : mod(position, count);
 
@@ -128,12 +132,29 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: `index` restarts the countdown after every move
     useEffect(() => {
-      if (!autoplay || count <= visible) {
+      if (!autoplay || isAutoplayPaused || count <= visible) {
         return undefined;
       }
       const id = setInterval(next, autoplaySpeed);
       return () => clearInterval(id);
-    }, [autoplay, autoplaySpeed, count, visible, next, index]);
+    }, [
+      autoplay,
+      isAutoplayPaused,
+      autoplaySpeed,
+      count,
+      visible,
+      next,
+      index,
+    ]);
+
+    const handleBlur = (event: FocusEvent<HTMLDivElement>): void => {
+      const isFocusStayingInside = event.currentTarget.contains(
+        event.relatedTarget,
+      );
+      if (!isFocusStayingInside) {
+        setHasFocusWithin(false);
+      }
+    };
 
     // Clamp the position if the slide count shrinks.
     useEffect(() => {
@@ -228,7 +249,14 @@ const Carousel = forwardRef<CarouselRef, CarouselProps>(
     };
 
     return (
-      <S.Root className={cx('ds-carousel', className)} style={style}>
+      <S.Root
+        className={cx('ds-carousel', className)}
+        style={style}
+        onMouseEnter={(): void => setIsHovered(true)}
+        onMouseLeave={(): void => setIsHovered(false)}
+        onFocus={(): void => setHasFocusWithin(true)}
+        onBlur={handleBlur}
+      >
         <S.List className="ds-carousel-list">
           <S.Track
             ref={trackRef}

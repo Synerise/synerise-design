@@ -28,7 +28,7 @@ No LESS, no antd. Pure styled-components + `var(--ds-*)` design tokens.
 | `slidesToShow` | `number` | `1` | Slides visible at once (`scrollx` only). |
 | `slidesToScroll` | `number` | `1` | Slides advanced per `next()`/`prev()`/dot. |
 | `infinite` | `boolean` | `true` | Loop at the ends; `false` clamps to the first/last view. |
-| `autoplay` | `boolean` | `false` | Auto-advance slides. |
+| `autoplay` | `boolean` | `false` | Auto-advance slides; paused while hovered or focus is inside. |
 | `autoplaySpeed` | `number` | `3000` | Autoplay interval (ms). |
 | `dots` | `boolean` | `true` | Render the built-in dot navigation (hidden for a single slide). |
 | `beforeChange` | `(from, to) => void` | — | Fired when a transition starts. |
@@ -73,6 +73,11 @@ No LESS, no antd. Pure styled-components + `var(--ds-*)` design tokens.
 - `position` is mirrored in `positionRef`, so two `next()` calls in one tick advance twice.
 - **fade** stacks slides absolutely; the active one is `position: relative` (so it drives height) and
   fades via `opacity`.
+- **Autoplay pause** (WCAG 2.2.2): the root tracks hover (`onMouseEnter`/`onMouseLeave`) and focus within
+  (`onFocus`, and `onBlur` only when `relatedTarget` is outside the root, so moving focus between slides
+  stays paused). While either holds, the autoplay effect clears its interval; it restarts a full
+  `autoplaySpeed` countdown afterwards. Without it, a focused link in a slide would turn `inert` on the
+  next tick and drop focus to `<body>`. Always on — no prop.
 - `beforeChange` fires from the navigation call, `afterChange` on a 500ms timer matching the CSS
   transition (cleared on unmount / re-trigger).
 - The position is clamped (or wrapped) if the slide count shrinks.
