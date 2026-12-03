@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.5.2](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-picker@2.5.1...@synerise/ds-item-picker@2.5.2) (2026-12-03)
+
+**Note:** Version bump only for package @synerise/ds-item-picker
+
+
+
+
+
 ## [2.5.1](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-picker@2.5.0...@synerise/ds-item-picker@2.5.1) (2026-11-23)
 
 **Note:** Version bump only for package @synerise/ds-item-picker

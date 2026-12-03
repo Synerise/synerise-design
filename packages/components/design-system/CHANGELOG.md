@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.17](https://github.com/Synerise/synerise-design/compare/@synerise/design-system@2.1.16...@synerise/design-system@2.1.17) (2026-12-03)
+
+**Note:** Version bump only for package @synerise/design-system
+
+
+
+
+
 ## [2.1.16](https://github.com/Synerise/synerise-design/compare/@synerise/design-system@2.1.15...@synerise/design-system@2.1.16) (2026-11-27)
 
 **Note:** Version bump only for package @synerise/design-system

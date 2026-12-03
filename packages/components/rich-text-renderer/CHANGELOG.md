@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.7](https://github.com/Synerise/synerise-design/compare/@synerise/ds-rich-text-renderer@2.1.6...@synerise/ds-rich-text-renderer@2.1.7) (2026-12-03)
+
+**Note:** Version bump only for package @synerise/ds-rich-text-renderer
+
+
+
+
+
 ## [2.1.6](https://github.com/Synerise/synerise-design/compare/@synerise/ds-rich-text-renderer@2.1.5...@synerise/ds-rich-text-renderer@2.1.6) (2026-11-23)
 
 **Note:** Version bump only for package @synerise/ds-rich-text-renderer

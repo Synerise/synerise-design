@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.1](https://github.com/Synerise/synerise-design/compare/@synerise/ds-carousel@2.1.0...@synerise/ds-carousel@2.1.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **carousel:** decide in-view slides by track slot and make the rest inert ([3885b8d](https://github.com/Synerise/synerise-design/commit/3885b8de01fa20b953bab58b1766fe9380c5165a))
+* **carousel:** keep sliding forward when infinite wraps ([2d94891](https://github.com/Synerise/synerise-design/commit/2d94891f1209790c4886adb445b18923b769ef70))
+* **carousel:** pause autoplay on hover and focus ([b588075](https://github.com/Synerise/synerise-design/commit/b5880752a1440d91db2ddb542f704511fc18b14d))
+* **carousel:** restart the autoplay countdown after every move ([6a13ffd](https://github.com/Synerise/synerise-design/commit/6a13ffd3e4f1e95b9031c02ef173557d603af91c))
+
+
+
+
+
 # [2.1.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-carousel@2.0.2...@synerise/ds-carousel@2.1.0) (2026-10-29)
 
 

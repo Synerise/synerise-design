@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.71.0](https://github.com/Synerise/synerise-design/compare/storybook@1.70.2...storybook@1.71.0) (2026-12-03)
+
+
+### Bug Fixes
+
+* **carousel:** decide in-view slides by track slot and make the rest inert ([3885b8d](https://github.com/Synerise/synerise-design/commit/3885b8de01fa20b953bab58b1766fe9380c5165a))
+* **carousel:** keep sliding forward when infinite wraps ([2d94891](https://github.com/Synerise/synerise-design/commit/2d94891f1209790c4886adb445b18923b769ef70))
+* **carousel:** pause autoplay on hover and focus ([b588075](https://github.com/Synerise/synerise-design/commit/b5880752a1440d91db2ddb542f704511fc18b14d))
+
+
+### Features
+
+* **rich-text:** add markdown source toggle and fullscreen mode ([25a23fa](https://github.com/Synerise/synerise-design/commit/25a23fa432ed5aac4aff44e3e13fb5af0ba54676))
+
+
+
+
+
 ## [1.70.2](https://github.com/Synerise/synerise-design/compare/storybook@1.70.1...storybook@1.70.2) (2026-11-27)
 
 
