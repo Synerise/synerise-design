@@ -31,7 +31,7 @@ Root container. Wraps one or more `DescriptionRow` children and controls layout.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `type` | `'table' \| 'inline' \| 'corner' \| 'numbered-list'` | `'table'` | Layout mode |
-| `ratio` | `'50-50' \| '25-75'` | `'50-50'` | Column width split — only effective when `type='table'` |
+| `ratio` | `'50-50' \| '40-60' \| '25-75'` | `'50-50'` | Column width split — only effective when `type='table'` |
 | `children` | `JSX.Element \| JSX.Element[]` | — | One or more `DescriptionRow` elements |
 
 > When a single child is passed, vertical padding on inner cells is removed (`singleRow` flag).
