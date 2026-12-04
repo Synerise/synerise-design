@@ -21,9 +21,10 @@ import { customColors } from '@synerise/ds-tokens/names';
 
 import { AVATAR_IMAGE } from '../../constants/images';
 import { controlFromOptionsArray, fixedWrapper400 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 const SELECT = ['table', 'inline', 'corner'];
-const RATIO = ['50-50', '25-75'];
+const RATIO = ['50-50', '40-60', '25-75'] as const;
 
 export default {
   component: Description,
@@ -40,6 +41,7 @@ export default {
 type Story = StoryObj<typeof Description>;
 
 export const Default: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => (
     <Description {...args}>
       <DescriptionRow label={'Label:'} value={'Value'} />
@@ -49,6 +51,22 @@ export const Default: Story = {
         value={'Value'}
       />
     </Description>
+  ),
+};
+
+export const TableRatioMatrix: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {RATIO.map((ratio) => (
+        <div key={ratio}>
+          <strong>{ratio}</strong>
+          <Description type="table" ratio={ratio}>
+            <DescriptionRow label="Label:" value="Value" />
+            <DescriptionRow label="Longer label:" value="Longer value text" />
+          </Description>
+        </div>
+      ))}
+    </div>
   ),
 };
 

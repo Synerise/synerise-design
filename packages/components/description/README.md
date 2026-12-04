@@ -35,7 +35,7 @@ import Description, {DescriptionRow} from '@synerise/ds-description';
 | Property | Description                                                                                                                                                          | Type                        | Default |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------- |
 | type     | Type of description: `table` - description will looks like vertical table, `inline` - value will aligns to label, `corner` - label and value have space-between them | `table`/ `inline`/ `corner`/ `numbered-list` | `table` |
-| ratio    | Define size of column if type='table'                                                                                                                                | `50-50`/ `25-75`            | `50-50` |
+| ratio    | Define size of column if type='table'                                                                                                                                | `50-50`/ `40-60`/ `25-75`  | `50-50` |
 
 ### DescriptionRow
 

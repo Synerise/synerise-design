@@ -53,4 +53,19 @@ describe('Description component', () => {
     expect(getByText('John Kowalski')).toBeTruthy();
     expect(screen.getByTestId('ds-copy-icon')).toBeTruthy();
   });
+
+  it.each([
+    ['50-50', '50% 50%'],
+    ['40-60', '40% 60%'],
+    ['25-75', '25% 75%'],
+  ] as const)('should split table columns %s', (ratio, columns) => {
+    const { container } = renderWithProvider(
+      <Description type="table" ratio={ratio}>
+        <DescriptionRow label="Name" value="John Kowalski" />
+      </Description>,
+    );
+    const row = container.querySelector('.ds-description > *');
+    expect(row).toBeTruthy();
+    expect(getComputedStyle(row as Element).gridTemplateColumns).toBe(columns);
+  });
 });

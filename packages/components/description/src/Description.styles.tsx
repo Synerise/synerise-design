@@ -18,6 +18,7 @@ const getColumnsWidth = (
 ): string | false => {
   const mapRatioToWidth = {
     '25-75': '25% 75%',
+    '40-60': '40% 60%',
     '50-50': '50% 50%',
     auto: 'auto auto',
   };
