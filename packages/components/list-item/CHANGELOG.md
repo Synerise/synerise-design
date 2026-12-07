@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.4.6](https://github.com/Synerise/synerise-design/compare/@synerise/ds-list-item@2.4.5...@synerise/ds-list-item@2.4.6) (2026-12-07)
+
+**Note:** Version bump only for package @synerise/ds-list-item
+
+
+
+
+
 ## [2.4.5](https://github.com/Synerise/synerise-design/compare/@synerise/ds-list-item@2.4.4...@synerise/ds-list-item@2.4.5) (2026-11-23)
 
 **Note:** Version bump only for package @synerise/ds-list-item

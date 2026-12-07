@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.2.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-description@2.1.5...@synerise/ds-description@2.2.0) (2026-12-07)
+
+
+### Features
+
+* **description:** add 40-60 table ratio ([3c068e7](https://github.com/Synerise/synerise-design/commit/3c068e74adf4e455309bf5402e323c7972fc9b77))
+
+
+
+
+
 ## [2.1.5](https://github.com/Synerise/synerise-design/compare/@synerise/ds-description@2.1.4...@synerise/ds-description@2.1.5) (2026-11-23)
 
 **Note:** Version bump only for package @synerise/ds-description

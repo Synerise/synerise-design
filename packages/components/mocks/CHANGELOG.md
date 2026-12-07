@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.0.27](https://github.com/Synerise/synerise-design/compare/@synerise/ds-mocks@2.0.26...@synerise/ds-mocks@2.0.27) (2026-12-07)
+
+**Note:** Version bump only for package @synerise/ds-mocks
+
+
+
+
+
 ## [2.0.26](https://github.com/Synerise/synerise-design/compare/@synerise/ds-mocks@2.0.25...@synerise/ds-mocks@2.0.26) (2026-12-03)
 
 **Note:** Version bump only for package @synerise/ds-mocks

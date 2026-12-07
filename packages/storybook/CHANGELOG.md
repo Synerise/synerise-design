@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.72.0](https://github.com/Synerise/synerise-design/compare/storybook@1.71.0...storybook@1.72.0) (2026-12-07)
+
+
+### Features
+
+* **description:** add 40-60 table ratio ([3c068e7](https://github.com/Synerise/synerise-design/commit/3c068e74adf4e455309bf5402e323c7972fc9b77))
+
+
+
+
+
 # [1.71.0](https://github.com/Synerise/synerise-design/compare/storybook@1.70.2...storybook@1.71.0) (2026-12-03)
 
 

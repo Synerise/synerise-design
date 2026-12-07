@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.7.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-icon@2.6.0...@synerise/ds-icon@2.7.0) (2026-12-07)
+
+
+### Features
+
+* **icon:** add news feature, information, warning and security icons ([1e7d4b7](https://github.com/Synerise/synerise-design/commit/1e7d4b7e624a9381ceba33906343e2479624a4e5))
+
+
+
+
+
 # [2.6.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-icon@2.5.0...@synerise/ds-icon@2.6.0) (2026-11-23)
 
 
