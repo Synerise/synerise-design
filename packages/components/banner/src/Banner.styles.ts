@@ -1,174 +1,185 @@
-import styled, { css } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 
-import Carousel from '@synerise/ds-carousel';
-import Tag from '@synerise/ds-tag';
-import { Text, Title } from '@synerise/ds-typography';
+import { macro } from '@synerise/ds-typography';
 
-export const BannerWrapper = styled.div<{ count: number }>`
-  width: 100%;
-  background: var(--ds-color-background-base-muted);
-  position: relative;
-  border-radius: 3px;
-  overflow: hidden;
+import {
+  FADE_IN_MS,
+  FADE_OUT_MS,
+  ICON_SIZE_PX,
+  REDUCED_MOTION_QUERY,
+} from './Banner.const';
+import type {
+  BannerLayout,
+  BannerVariant,
+  CrossFadePhase,
+} from './Banner.types';
 
-  .ds-carousel {
-    min-width: 100%;
-    flex: 1 0 100%;
-  }
-  .ds-carousel .ds-carousel-track {
-    display: flex;
-    align-items: center;
+const RADIUS = 8;
+
+const VARIANT_STYLES: Record<BannerVariant, string> = {
+  outlined: 'border: 1px solid var(--ds-color-border-base-strong);',
+  elevated: 'box-shadow: var(--ds-shadows-shadow-1);',
+};
+
+const fadeOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+
+const FADE_ANIMATIONS: Record<CrossFadePhase, ReturnType<typeof css>> = {
+  idle: css``,
+  out: css`
+    animation: ${fadeOut} ${FADE_OUT_MS}ms ease-in forwards;
+  `,
+  in: css`
+    animation: ${fadeIn} ${FADE_IN_MS}ms ease-out;
+  `,
+};
+
+const fade = ({ $phase }: { $phase: CrossFadePhase }) => css`
+  ${FADE_ANIMATIONS[$phase]}
+
+  @media ${REDUCED_MOTION_QUERY} {
+    animation: none;
   }
 `;
 
-export const BannerCloseWrapper = styled.div`
+export const BannerWrapper = styled.div<{ $variant: BannerVariant }>`
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  border-radius: ${RADIUS}px;
+  background-color: var(--ds-color-background-base-default);
+  ${(props) => VARIANT_STYLES[props.$variant]}
+`;
+
+export const BannerBackdrop = styled.div<{ $phase: CrossFadePhase }>`
   position: absolute;
-  right: 8px;
-  top: 8px;
-  z-index: 10;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  ${fade}
 `;
 
-export const BannerHeaderWrapper = styled.div<{ isExpanded: boolean }>`
+export const BannerSurface = styled.div<{
+  $layout: BannerLayout;
+  $phase: CrossFadePhase;
+}>`
+  position: relative;
+  grid-column: 1;
+  min-width: 0;
   display: flex;
-  gap: 16px;
-  align-items: center;
-  padding: 8px 16px;
   ${(props) =>
-    props.isExpanded &&
-    css`
-      border-bottom: solid 1px var(--ds-color-border-base-strong);
-    `}
+    props.$layout === 'bar'
+      ? css`
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+        `
+      : css`
+          align-items: flex-start;
+          gap: 24px;
+          padding: 24px;
+        `}
+  ${fade}
+`;
 
-  ${BannerCloseWrapper} {
-    position: static;
+export const BannerIcon = styled.div`
+  display: flex;
+  flex: 0 0 auto;
+
+  & > .ds-icon,
+  & > .ds-icon > svg,
+  & > svg {
+    width: ${ICON_SIZE_PX}px;
+    height: ${ICON_SIZE_PX}px;
   }
 `;
 
-export const BannerHeaderIcon = styled.div``;
-export const BannerHeaderTitle = styled(Text)`
-  flex-grow: 1;
-`;
-export const BannerHeaderToggle = styled.div``;
-export const BannerDivider = styled.div`
-  width: 1px;
-  height: 32px;
-  background: var(--ds-color-border-base-strong);
-`;
-
-export const BannerSlides = styled(Carousel)<{ count?: number }>`
-  min-width: 100%;
+export const BannerMedia = styled.div`
   display: flex;
-`;
+  flex: 0 0 auto;
 
-export const BannerSlideWrapper = styled.div``;
-export const BannerSlideInner = styled.div`
-  display: flex;
-  flex: 1 0 100%;
-  width: 100%;
-`;
-
-export const BannerSlideTitle = styled.div`
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  position: relative;
-`;
-
-export const BannerSlideContent = styled.div``;
-
-export const BannerSlideContentWrapper = styled.div<{
-  hasMainContent: boolean;
-  type?: 'media' | 'text';
-  position: 'left' | 'right' | 'main';
-}>`
-  display: flex;
-
-  ${({ type }) =>
-    type === 'media'
-      ? css`
-          flex-direction: row;
-        `
-      : css`
-          flex-direction: column;
-          gap: 8px;
-          padding: 48px 40px;
-        `};
-
-  ${({ position, hasMainContent }) =>
-    position === 'main'
-      ? css`
-          flex-grow: 1;
-        `
-      : css`
-          flex-grow: ${hasMainContent ? '0' : '1'};
-          flex-basis: 240px;
-          flex-shrink: 0;
-        `};
-`;
-
-export const BannerSlideTitlePrefix = styled.div``;
-
-export const BannerSlideTitleStatus = styled(Tag)`
-  margin: 0;
-`;
-
-export const BannerSlideTitleText = styled(Title)`
-  margin-bottom: 0;
-`;
-
-export const BannerSlideDescription = styled.div``;
-export const BannerSlideMediaWrapper = styled.div`
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
   img,
   video {
-    max-width: 100%;
-    max-height: 100%;
-  }
-`;
-
-export const BannerSlideButtons = styled.div`
-  margin-top: 16px;
-  display: flex;
-  gap: 8px;
-`;
-
-export const BannerCounterWrapper = styled.div`
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-top: solid 1px var(--ds-color-border-base-strong);
-`;
-
-export const BannerCounterDot = styled.div<{ active?: boolean }>`
-  display: flex;
-  width: 24px;
-  height: 32px;
-  cursor: pointer;
-  align-items: center;
-  &:after {
-    content: '';
-    transition: background-color 0.2s ease-in-out;
-    background: ${(props) =>
-      props.active
-        ? 'var(--ds-color-background-brand-solid)'
-        : 'var(--ds-color-border-base-strong)'};
-    height: 4px;
-    width: 100%;
-    border-radius: 2px;
     display: block;
   }
-  &:hover {
-    &:after {
-      background: ${(props) =>
-        props.active
-          ? 'var(--ds-color-background-brand-solid)'
-          : 'var(--ds-color-background-base-strong)'};
-    }
-  }
+`;
+
+export const BannerBody = styled.div`
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+`;
+
+export const BannerText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+
+export const BannerHeading = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+`;
+
+export const BannerLabel = styled.div<{ $color: string }>`
+  ${macro.h100};
+  color: ${(props) => props.$color};
+  text-transform: uppercase;
+`;
+
+export const BannerTitle = styled.div<{ $layout: BannerLayout }>`
+  ${(props) => (props.$layout === 'bar' ? macro.h300 : macro.h500)};
+`;
+
+export const BannerDescription = styled.div`
+  ${macro.small};
+  color: var(--ds-color-text-base-muted);
+`;
+
+export const BannerActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+`;
+
+export const BannerControls = styled.div<{ $layout: BannerLayout }>`
+  position: relative;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  ${(props) =>
+    props.$layout === 'bar'
+      ? css`
+          align-self: center;
+        `
+      : css`
+          align-self: start;
+          padding-top: 12px;
+        `}
+`;
+
+export const VisuallyHidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 `;
