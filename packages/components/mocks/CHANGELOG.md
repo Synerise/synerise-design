@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.1.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-mocks@2.0.27...@synerise/ds-mocks@2.1.0) (2026-12-09)
+
+
+### Features
+
+* **banner:** rework into a single-content banner ([1c028c7](https://github.com/Synerise/synerise-design/commit/1c028c77948d3e97b50c77f4375ca1a761298b8f))
+
+
+
+
+
 ## [2.0.27](https://github.com/Synerise/synerise-design/compare/@synerise/ds-mocks@2.0.26...@synerise/ds-mocks@2.0.27) (2026-12-07)
 
 **Note:** Version bump only for package @synerise/ds-mocks
