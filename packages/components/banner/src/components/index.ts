@@ -1,5 +1,4 @@
-export * from './BannerCounter/BannerCounter';
-export * from './BannerHeader/BannerHeader';
-export * from './BannerSlide/BannerSlide';
-export * from './BannerSlideMediaContent/BannerSlideMediaContent';
-export * from './BannerSlideTextContent/BannerSlideTextContent';
+export { BannerBar } from './BannerBar/BannerBar';
+export { BannerContent } from './BannerContent/BannerContent';
+export { BannerControls } from './BannerControls/BannerControls';
+export { BannerHeading } from './BannerHeading/BannerHeading';

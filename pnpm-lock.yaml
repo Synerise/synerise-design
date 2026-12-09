@@ -359,18 +359,12 @@ importers:
       '@synerise/ds-button':
         specifier: workspace:^
         version: link:../button
-      '@synerise/ds-carousel':
-        specifier: workspace:^
-        version: link:../carousel
       '@synerise/ds-core':
         specifier: '*'
         version: link:../core
       '@synerise/ds-icon':
         specifier: workspace:^
         version: link:../icon
-      '@synerise/ds-tag':
-        specifier: workspace:^
-        version: link:../tag
       '@synerise/ds-tooltip':
         specifier: workspace:^
         version: link:../tooltip

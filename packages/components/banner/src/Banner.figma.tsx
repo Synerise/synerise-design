@@ -3,6 +3,8 @@ import figma from '@figma/code-connect';
 
 import Banner from './Banner';
 
+// These DS-library component sets still draw the 2.1 banner; the 2.2 design has no published
+// component yet. The examples below show the new API for the states those sets model.
 const EXPANDABLE_URL =
   'https://www.figma.com/design/fsSZONXpVvtrDsCgtu01Jb/Synerise-Design-System?node-id=8530-1698&m=dev';
 
@@ -21,12 +23,10 @@ figma.connect(Banner, EXPANDABLE_URL, {
   },
   example: ({ barText, onClose, icon }) => (
     <Banner
-      slides={[{ mainContent: { title: 'Slide content' } }]}
-      expandable={{
-        title: barText,
-        icon,
-        isExpanded: false,
-      }}
+      barAction="expand"
+      icon={icon}
+      title={barText}
+      description="Banner content"
       onClose={onClose}
     />
   ),
@@ -44,12 +44,11 @@ figma.connect(Banner, EXPANDABLE_URL, {
   },
   example: ({ barText, onClose, icon }) => (
     <Banner
-      slides={[{ mainContent: { title: 'Slide content' } }]}
-      expandable={{
-        title: barText,
-        icon,
-        isExpanded: true,
-      }}
+      barAction="expand"
+      defaultExpanded
+      icon={icon}
+      title={barText}
+      description="Banner content"
       onClose={onClose}
     />
   ),
@@ -61,15 +60,12 @@ figma.connect(Banner, STATIC_URL, {
       true: () => {},
       false: undefined,
     }),
-    slides: figma.boolean('Show slider nav', {
-      true: [
-        { mainContent: { title: 'Slide 1' } },
-        { mainContent: { title: 'Slide 2' } },
-      ],
-      false: [{ mainContent: { title: 'Slide content' } }],
-    }),
   },
-  example: ({ onClose, slides }) => (
-    <Banner slides={slides} onClose={onClose} />
+  example: ({ onClose }) => (
+    <Banner
+      title="Banner title"
+      description="Banner content"
+      onClose={onClose}
+    />
   ),
 });

@@ -1,0 +1,114 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+
+import BannerMeta, {
+  Expandable,
+  ExpandableWithImage,
+  ReadMore,
+  Static,
+  StaticBar,
+  WithGradient,
+  WithDifferentGradients,
+  Stacked,
+} from './Banner.stories';
+
+<Meta of={BannerMeta} />
+
+# Banner
+
+One announcement per banner: a new feature, a product update, a warning. It shows either a
+compact **bar** (icon, coloured label, title) or the full **content** (image or icon, label, title,
+description, actions). The bar can expand into the content, or link on to a page.
+
+## Quick overview
+
+- Import the default export: `import Banner from '@synerise/ds-banner';`
+- **`variant`**: `outlined` (default, 1px border) for banners inside panels and modals, `elevated`
+  (shadow) for banners straight on a grey page.
+- **`barAction`**: what sits in the bar's right slot.
+  - `none` (default): nothing. The banner shows the content when it has a description, an image
+    or actions, and the bar otherwise.
+  - `expand`: a "Show more / Show less" toggle. The bar expands into the content with a quick
+    cross-fade (instant under `prefers-reduced-motion`). Use `expandedTitle` when the expanded
+    heading differs from the bar's question.
+  - `readMore`: a "Learn more" link (`readMore.href`) or button (`readMore.onClick`). The bar never
+    expands.
+- **`label` / `labelColor`**: the small uppercase text above the title, coloured with a
+  custom-colour family (`'orange'`) or family and shade (`'orange-700'`). Neutral by default.
+- **`background`**: any CSS `background` value (gradient, image, or both) painted over the
+  surface. Pass `{ collapsed, expanded }` to give the bar and the content different backgrounds.
+  Build gradients from `var(--ds-*)` tokens so they follow the theme.
+- **`onClose`**: renders a close button. The banner does not hide itself; the consumer removes it.
+- **Several announcements** are several banners, stacked with an 8px gap.
+
+## Expandable
+
+<Canvas of={Expandable} />
+
+<Canvas of={ExpandableWithImage} />
+
+## Read more
+
+<Canvas of={ReadMore} />
+
+## Static
+
+Use the static banner for content that should always be visible, such as a feature switch in a
+form.
+
+<Canvas of={Static} />
+
+<Canvas of={StaticBar} />
+
+## Backgrounds
+
+<Canvas of={WithGradient} />
+
+<Canvas of={WithDifferentGradients} />
+
+## Stacked
+
+<Canvas of={Stacked} />
+
+## Accessibility
+
+<dl>
+  <dt>Expand toggle</dt>
+  <dd>
+    A button with <code>aria-expanded</code> and <code>aria-controls</code> pointing at the banner
+    content. The toggle is never re-rendered during the cross-fade, so keyboard focus stays on it.
+  </dd>
+  <dt>Read more</dt>
+  <dd>
+    A real link when <code>readMore.href</code> is set. With <code>target="_blank"</code> it gets
+    <code>rel="noopener noreferrer"</code> and visually hidden "(opens in a new tab)" text.
+  </dd>
+  <dt>Close</dt>
+  <dd>Named by <code>texts.close</code> ("Close" by default), with a matching tooltip.</dd>
+  <dt>Label colour</dt>
+  <dd>
+    The label is text, read before the title, so its colour is never the only signal.
+  </dd>
+  <dt>Motion</dt>
+  <dd>The cross-fade is skipped when the user prefers reduced motion.</dd>
+</dl>
+
+## Migrating from 2.1
+
+The carousel is gone: no <code>slides</code>, autoplay, counter or slot layouts. Each slide becomes
+its own banner. See the package README for the full prop-by-prop table. Highlights:
+
+<dl>
+  <dt><code>expandable</code></dt>
+  <dd>
+    <code>barAction="expand"</code> with <code>title</code>, <code>icon</code> and
+    <code>defaultExpanded</code>; the old slide title becomes <code>expandedTitle</code>.
+  </dd>
+  <dt><code>titleStatus</code></dt>
+  <dd>
+    <code>label</code> and <code>labelColor</code> (the custom-colour name, not a resolved token).
+  </dd>
+  <dt><code>media</code>, <code>buttons</code>, <code>titlePrefix</code></dt>
+  <dd><code>image</code> (always left), <code>actions</code>, <code>icon</code>.</dd>
+  <dt>Deep imports of <code>dist/Banner.styles</code></dt>
+  <dd>Target the <code>ds-banner-*</code> class names instead.</dd>
+</dl>

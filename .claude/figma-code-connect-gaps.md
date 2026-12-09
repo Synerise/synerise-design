@@ -150,11 +150,11 @@ Component sets: `8530:1698` (Expandable), `8530:1704` (Static)
 File: `packages/components/banner/src/Banner.figma.tsx`
 
 ### Figma → React
-- **Slide content not surfaced as component-set props.** The Static set's nested `Content` instances expose text/media slots only as hard-baked overrides per variant, not as parent-level properties. Code Connect can't map them; example uses a generic title placeholder.
-- **No `autoPlay`, `autoPlaySpeed`, `transitionEffect`, `closeTooltip`** — runtime-only props.
+- **The DS-library sets still draw the 2.1 banner.** The 2.2 design (single content, `variant` outlined/elevated, `barAction` none/expand/readMore, coloured label, optional `background`) has no published component yet. Until design publishes a Banner component set in the DS library, the connects keep the old set URLs and only show the new API for the states those sets model (collapsed, expanded, static).
+- **Content not surfaced as component-set props.** Label, description, image and actions are baked per variant; examples use placeholders.
+- **No `variant`, `barAction="readMore"`, `labelColor`, `background` or `texts`** in the old sets.
 
 ### Notes
-- Slider-nav toggle drives `slides.length` (1 vs 2) in the Static connect via `figma.boolean('Show slider nav', { true: [...], false: [...] })`.
 - **Parser trap:** conditional expressions like `closeButton ? () => {} : undefined` in `example` body cause `Could not find prop mapping`. Move the conditional into `figma.boolean({ true: fn, false: undefined })` mapping instead.
 
 ---
@@ -432,7 +432,7 @@ The remaining ~52 components share many of the same patterns. Highlights and not
 - **TimePicker** — only the trigger frame is modeled in Figma; no AM/PM or 12h/24h variants
 
 ### Components with Figma-only "decorative" features
-- **Banner** — slide content (text/media slots) baked per variant, not surfaced as parent props
+- **Banner** — content (label/description/image/actions) baked per variant, not surfaced as parent props; the 2.2 design has no library component yet
 - **Confirmation** — 11 pre-composed `Message type` variants with hardcoded title/description/icon (no per-variant text swap)
 - **EmptyStates** — Figma `Label` (top text) maps to React `text` while Figma `Description` maps to React `label` — names are inverted between the two systems
 - **Estimation** — `Type` is purely visual (progress-bar segment composition); approximated via `progressBarValues` shape

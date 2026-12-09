@@ -1,7 +1,7 @@
 {
   "name": "@synerise/ds-banner",
   "version": "2.1.8",
-  "description": "Banner UI Component for the Synerise Design System",
+  "description": "Banner UI Component for the Synerise Design System: a single-content announcement bar that can expand or link on",
   "license": "ISC",
   "repository": "Synerise/synerise-design",
   "main": "dist/index.js",
@@ -43,9 +43,7 @@
   "types": "dist/index.d.ts",
   "dependencies": {
     "@synerise/ds-button": "workspace:^",
-    "@synerise/ds-carousel": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
-    "@synerise/ds-tag": "workspace:^",
     "@synerise/ds-tooltip": "workspace:^",
     "@synerise/ds-typography": "workspace:^",
     "@synerise/ds-utils": "workspace:^"

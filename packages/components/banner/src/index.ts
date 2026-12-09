@@ -1,2 +1,2 @@
 export { default } from './Banner';
-export type { BannerProps } from './Banner.types';
+export type * from './Banner.types';

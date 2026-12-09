@@ -1,2 +1,2 @@
-export * from './useCarousel';
-export * from './useTexts';
+export { useCrossFade } from './useCrossFade';
+export { useTexts } from './useTexts';

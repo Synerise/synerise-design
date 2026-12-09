@@ -1,153 +1,80 @@
 # Banner (`@synerise/ds-banner`)
 
-> A slideshow banner component with optional autoplay, slide navigation, an expandable header bar, and a close button.
+> One announcement per banner: a compact bar (icon, coloured label, title) or full content (image or icon, label, title, description, actions). The bar can expand into the content (cross-fade) or link on. Outlined or elevated, with an optional consumer-supplied background.
 
 ## Package structure
 
 ```
 src/
-  Banner.tsx                    — main component
-  Banner.types.ts               — all prop interfaces
-  Banner.styles.ts              — styled-components (shared across all sub-components)
-  Banner.const.ts               — DEFAULT_SLIDE_SPEED (5000ms), default status tag colors
-  index.ts                      — public exports (default Banner + BannerProps type)
+  Banner.tsx                    — state (expanded, controlled/uncontrolled), layout choice, composes the parts
+  Banner.types.ts               — all public and internal types (types only)
+  Banner.styles.ts              — styled-components for every part, fade keyframes, variant styles
+  Banner.const.ts               — DEFAULT_VARIANT, DEFAULT_LABEL_COLOR, FADE_OUT_MS/FADE_IN_MS, fallback slack, REDUCED_MOTION_QUERY
+  Banner.figma.tsx              — Code Connect (old DS-library sets; see .claude/figma-code-connect-gaps.md)
+  index.ts                      — default Banner + `export type *` from Banner.types
   components/
-    BannerCounter/              — prev/next buttons + dot navigation (shown only when slides > 1)
-    BannerHeader/               — collapsible header bar (rendered when expandable prop is set)
-    BannerSlide/                — single slide; decides text vs media layout
-    BannerSlideMediaContent/    — renders a media (image/video) content area
-    BannerSlideTextContent/     — renders title/description/buttons content area
-    index.ts                    — re-exports all sub-components
+    BannerHeading/              — label + title; title size follows the layout (bar 14px, content 18px)
+    BannerBar/                  — icon + heading
+    BannerContent/              — image (or icon) + heading, description, actions
+    BannerControls/             — expand toggle | read-more link/button, then close (never remounted)
   hooks/
-    useCarousel.ts              — holds ref to the ds-carousel and exposes navigation handlers
-    useTexts.ts                 — merges react-intl defaults with caller-supplied texts
-    index.ts                    — re-exports hooks
+    useCrossFade.ts             — fade-out → swap → fade-in state machine with timer fallback and reduced-motion bypass
+    useTexts.ts                 — react-intl defaults merged with `texts`
   utils/
-    isMediaContent.ts           — type guard: 'media' in props
+    splitBarActionProps.ts      — separates the `barAction` union's props from the common ones
+    resolveBackground.ts        — picks `collapsed`/`expanded` background for the displayed layout
 ```
 
 ## Public exports
 
 ### `Banner` (default export)
 
-Props (`BannerProps` = `WithHTMLAttributes<HTMLDivElement, …>`):
+`BannerProps` = `WithHTMLAttributes<HTMLDivElement, BannerCommonProps & (static | expandable | readMore)>`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `slides` | `BannerSlideProps[]` | — | **Required.** Array of slide data objects. |
-| `autoPlay` | `boolean` | `true` | Start the carousel on mount. |
-| `autoPlaySpeed` | `number` | `5000` | Milliseconds per slide. |
-| `transitionEffect` | `'scrollx' \| 'fade'` | `'scrollx'` | Carousel effect (`@synerise/ds-carousel`). |
-| `onAfterChange` | `(index: number) => void` | `undefined` | Called after slide transition completes. |
-| `onBeforeChange` | `(from: number, to: number) => void` | `undefined` | Called before slide transition starts. |
-| `onClose` | `() => void` | `undefined` | Renders a close (✕) button in the top-right corner when provided. |
-| `expandable` | `Omit<BannerHeaderProps, 'closeButton' \| 'onToggle' \| 'texts'>` | `undefined` | When set, renders a collapsible header bar above the slides. |
-| `texts` | `Partial<BannerTexts>` | `undefined` | Override i18n strings (see BannerTexts below). |
+| `title` | `ReactNode` | — | **Required.** Bar title; also the content title unless `expandedTitle` is set. |
+| `variant` | `'outlined' \| 'elevated'` | `'outlined'` | Border (`--ds-color-border-base-strong`) or shadow (`--ds-shadows-shadow-1`). Same names as `PanelVariant` on `feature/panel-sections`. |
+| `barAction` | `'none' \| 'expand' \| 'readMore'` | `'none'` | Discriminant of the union below. |
+| `icon` | `ReactNode` | — | Left of the heading, rendered at 30×30 (a `ds-icon` or bare `svg` is resized); replaced by `image` in the content layout. |
+| `label` | `ReactNode` | — | Uppercase 10px text above the title. |
+| `labelColor` | `BannerLabelColorName \| CustomColorToken` | neutral | Resolved with `resolveCustomColor` (`'orange'` → `--ds-color-custom-orange-600`); default `--ds-color-text-neutral-default`. |
+| `description` / `image` / `actions` | `ReactNode` | — | Content layout only. |
+| `background` | `string \| { collapsed?: string; expanded?: string }` | — | CSS `background` value on an `aria-hidden` backdrop, set via inline `style`. |
+| `onClose` | `() => void` | — | Renders a close button. |
+| `texts` | `Partial<BannerTexts>` | — | `showMore`, `showLess`, `close`, `learnMore`, `opensInNewTab`. |
 
-Also accepts any standard `HTMLDivElement` attribute (spread onto the root `<div>`).
+`barAction="expand"` adds `expanded?`, `defaultExpanded?` (false), `onExpandedChange?`, `expandedTitle?`.
+`barAction="readMore"` adds `readMore: { href?, target?, onClick?, label? }` (required).
 
-### `BannerProps` (type export)
+Type exports: `BannerProps`, `BannerVariant`, `BannerBarAction`, `BannerLayout`, `BannerBackground`, `BannerReadMore`, `BannerTexts`, `BannerLabelColorName`, `BannerCommonProps`, `BannerStaticProps`, `BannerExpandableProps`, `BannerReadMoreProps`, plus internal part props.
 
-The full props type for the `Banner` component.
+## Layout rules
 
-## Slide content types
-
-Each slide (`BannerSlideProps`) has three layout slots: `mainContent`, `leftSideContent`, `rightSideContent`. Each slot accepts either a **text** or **media** content object — the `isMediaContent` type guard (`'media' in props`) decides which sub-component to render.
-
-### `BannerSlideProps`
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `mainContent` | `BannerSlideTextContentProps \| BannerSlideMediaContentProps` | `undefined` | Flexible centre/full-width area. |
-| `leftSideContent` | `BannerSlideTextContentProps \| BannerSlideMediaContentProps` | `undefined` | Fixed 240px left column. |
-| `rightSideContent` | `BannerSlideTextContentProps \| BannerSlideMediaContentProps` | `undefined` | Fixed 240px right column. |
-
-### `BannerSlideTextContentProps`
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `title` | `ReactNode` | `undefined` | Slide heading (rendered as `<Title level={1}>`). |
-| `titlePrefix` | `ReactNode` | `undefined` | Icon or avatar shown left of the title text. |
-| `titleStatus` | `Pick<TagProps, 'textColor' \| 'color' \| 'name'>` | `undefined` | Status pill tag above the title. Falls back to `--ds-color-custom-yellow-600` / `--ds-color-text-base-onsolid` from `Banner.const.ts`. |
-| `description` | `ReactNode` | `undefined` | Body text below the title. |
-| `buttons` | `ReactNode` | `undefined` | Action buttons rendered below description (wrapped in flex row). |
-
-### `BannerSlideMediaContentProps`
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `media` | `ReactNode` | `undefined` | Image, video, or any element; constrained to `max-width/max-height: 100%`. |
-
-### `BannerHeaderProps` (expandable)
-
-Pass via the `expandable` prop (omit `closeButton`, `onToggle`, `texts` — managed internally):
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `title` | `ReactNode` | — | **Required.** Header bar label. |
-| `icon` | `ReactNode` | `undefined` | Icon shown left of the title. |
-| `isExpanded` | `boolean` | `true` | Initial expanded state. |
-
-### `BannerTexts`
-
-| Key | Default (react-intl) | Description |
-|-----|----------------------|-------------|
-| `expand` | `'Expand'` | Toggle button label when collapsed. |
-| `collapse` | `'Collapse'` | Toggle button label when expanded. |
-| `closeTooltip` | `'Close'` | Tooltip on the ✕ button. |
+- `expand`: bar when collapsed, content when expanded.
+- `readMore`: always the bar; description, image and actions are ignored.
+- `none`: content when description, image or actions is set; bar otherwise.
+- The root carries `data-layout="bar" | "content"`; the bar paints `background.collapsed`, the content `background.expanded`.
 
 ## Usage patterns
 
 ```tsx
 import Banner from '@synerise/ds-banner';
 
-// Single slide, no controls
-<Banner
-  slides={[{
-    mainContent: { title: 'Hello', description: 'World' },
-  }]}
-/>
+<Banner barAction="expand" icon={<Icon component={<NewsInformationM />} />} title="What is X?"
+        expandedTitle="X" description="…" image={<img src={src} alt="" />} />
 
-// Multi-slide with autoplay and close
-<Banner
-  slides={[
-    { mainContent: { title: 'Slide 1', buttons: <Button>Learn more</Button> } },
-    { leftSideContent: { media: <img src="..." /> }, mainContent: { title: 'Slide 2' } },
-  ]}
-  autoPlaySpeed={3000}
-  onClose={() => setBannerVisible(false)}
-/>
+<Banner variant="elevated" barAction="readMore" readMore={{ href, target: '_blank' }}
+        label="New feature" labelColor="orange" title="…" onClose={dismiss} />
 
-// Expandable header
-<Banner
-  slides={[{ mainContent: { title: 'News' } }]}
-  expandable={{ title: 'Announcements', icon: <Icon component={<InfoM />} />, isExpanded: false }}
-/>
+<Banner title="Grouping feed attributes" description="…" image={<img width={96} … />} actions={…} />
 ```
-
-## Key dependencies
-
-- `@synerise/ds-carousel` (`Carousel`) — the underlying carousel/slideshow engine; `BannerSlides` is a styled `Carousel`; navigation is driven via `CarouselRef` (`.goTo`, `.next`, `.prev`)
-- `react-intl` — **required peer dependency** used in `useTexts` for default i18n strings; app must be wrapped in `IntlProvider`
-- `@synerise/ds-tag` — renders `titleStatus` pill with `asPill` + `TagShape.SMALL_SQUARE`
-- `@synerise/ds-typography` (`Title`, `Text`) — used for slide title and header bar text
-
-## Custom hooks
-
-### `useCarousel`
-
-Holds a `useRef<CarouselRef>` (from `@synerise/ds-carousel`) and exposes `handleDotClick(index)`, `handleNextClick()`, `handlePrevClick()`. The `bannerRef` is passed directly to `<S.BannerSlides ref={bannerRef}>`.
-
-### `useTexts`
-
-Merges react-intl formatted defaults (`DS.BANNER.EXPAND`, `DS.BANNER.COLLAPSE`, `DS.BANNER.CLOSE-TOOLTIP`) with any `texts` override passed by the caller. Always returns a complete `BannerTexts` object.
 
 ## Implementation notes
 
-- **Slide counter** only renders when `slides.length > 1`.
-- **Close button vs expandable header**: if `expandable` is set, the close button is rendered *inside* the `BannerHeader`; otherwise it floats absolutely in the top-right corner (`position: absolute; right: 8px; top: 8px; z-index: 10`).
-- **Expand/collapse state** is local — `isExpanded` in `expandable` is only the *initial* value. After mount the state is owned by `Banner`.
-- **Slide keys** — slides and counter dots are keyed by `slide.id`, falling back to the slide's index. Pass an `id` per slide if slides can be reordered.
-- **Carousel CSS**: `ds-carousel` ships its own styling; `Banner.styles.ts` adds the layout tweaks via ds-carousel's `.ds-carousel` / `.ds-carousel-track` class hooks (no LESS side-effect import anymore).
-- `BannerSlide` memoizes each content area (`useMemo`) keyed to the content prop; position (`left | right | main`) and `hasMainContent` flag control flex-basis (240px fixed) vs flex-grow (1).
-- `titleStatus` defaults for colour (`yellow-600` resolved through `resolveCustomColor`, plus `--ds-color-text-base-onsolid`) come from `Banner.const.ts`; `Tag` takes raw CSS, so the name is resolved there and are spread before the caller's overrides, so callers can override individual colour props.
+- **DOM**: root grid `minmax(0,1fr) auto` → optional `Backdrop` (absolute, fades), `Surface` (`id` = `aria-controls` target, fades, `onAnimationEnd`), `Controls` (column 2, not faded, so the toggle keeps focus across the swap).
+- **Cross-fade** (`useCrossFade`): toggling flips `aria-expanded` and the button label at once; the surface fades out (120ms), swaps to the latest target on `animationend` from the surface itself, fades in (160ms). A `setTimeout(duration + 50ms)` completes a phase if `animationend` never fires; each completion checks the phase it was started for, so timer and event can't double-advance. Changing the target mid-fade retargets. Reduced motion (`matchMedia`) swaps instantly; CSS also sets `animation: none`.
+- **Accessibility**: toggle is a ds-button with `aria-expanded`/`aria-controls`; read-more with `href` is an `<a>` with `rel="noopener noreferrer"` and visually hidden "(opens in a new tab)" when `target="_blank"`; close has visually hidden text (works with ReactNode `texts.close`) and a tooltip. Title and label are styled `div`s, not headings.
+- **Tokens**: semantic only — `--ds-color-background-base-default`, `--ds-color-border-base-strong`, `--ds-shadows-shadow-1`, `--ds-color-text-base-default`, `--ds-color-text-base-muted`, `--ds-color-text-neutral-default`, custom-colour tokens for labels. No module tokens exist yet. Radius 8px.
+- **No carousel**: The rework (2.2) dropped `@synerise/ds-carousel` and `@synerise/ds-tag`. Several announcements are several stacked banners.
+- **Styled components are not public**: consumers target the `ds-banner-*` class names.
