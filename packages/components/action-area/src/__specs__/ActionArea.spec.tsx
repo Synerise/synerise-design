@@ -43,7 +43,7 @@ describe('ActionArea', () => {
       <ActionArea description={DESCRIPTION} label={LABEL} action={action} actionLabel={ACTION_LABEL} buttonProps={{type: 'secondary'}} />
     );
 
-    expect(screen.getByRole('button')).toHaveClass('ant-btn-secondary')
+    expect(screen.getByRole('button')).toHaveClass('ds-button-secondary')
   });
 
   it('Should render with custom action button', () => {

@@ -3,9 +3,9 @@ import React, { forwardRef, type ReactNode, useEffect, useState } from 'react';
 import * as S from './BaseButton.styles';
 import type { BaseButtonProps } from './BaseButton.types';
 
-const sizeClassMap: Record<string, string> = {
-  large: 'ant-btn-lg',
-  small: 'ant-btn-sm',
+const sizeModifierMap: Record<string, string> = {
+  large: 'lg',
+  small: 'sm',
 };
 
 function isFragment(child: ReactNode): boolean {
@@ -31,8 +31,9 @@ function wrapChildren(children: ReactNode): ReactNode {
 /**
  * Base button component.
  *
- * Produces CSS class names:
- *   ant-btn ant-btn-{type} [ant-btn-lg] [ant-btn-sm] [ant-btn-block] [ant-btn-loading]
+ * Produces the class hooks ds-button-{type} [ds-button-sm|lg] [ds-button-block]
+ * [ds-button-loading]. Each also renders a deprecated ant-btn-* twin, kept only
+ * until consumers have migrated.
  */
 const BaseButton = forwardRef<
   HTMLButtonElement | HTMLAnchorElement,
@@ -86,12 +87,18 @@ const BaseButton = forwardRef<
       onClick?.(e);
     };
 
+    const modifiers = [
+      type,
+      size && sizeModifierMap[size],
+      block && 'block',
+      innerLoading && 'loading',
+    ].filter(Boolean);
     const classes = [
       'ant-btn',
-      type && `ant-btn-${type}`,
-      size && sizeClassMap[size],
-      block && 'ant-btn-block',
-      innerLoading && 'ant-btn-loading',
+      ...modifiers.flatMap((modifier) => [
+        `ant-btn-${modifier}`,
+        `ds-button-${modifier}`,
+      ]),
       className,
     ]
       .filter(Boolean)

@@ -55,19 +55,19 @@ export const Button = styled.button.withConfig({
       display: contents;
     }
 
-    &.ant-btn-lg {
+    &.ds-button-lg {
       height: 48px;
       font-size: 14px;
     }
-    &.ant-btn-sm {
+    &.ds-button-sm {
       height: 28px;
       padding: 0 12px;
       font-size: 13px;
     }
-    &.ant-btn-block {
+    &.ds-button-block {
       width: 100%;
     }
-    &.ant-btn-loading {
+    &.ds-button-loading {
       cursor: default;
       pointer-events: none;
     }

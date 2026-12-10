@@ -11,26 +11,6 @@ export const isNestedArray = <V,>(array: V[] | V[][]): boolean => {
   return !!array.length && Array.isArray(array[0]);
 };
 
-const buildRootClassName = <T,>(
-  props: Pick<
-    ListPropsType<T>,
-    'bordered' | 'split' | 'loading' | 'size' | 'itemLayout' | 'className'
-  >,
-): string =>
-  [
-    'ant-list',
-    'ds-list',
-    props.size === 'small' && 'ant-list-sm',
-    props.size === 'large' && 'ant-list-lg',
-    props.split !== false && 'ant-list-split',
-    props.bordered && 'ant-list-bordered',
-    props.loading && 'ant-list-loading',
-    props.itemLayout && `ant-list-${props.itemLayout}`,
-    props.className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
 type SingleListProps<T> = Omit<
   ListPropsType<T>,
   'dataSource' | 'radio' | 'options' | 'dashed'
@@ -70,14 +50,7 @@ const SingleList = <T,>({
   return (
     <S.ListRoot
       {...htmlAttributes}
-      className={buildRootClassName({
-        bordered,
-        split,
-        loading,
-        size,
-        itemLayout,
-        className,
-      })}
+      className={['ant-list', 'ds-list', className].filter(Boolean).join(' ')}
       style={style}
       $bordered={bordered}
     >

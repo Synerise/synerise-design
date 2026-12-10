@@ -40,10 +40,7 @@ export const AllocationMarks = ({
             </S.MarkTooltipWrapper>
           }
         >
-          <S.MarkLetter
-            className={`ant-slider-segment-letter-${index}`}
-            $color={tracksColorMap[index]}
-          >
+          <S.MarkLetter $color={tracksColorMap[index]}>
             {allocationVariants[index].tabLetter}
           </S.MarkLetter>
         </Tooltip>

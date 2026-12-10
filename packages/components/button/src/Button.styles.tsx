@@ -76,7 +76,7 @@ const splitDividerColor = (
 };
 
 // `single-icon` is a square button, so its width has to track `size` exactly as the height does via
-// `ant-btn-lg` / `ant-btn-sm`. Resolving it in JS rather than as a second CSS rule is deliberate:
+// `ds-button-lg` / `ds-button-sm`. Resolving it in JS rather than as a second CSS rule is deliberate:
 // the previous override lost the cascade to the base rule's `:not(.ds-expander)` and was dead for
 // years. One declaration cannot be outranked.
 const SINGLE_ICON_WIDTHS: Record<string, string> = {
@@ -237,22 +237,22 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
       props.mode !== 'single-icon' &&
       css`
-        &.ant-btn:not(.ds-expander):not(.ds-button-creator):not(
+        &.ds-button:not(.ds-expander):not(.ds-button-creator):not(
             .btn-search
           ):not(.btn-search-open) {
           min-width: 54px;
         }
       `}
 
-    &&.ant-btn-default:not(.ds-expander):not(.ds-button-creator):not(.read-only):not([disabled]),
-    &&.ant-btn-secondary:not(.ds-expander):not(.ds-button-creator):not(.read-only):not([disabled]) {
+    &&.ds-button-default:not(.ds-expander):not(.ds-button-creator):not(.read-only):not([disabled]),
+    &&.ds-button-secondary:not(.ds-expander):not(.ds-button-creator):not(.read-only):not([disabled]) {
       .btn-ripple {
         background-color: var(--ds-color-background-brand-subtlehover);
       }
       &.pressed {
         color: var(--ds-buttons-variant-secondary-text-active);
         background: var(--ds-buttons-variant-secondary-bg-active);
-        &.ant-btn .btn-focus {
+        &.ds-button .btn-focus {
           box-shadow: inset 0 0 0 1px var(--ds-color-border-brand-strong);
         }
         ${ButtonLabel} > .ds-icon:before {
@@ -268,7 +268,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
       }
       &:hover:not(:disabled):not(:focus-visible):not(.pressed) {
         background-color: var(--ds-buttons-variant-secondary-bg-hover);
-        &.ant-btn .btn-focus {
+        &.ds-button .btn-focus {
           box-shadow: inset 0 0 0 1px var(--ds-buttons-variant-secondary-border-hover);
         }
         ${ButtonLabel} > .ds-icon:before {
@@ -280,11 +280,11 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
       props.readOnly &&
       props.type !== 'custom-color-ghost' &&
       css`
-        &&.ant-btn {
+        &&.ds-button {
           cursor: default;
           transition: none;
         }
-        &&.ant-btn-secondary {
+        &&.ds-button-secondary {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-secondary-bg-default);
@@ -295,7 +295,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-secondary-text-default);
           }
         }
-        &&.ant-btn-primary {
+        &&.ds-button-primary {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-primary-bg-default);
@@ -306,7 +306,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-primary-text-default);
           }
         }
-        &&.ant-btn-tertiary {
+        &&.ds-button-tertiary {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-tertiary-bg-default);
@@ -316,7 +316,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-tertiary-text-default);
           }
         }
-        &&.ant-btn-tertiary-white {
+        &&.ds-button-tertiary-white {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-tertiary-white-bg-default);
@@ -326,7 +326,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-tertiary-white-text-default);
           }
         }
-        &&.ant-btn-ghost-primary {
+        &&.ds-button-ghost-primary {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-ghost-primary-bg-default);
@@ -336,7 +336,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-ghost-primary-text-default);
           }
         }
-        &&.ant-btn-ghost {
+        &&.ds-button-ghost {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-ghost-secondary-bg-default);
@@ -346,7 +346,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-ghost-secondary-text-default);
           }
         }
-        &&.ant-btn-ghost-white {
+        &&.ds-button-ghost-white {
           &:hover,
           &:focus-visible {
             background: var(
@@ -358,7 +358,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-ghost-secondary-white-text-default);
           }
         }
-        &&.ant-btn-danger {
+        &&.ds-button-danger {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-primary-danger-bg-default);
@@ -368,7 +368,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-primary-danger-text-default);
           }
         }
-        &&.ant-btn-success {
+        &&.ds-button-success {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-primary-success-bg-default);
@@ -378,7 +378,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             color: var(--ds-buttons-variant-primary-success-text-default);
           }
         }
-        &&.ant-btn-warning {
+        &&.ds-button-warning {
           &:hover,
           &:focus-visible {
             background: var(--ds-buttons-variant-primary-warning-bg-default);
@@ -406,7 +406,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
       return (
         iconColor &&
         css`
-        &.ant-btn:not(:disabled) {
+        &.ds-button:not(:disabled) {
           color: ${iconColor};
           &:hover {
             color: inherit;
@@ -418,7 +418,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
       props.mode === 'split' &&
       css`
-        &.ant-btn {
+        &.ds-button {
           padding-right: 0;
           transition: 0s;
           ${ButtonLabel} {
@@ -443,7 +443,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
       props.mode === 'two-icons' &&
       css`
-        &.ant-btn {
+        &.ds-button {
           padding: 0;
           transition: 0s;
           ${ButtonLabel} > ${IconContainer}:first-of-type,
@@ -467,7 +467,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
       props.mode === 'label-icon' &&
       css`
-        &.ant-btn {
+        &.ds-button {
           padding-right: 0;
           transition: 0s;
           ${ButtonLabel} > ${IconContainer},
@@ -484,7 +484,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
       props.mode === 'icon-label' &&
       css`
-        &.ant-btn {
+        &.ds-button {
           padding-left: 0;
           transition: 0s;
           ${ButtonLabel} > ${IconContainer}, ${ButtonLabel} > .ds-icon,
@@ -496,7 +496,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
       props.mode === 'single-icon' &&
       css`
-        &.ant-btn:not(.ds-expander) {
+        &.ds-button:not(.ds-expander) {
           display: flex;
           align-items: center;
           justify-content: center;
@@ -515,21 +515,21 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
       props.groupVariant === 'squared' &&
       css`
-        &.ant-btn {
+        &.ds-button {
           border-radius: 0;
         }
       `}
     ${(props) =>
       props.groupVariant === 'left-rounded' &&
       css`
-        &.ant-btn {
+        &.ds-button {
           border-radius: 3px 0 0 3px;
         }
       `}
     ${(props) =>
       props.groupVariant === 'right-rounded' &&
       css`
-        &.ant-btn {
+        &.ds-button {
           border-radius: 0 3px 3px 0;
         }
       `}
@@ -537,7 +537,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
       ${(props) =>
         props.error &&
         css`
-        &.ant-btn {
+        &.ds-button {
           background-color: var(--ds-buttons-error-bg-default);
           box-shadow: inset 0 0 0 1px var(--ds-buttons-error-border);
           color: var(--ds-buttons-error-text-default);
@@ -571,7 +571,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
             props.error &&
             props.type === 'secondary' &&
             css`
-        &&&.ant-btn {
+        &&&.ds-button {
           color: var(--ds-buttons-error-text-default);
           .btn-focus {
             box-shadow: none;
@@ -603,7 +603,7 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
       props.type === 'custom-color' &&
       !props.error &&
       css`
-        &.ant-btn {
+        &.ds-button {
           background-color: ${customColorToken(props.customColor, '600')};
           border: 0 solid transparent;
           color: var(--ds-buttons-variant-custom-color-text-default);
@@ -662,11 +662,11 @@ export const StyledButton = styled(BaseButton)<StyledButtonProps>`
           props.readOnly &&
           props.type === 'custom-color-ghost' &&
           css`
-        &&.ant-btn {
+        &&.ds-button {
           cursor: default;
           transition: none;
         }
-        &&.ant-btn-custom-color-ghost {
+        &&.ds-button-custom-color-ghost {
           &:hover,
           &:focus-visible {
             background: var(--ds-color-background-base-default);

@@ -2,17 +2,30 @@ import styled, { css } from 'styled-components';
 
 import type { LiteralStringUnion } from '@synerise/ds-utils';
 
-// A "button unit" inside .ant-btn-group is either a bare button or a span that wraps a
+// Every element BaseButton renders: Button carries `ds-button`, Creator and Expander carry
+// their own root class instead.
+const BUTTON_CLASSES = ['.ds-button', '.ds-button-creator', '.ds-expander'];
+
+// One selector per class instead of an `:is()` subject, which the `rulesFor` spec helper cannot read.
+const eachButton = (selector: (button: string) => string) =>
+  BUTTON_CLASSES.map(selector).join(',\n');
+
+// A relative selector list (`> .a, > .b`) for `:has()`: jsdom's nwsapi throws on an `:is()` inside
+// `:has()`, on every element it matches, which breaks any spec that renders a ButtonGroup.
+const relativeToEachButton = (combinator: string) =>
+  BUTTON_CLASSES.map((button) => `${combinator} ${button}`).join(', ');
+
+// A "button unit" inside .ds-button-group-inner is either a bare button or a span that wraps a
 // button — Dropdown/Tooltip triggers insert such a span. The empty display:contents anchor
-// span (Tooltip / Dropdown asChild) has no inner .ant-btn, so it is intentionally excluded.
-const BUTTON_UNIT = ':is(.ant-btn, span:has(> .ant-btn))';
+// span (Tooltip / Dropdown asChild) has no inner button, so it is intentionally excluded.
+const BUTTON_UNIT = `:is(${BUTTON_CLASSES.join(', ')}, span:has(${relativeToEachButton('>')}))`;
 
 // "another button unit follows this one". Deliberately NOT `:has(~ ${BUTTON_UNIT})`: `:has()` may
-// not contain `:has()`, and because `:is()` is forgiving the browser drops the `span:has(> .ant-btn)`
+// not contain `:has()`, and because `:is()` is forgiving the browser drops the `span:has(> …)`
 // branch silently rather than erroring — leaving a test that only sees bare sibling buttons. A
 // wrapped button then goes unnoticed, so the button before it believes it is last and takes the
 // full radius on all four corners. Spelled as a relative selector list, which needs no nesting.
-const FOLLOWED_BY_UNIT = ':has(~ .ant-btn, ~ span > .ant-btn)';
+const FOLLOWED_BY_UNIT = `:has(${relativeToEachButton('~')}, ${relativeToEachButton('~ span >')})`;
 
 const getButtonsPosition = (position: string) => {
   const mapButtonsPosition = {
@@ -40,7 +53,7 @@ export const Container = styled.div<{
   error?: boolean;
 }>`
   ${(props) => (props.fullWidth ? 'width: 100%;' : '')};
-  .ant-btn-group {
+  .ds-button-group-inner {
     width: 100%;
     display: flex;
     gap: ${(props) => (props.compact ? '0px' : '8px')};
@@ -54,33 +67,33 @@ export const Container = styled.div<{
         /* The divider is the same per-type separator Button mode="split" draws, read from the
            button's own --ds-button-split-separator (custom-color follows its colour prop). */
         *:not(:first-child).ds-button.single-icon,
-        .ds-button.single-icon.ant-btn-custom-color,
-        .ds-button.single-icon.ant-btn-tertiary-white {
+        .ds-button.single-icon.ds-button-custom-color,
+        .ds-button.single-icon.ds-button-tertiary-white {
           border-left: 1px solid var(--ds-button-split-separator);
         }
         /* Secondary already draws its outline with an inset box-shadow, so the seam is there. */
-        .ds-button.single-icon.ant-btn-secondary {
+        .ds-button.single-icon.ds-button-secondary {
           border-left: 0px;
           padding-left: 1px;
         }
-        .ds-button.label.ant-btn-tertiary[disabled] {
+        .ds-button.label.ds-button-tertiary[disabled] {
           color: var(--ds-buttons-variant-tertiary-text-disabled) !important;
         }
         &:hover:not(:disabled) {
           *:not(:first-child).ds-button.single-icon {
-            &.ant-btn-tertiary,
-            &.ant-btn-tertiary-white,
-            &.ant-btn-primary,
-            &.ant-btn-custom-color {
+            &.ds-button-tertiary,
+            &.ds-button-tertiary-white,
+            &.ds-button-primary,
+            &.ds-button-custom-color {
               border-left: transparent !important;
             }
           }
         }
         .ds-button:focus {
-          &.ant-btn-primary,
-          &.ant-btn-tertiary,
-          &.ant-btn-tertiary-white,
-          &.ant-btn-custom-color {
+          &.ds-button-primary,
+          &.ds-button-tertiary,
+          &.ds-button-tertiary-white,
+          &.ds-button-custom-color {
             border-color: transparent !important;
             &:active {
               border-color: transparent !important;
@@ -93,53 +106,53 @@ export const Container = styled.div<{
       !!props.error &&
       css`
         *:not(:first-child).ds-button.single-icon,
-        .ds-button.single-icon.ant-btn-custom-color,
-        .ds-button.single-icon.ant-btn-tertiary-white,
-        .ds-button.single-icon.ant-btn-ghost,
-        .ds-button.single-icon.ant-btn-ghost-white {
+        .ds-button.single-icon.ds-button-custom-color,
+        .ds-button.single-icon.ds-button-tertiary-white,
+        .ds-button.single-icon.ds-button-ghost,
+        .ds-button.single-icon.ds-button-ghost-white {
           border-left: 1px solid var(--ds-buttons-error-border);
         }
         .ds-button:focus {
-          &.ant-btn-primary,
-          &.ant-btn-tertiary,
-          &.ant-btn-tertiary-white,
-          &.ant-btn-custom-color,
-          &.ant-btn-ghost-primary,
-          &.ant-btn-ghost-white,
-          &.ant-btn-ghost {
+          &.ds-button-primary,
+          &.ds-button-tertiary,
+          &.ds-button-tertiary-white,
+          &.ds-button-custom-color,
+          &.ds-button-ghost-primary,
+          &.ds-button-ghost-white,
+          &.ds-button-ghost {
             border-left: 0px;
             &:active {
               border-left: 0px;
             }
           }
         }
-        *:not(:first-child).ds-button.single-icon.ant-btn-ghost-primary,
-        .ds-button.single-icon.ant-btn-ghost,
-        .ds-button.single-icon.ant-btn-ghost-white,
-        .ds-button.single-icon.ant-btn-secondary,
-        .ds-button.single-icon.ant-btn-tertiary,
-        .ds-button.single-icon.ant-btn-tertiary-white,
-        .ds-button.single-icon.ant-btn-primary,
-        .ds-button.single-icon.ant-btn-custom-color {
+        *:not(:first-child).ds-button.single-icon.ds-button-ghost-primary,
+        .ds-button.single-icon.ds-button-ghost,
+        .ds-button.single-icon.ds-button-ghost-white,
+        .ds-button.single-icon.ds-button-secondary,
+        .ds-button.single-icon.ds-button-tertiary,
+        .ds-button.single-icon.ds-button-tertiary-white,
+        .ds-button.single-icon.ds-button-primary,
+        .ds-button.single-icon.ds-button-custom-color {
           border-left: 0px;
           padding-left: 1px;
         }
         .ds-button:hover:not(:focus) {
-          &.ant-btn-tertiary,
-          &.ant-btn-ghost,
-          &.ant-btn-tertiary-white,
-          &.ant-btn-ghost-white {
+          &.ds-button-tertiary,
+          &.ds-button-ghost,
+          &.ds-button-tertiary-white,
+          &.ds-button-ghost-white {
             box-shadow: inset 0 0 0 1px var(--ds-buttons-error-border);
           }
         }
       `};
 
-    & > .ant-btn {
+    ${eachButton((button) => `& > ${button}`)} {
       width: auto;
       flex: ${(props) => (props.fullWidth ? '1' : 'none')};
       border-radius: ${(props) => (props.compact ? '0px' : '3px')};
 
-      &.ant-btn-primary {
+      &.ds-button-primary {
         &:focus {
           z-index: 99999;
         }
@@ -149,30 +162,33 @@ export const Container = styled.div<{
       props.compact &&
       css`
         /* every button after the first shares its left border with the previous one */
-        & > ${BUTTON_UNIT} ~ .ant-btn,
-        & > ${BUTTON_UNIT} ~ span > .ant-btn {
+        ${eachButton(
+          (button) =>
+            `& > ${BUTTON_UNIT} ~ ${button}, & > ${BUTTON_UNIT} ~ span > ${button}`,
+        )} {
           margin-left: -1px;
         }
         /* squared inner corners, whether the button is wrapped in a trigger span or not */
-        & > .ant-btn,
-        & > span > .ant-btn {
+        ${eachButton((button) => `& > ${button}, & > span > ${button}`)} {
           border-radius: 0;
         }
         /* round the outer corners of the first / last / only button unit */
-        & > .ant-btn:not(${BUTTON_UNIT} ~ *),
-        & > span:has(> .ant-btn):not(${BUTTON_UNIT} ~ *) > .ant-btn {
+        ${eachButton(
+          (button) =>
+            `& > ${button}:not(${BUTTON_UNIT} ~ *), & > span:has(> ${button}):not(${BUTTON_UNIT} ~ *) > ${button}`,
+        )} {
           border-radius: 3px 0 0 3px;
         }
-        & > .ant-btn:not(${FOLLOWED_BY_UNIT}),
-        & > span:has(> .ant-btn):not(${FOLLOWED_BY_UNIT}) > .ant-btn {
+        ${eachButton(
+          (button) =>
+            `& > ${button}:not(${FOLLOWED_BY_UNIT}), & > span:has(> ${button}):not(${FOLLOWED_BY_UNIT}) > ${button}`,
+        )} {
           border-radius: 0 3px 3px 0;
         }
-        & > .ant-btn:not(${BUTTON_UNIT} ~ *):not(${FOLLOWED_BY_UNIT}),
-        &
-          > span:has(> .ant-btn):not(${BUTTON_UNIT} ~ *):not(
-            ${FOLLOWED_BY_UNIT}
-          )
-          > .ant-btn {
+        ${eachButton(
+          (button) =>
+            `& > ${button}:not(${BUTTON_UNIT} ~ *):not(${FOLLOWED_BY_UNIT}), & > span:has(> ${button}):not(${BUTTON_UNIT} ~ *):not(${FOLLOWED_BY_UNIT}) > ${button}`,
+        )} {
           border-radius: 3px;
         }
       `}

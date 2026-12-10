@@ -65,7 +65,7 @@ The visible box with no input or label: `CheckboxInner` plus the `CheckIcon` tic
 | `indeterminate` | `boolean` | `undefined` | Selected fill with the bar (wins over `checked`) |
 | `disabled` | `boolean` | `undefined` | Fades to `--ds-opacity-disabled` |
 | `hasError` | `boolean` | `undefined` | 2px `--ds-form-control-border-error` border |
-| `className` | `string` | `undefined` | Added after `ant-checkbox-inner ds-checkbox-inner`, so `styled(CheckboxIndicator)` works |
+| `className` | `string` | `undefined` | Added after `ds-checkbox-inner`, so `styled(CheckboxIndicator)` works |
 
 ### Utility functions (exported)
 
@@ -130,9 +130,22 @@ import Checkbox from '@synerise/ds-checkbox';
 
 ## Styling
 
-`Checkbox.styles.ts` is pure styled-components (the shared `--ds-form-control-*` checkbox/radio tokens plus `--ds-form-label-text-color` / `--ds-form-description-text-color` / `--ds-form-error-text-color`). **Each element is its own styled-component and owns its styles** — the `.ant-checkbox-*` / `ds-checkbox-*` class names are kept on the elements purely as hooks (ui-tests / interim external CSS), never used as styling selectors. State is passed in as transient `$`-props by `CheckboxBase`:
+`Checkbox.styles.ts` is pure styled-components (the shared `--ds-form-control-*` checkbox/radio tokens plus `--ds-form-label-text-color` / `--ds-form-description-text-color` / `--ds-form-error-text-color`). **Each element is its own styled-component and owns its styles** — class names are kept on the elements purely as hooks for tests and consumers, never used as styling selectors. Class hooks:
+
+| Element / state | Class |
+|-----------------|-------|
+| outer wrapper | `ds-checkbox` |
+| `<label>` / disabled | `ds-checkbox-wrapper` / `ds-checkbox-disabled` |
+| box / checked / indeterminate / disabled | `ds-checkbox-box` / `ds-checkbox-box-checked` / `ds-checkbox-box-indeterminate` / `ds-checkbox-box-disabled` |
+| `<input>` | `ds-checkbox-input` |
+| visible box (`CheckboxIndicator`) | `ds-checkbox-inner` |
+| `Checkbox.Group` | `ds-checkbox-group` |
+
+The legacy `ant-*` classes are still rendered next to these, but only as an interim bridge for consumers that have not migrated yet. They are deprecated and will be removed: never target them in new code.
+
+State is passed in as transient `$`-props by `CheckboxBase`:
 - `CheckboxWrapper` — flex column container; `withoutPadding` removes default spacing.
-- `CheckboxBox` — the `.ant-checkbox` span (positioning).
+- `CheckboxBox` — the `ds-checkbox-box` span (positioning).
 - `CheckboxInput` — the visually-hidden `<input>` overlaying the box.
 - `CheckboxInner` — the visible box: `--ds-form-control-bg-default` fill and `--ds-form-control-border-default` border; when `$checked` it reveals the tick, an inline `<svg>` child (`CheckIcon`, rendered by `CheckboxIndicator`) coloured via `currentColor` from `--ds-form-control-icon-selected` on `--ds-form-control-bg-selected`; a 2px bar when `$indeterminate`, a 2px `--ds-form-control-border-error` border on `$error` — kept on a checked or indeterminate box too, over the selected fill (the tick is offset by 1px so the thicker border does not shrink it). `$disabled` has no colours of its own: the box keeps its resting or selected look and fades to `--ds-opacity-disabled`.
 - `CheckboxText` — the label text, `--ds-form-label-text-color` in every state (no hover or selected colour); `$disabled` fades it to `--ds-opacity-disabled`.

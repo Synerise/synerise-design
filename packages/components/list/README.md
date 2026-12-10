@@ -24,11 +24,11 @@ List UI Component
 | dataSource | DataSource array or array of arrays for list                                                                      | `T[] \| T[][]`               | -                    |
 | dashed     | Define type of divider line                                                                                       | boolean                      | `true`               |
 | header     | List header renderer                                                                                              | string                       | -                    |
-| itemLayout | The layout of list, default is horizontal, If a vertical list is desired, set the itemLayout property to vertical | string                       | -                    |
+| itemLayout | **Deprecated, no effect.** Only set a root class that is no longer rendered                                        | string                       | -                    |
 | loading    | Shows a loading indicator while the contents of the list are being fetched                                        | boolean / object             | `false`              |
 | loadMore   | Shows a load more content                                                                                         | string / React.ReactNode     | -                    |
 | options    | Options for radio group, if radio prop is provided                                                                | RadioGroupProps              | -                    |
-| split      | Toggles rendering of the split under the list item                                                                | boolean                      | `true`               |
+| split      | **Deprecated, no effect.** Only set a root class that is no longer rendered                                        | boolean                      | `true`               |
 | renderItem | Customize list item when using dataSource                                                                         | item => ReactNode            | -                    |
 | rowKey     | Item's unique key, could be a string or function that returns a string                                            | string / (record) = > string | key                  |
 | radio      | Whether or not list should be wrapper with radio group                                                            | boolean                      | -                    |

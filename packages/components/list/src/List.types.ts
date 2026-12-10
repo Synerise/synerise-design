@@ -17,11 +17,13 @@ export type ListPropsType<T> = WithHTMLAttributes<
     header?: ReactNode;
     /** Wrap the list in a border. */
     bordered?: boolean;
-    /** Keep the `ant-list-split` hook (borders between items). Defaults to `true`. */
+    /** @deprecated No effect: it only set the `ant-list-split` class, which is no longer rendered. */
     split?: boolean;
     /** Show a centered loading indicator instead of the items. */
     loading?: boolean;
+    /** @deprecated No effect: it only set the `ant-list-{itemLayout}` class, which is no longer rendered. */
     itemLayout?: ListItemLayout;
+    /** @deprecated No effect: it only set the `ant-list-sm` / `ant-list-lg` class, which is no longer rendered. */
     size?: ListSize;
     /** Node rendered after the items (e.g. a "load more" button). */
     loadMore?: ReactNode;

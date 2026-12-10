@@ -20,7 +20,12 @@ const ButtonGroup = ({
   error,
 }: ButtonGroupProps) => {
   const sizeCls = size ? sizeClassMap[size] || '' : '';
-  const groupClass = ['ant-btn-group', sizeCls && `ant-btn-group-${sizeCls}`]
+  const groupClass = [
+    'ant-btn-group',
+    'ds-button-group-inner',
+    sizeCls && `ant-btn-group-${sizeCls}`,
+    sizeCls && `ds-button-group-${sizeCls}`,
+  ]
     .filter(Boolean)
     .join(' ');
 

@@ -974,7 +974,7 @@ describe('DateRangePicker', { timeout: 15_000 }, () => {
 
     const moreButton = screen.getByTestId('relative-ranges-dropdown');
     expect(moreButton).toBeInTheDocument();
-    expect(moreButton).toHaveClass('ant-btn-secondary');
+    expect(moreButton).toHaveClass('ds-button-secondary');
 
 
   });
@@ -998,7 +998,7 @@ describe('DateRangePicker', { timeout: 15_000 }, () => {
 
     const rangesDropdown = screen.getByTestId('relative-ranges-dropdown');
     expect(rangesDropdown).toBeInTheDocument();
-    expect(rangesDropdown).toHaveClass('ant-btn-primary');
+    expect(rangesDropdown).toHaveClass('ds-button-primary');
   });
   it.todo('monthly scheduler should render');
   it.todo('monthly scheduler should render from beginning or end');
