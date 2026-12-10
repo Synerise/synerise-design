@@ -54,6 +54,10 @@ Full props type re-export.
 
 `{ id: string | number }` — minimum shape required by `dataSource`.
 
+### `ColumnComponentProps<T>`
+
+Props a column component receives: `{ item: T }` plus the base column props.
+
 ### `BatchSelectionType<T>`
 
 | Field | Type | Description |

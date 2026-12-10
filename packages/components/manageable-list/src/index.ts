@@ -5,8 +5,11 @@ export type { StyledContentItem } from './Item/ContentItem/ContentItem.types';
 export { default as FilterItem } from './Item/FilterItem/FilterItem';
 export { default as SimpleItem } from './Item/SimpleItem/SimpleItem';
 export { default } from './ManageableList';
-export type {
-  ItemProps,
-  ManageableListItemProps,
-  ManageableListProps,
+export {
+  type AdditionalAction,
+  ExpansionBehaviour,
+  type ItemProps,
+  ListType,
+  type ManageableListItemProps,
+  type ManageableListProps,
 } from './ManageableList.types';

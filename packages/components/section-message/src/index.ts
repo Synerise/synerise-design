@@ -6,6 +6,7 @@ export {
   Wrapper,
 } from './SectionMessage.styles';
 export type {
+  ColorType,
   CustomColorType,
   SectionMessageProps,
   SectionType,

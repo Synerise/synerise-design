@@ -1,2 +1,8 @@
-export type { FormatPickerProps } from './FomartPicker.types';
+export type {
+  CurrencyConfig,
+  FormatPickerProps,
+  FormatPickerTexts,
+  FormattingDataFormat,
+  FormattingValue,
+} from './FomartPicker.types';
 export { default } from './FormatPicker';
