@@ -15,7 +15,10 @@ export type {
   LoaderProps,
   OnLoadedData,
 } from './components/ItemPickerNew/ItemPickerNew.types';
-export type { Action } from './components/ItemPickerNew/types/actions.types';
+export type {
+  Action,
+  SearchByAction,
+} from './components/ItemPickerNew/types/actions.types';
 export type {
   BaseItemType,
   BaseSectionType,

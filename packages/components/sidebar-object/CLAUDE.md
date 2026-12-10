@@ -77,6 +77,9 @@ src/
 | `HeaderType.READONLY` | `'readonly'` |
 | `HeaderType.EDITABLE` | `'editable'` |
 
+`ButtonVariant` and `HeaderType` are exported from the package root, as are the
+`SidebarObjectProps` and `FolderItem` types.
+
 ## Usage patterns
 
 ```tsx

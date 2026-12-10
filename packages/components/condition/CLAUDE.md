@@ -118,6 +118,10 @@ All keys are `string | ReactNode`. Defaults provided via `react-intl`:
 
 `{ removeStep?, duplicateStep? }` — intersected into `ConditionProps`.
 
+### `CustomContextSelectorProps` (type)
+
+Props a `contextSelectorComponent` receives.
+
 ## Usage patterns
 
 ```tsx

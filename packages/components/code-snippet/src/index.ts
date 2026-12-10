@@ -1,2 +1,6 @@
 export { default } from './CodeSnippet';
-export { type CodeSnippetProps, CodeSnippetType } from './CodeSnippet.types';
+export {
+  type CodeSnippetProps,
+  CodeSnippetType,
+  FontSize,
+} from './CodeSnippet.types';

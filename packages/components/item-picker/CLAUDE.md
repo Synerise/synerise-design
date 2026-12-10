@@ -207,6 +207,7 @@ The standalone trigger button, exported for custom dropdown implementations.
 | `ItemPickerListTexts` | The 23 list text keys |
 | `MixedLoaderConfig`, `LoadLevelParams`, `LoadLevelResult`, `LevelEntry`, `FolderNode`, `PathStep` | Mixed list mode |
 | `Action` | Union of action types |
+| `SearchByAction` | The search-by action: a basic action with its search-by config |
 | `findSectionById` | Utility: finds a section by id in a nested section tree |
 
 ---

@@ -57,6 +57,10 @@ Shape of the `format` prop:
 | `compactNumbers` | `boolean` | Whether to use compact notation |
 | `fixedLength` | `number` | Number of decimal places |
 
+### `FormattingDataFormat`
+
+`'numeric' | 'percent' | 'cash'` — the type of `FormattingValue.dataFormat`.
+
 ### `FormatPickerTexts` (i18n defaults)
 
 All fields are `ReactNode` except `currencyMenuItemPrefix` and `clear`, which are `string`.

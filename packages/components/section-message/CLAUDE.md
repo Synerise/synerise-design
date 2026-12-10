@@ -21,7 +21,7 @@ src/
 
 ```ts
 export default SectionMessage;
-export type { SectionMessageProps, SectionType, CustomColorType };
+export type { SectionMessageProps, SectionType, CustomColorType, ColorType };
 ```
 
 ### `SectionMessage`

@@ -5,5 +5,6 @@ export type {
   ConditionStep,
   ConditionStepCrudActions,
   ConditionTexts,
+  CustomContextSelectorProps,
   StepConditions,
 } from './Condition.types';

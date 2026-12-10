@@ -73,6 +73,10 @@ A non-collapsible sidebar header variant with a title label and a ghost button t
 | `buttonLabel` | `string` | — | Button text |
 | `title` | `string` | — | Title text on the left |
 
+### `Order` (type)
+
+`string[] | string` — the value `onChangeOrder` receives.
+
 ## Usage patterns
 
 ```tsx
