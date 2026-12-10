@@ -77,9 +77,7 @@ export const CollapsePanel = ({
       {/* Rendered unconditionally so the grid-rows open/close transition runs both ways
           (forceRender is now moot — content always stays mounted, as antd's default did). */}
       <PanelContent
-        className={classNames('ant-collapse-content', 'ds-sidebar-content', {
-          'ant-collapse-content-active': isActive,
-        })}
+        className="ant-collapse-content ds-sidebar-content"
         $isActive={isActive}
       >
         <PanelContentBox className="ant-collapse-content-box ds-sidebar-content-box">

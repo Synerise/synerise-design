@@ -86,7 +86,9 @@ export const RadioBase = ({
           'ant-radio-wrapper',
           'ds-radio',
           isChecked && 'ant-radio-wrapper-checked',
+          isChecked && 'ds-radio-checked',
           isDisabled && 'ant-radio-wrapper-disabled',
+          isDisabled && 'ds-radio-disabled',
         )}
         $checked={isChecked}
         $disabled={isDisabled}
@@ -97,7 +99,9 @@ export const RadioBase = ({
             'ant-radio',
             'ds-radio-box',
             isChecked && 'ant-radio-checked',
+            isChecked && 'ds-radio-box-checked',
             isDisabled && 'ant-radio-disabled',
+            isDisabled && 'ds-radio-box-disabled',
           )}
         >
           <S.RadioInput

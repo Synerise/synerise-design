@@ -6,7 +6,7 @@
 
 ```
 src/
-  BaseButton.tsx          — lightweight forwardRef button, generates ant-btn-* class names
+  BaseButton.tsx          — lightweight forwardRef button, generates the ds-button-* modifier classes
   BaseButton.types.ts     — BaseButtonProps (extends ButtonHTMLAttributes)
   BaseButton.styles.ts    — styled.button with base layout styles, shouldForwardProp filter
   Button.tsx              — main DS component (forwardRef), adds ripple, spinner, focus ring
@@ -26,14 +26,26 @@ src/
 Three-layer styled-components chain:
 
 1. **`BaseButton.styles.ts`** (`styled.button`) — base layout: height, font, border-radius, cursor, disabled, size classes. Single `&` specificity. Uses `shouldForwardProp` to filter DS-specific props from the native `<button>`.
-2. **`BaseButton.tsx`** — renders `<S.Button>`, generates CSS class names (`ant-btn ant-btn-{type}`), handles loading delay, wraps text children in `<span>`.
+2. **`BaseButton.tsx`** — renders `<S.Button>`, generates the modifier class names (`ds-button-{type}` etc., see below), handles loading delay, wraps text children in `<span>`.
 3. **`Button.styles.tsx`** (`styled(BaseButton)`) — applies variant colours via `getVariantStyles()`, DS overrides (modes, error, custom-color, readOnly, ripple). Double `&&` specificity.
 
 Sub-components that don't need ripple/spinner (Expander, Creator) use `BaseButton` directly. Sub-components that need the full DS button (Star, Checkbox) use `Button`.
 
 ### CSS class names
 
-Preserves `ant-btn ant-btn-{type}` class name convention for compatibility with external packages that target these selectors (`table`, `modal`, `color-picker`, etc.). These are DS-internal conventions — antd is no longer a dependency.
+Target these classes to select a button or one of its states:
+
+| Element / state | Class |
+|-----------------|-------|
+| `Button` root | `ds-button` |
+| `type` | `ds-button-{type}` |
+| `size="small"` / `"large"` | `ds-button-sm` / `ds-button-lg` |
+| `block` | `ds-button-block` |
+| loading (after any `loading.delay`) | `ds-button-loading` |
+| label | `ds-button-label` |
+| `Button.Creator` / `Button.Expander` root | `ds-button-creator` / `ds-expander` (no `ds-button`) |
+
+The legacy `ant-*` classes are still rendered next to these, but only as an interim bridge for consumers that have not migrated yet. They are deprecated and will be removed: never target them in new code.
 
 ### Icon colour inheritance
 
@@ -155,9 +167,9 @@ Star favourite toggle. Uses `Button`.
 
 ## Implementation notes
 
-- **No antd dependency** — standalone implementation. `BaseButton` generates `ant-btn-*` class names for backward compatibility with external packages.
+- **No antd dependency** — standalone implementation. `BaseButton` still renders the interim `ant-btn-*` classes next to `ds-button-*` (see *CSS class names*), but no DS style or code selects them any more, so dropping them only affects consumers. Internal rules select `.ds-button` (every `Button`) or the `ds-button-{type|sm|lg|block|loading}` modifiers (every `BaseButton`, Creator and Expander included).
 - **`LiteralStringUnion<T>`** — `type`, `mode`, `color`, `iconColor`, `groupVariant` use this utility from `ds-utils` (`T | (string & {})`), giving autocomplete while accepting arbitrary strings.
-- **Ripple origin** — click handler computes `x/y` relative to nearest `.ant-btn` ancestor.
+- **Ripple origin** — click handler computes `x/y` relative to the button element (found with `closest('.ds-button')`).
 - **`readOnly` vs `disabled`** — `readOnly` keeps the button visually enabled but prevents interaction appearance changes. `disabled` is the standard HTML attribute.
 - **`custom-color-ghost`** — has its own variant entry in `Button.variants.ts` (maps to ghost-primary base styles). Hover preserves the custom color instead of switching to blue.
 - **`ButtonToggle` blurs after pointer-up** — `setTimeout(..., 200)` removes focus after mouse use.

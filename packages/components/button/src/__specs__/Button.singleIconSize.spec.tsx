@@ -5,7 +5,7 @@ import { renderWithProvider } from '@synerise/ds-core/testing';
 import Button from '../index';
 
 // `mode="single-icon"` is a *square* button: the width has to track `size` the same way the height
-// already does (via `ant-btn-lg` / `ant-btn-sm`), and `block` has to stretch it like every other
+// already does (via `ds-button-lg` / `ds-button-sm`), and `block` has to stretch it like every other
 // mode. Both were silently dead for years because the single-icon `width` rule carried a
 // `:not(.ds-expander)` that outranked the rules meant to override it.
 //

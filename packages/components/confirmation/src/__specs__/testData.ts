@@ -20,7 +20,7 @@ export const PROPS = {
     relatedObjectsButtonLabel: RELATED_OBJECTS_LABEL,
   },
 };
-// Each confirmation type maps to a semantic ds-button `type` (rendered as an `ant-btn-<type>` class).
+// Each confirmation type maps to a semantic ds-button `type` (rendered as a `ds-button-<type>` class).
 export const BUTTON_TYPE_TEST_CASES: {
   type: ConfirmationType;
   buttonType: string;

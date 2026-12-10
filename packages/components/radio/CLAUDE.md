@@ -88,11 +88,26 @@ import Radio from '@synerise/ds-radio';
 
 ## Styling
 
-Styles live in `Radio.styles.tsx`. **Each element is its own styled-component and owns its styles** — the `.ant-radio-*` / `ds-radio-*` class names are kept on the elements purely as hooks (ui-tests / interim external CSS), never used as styling selectors; state is passed in as transient `$`-props. The dot uses the `var(--ds-form-control-*)` tokens it shares with checkbox, the texts the shared `form-*` text tokens:
+Styles live in `Radio.styles.tsx`. **Each element is its own styled-component and owns its styles** — class names are kept on the elements purely as hooks for tests and consumers, never used as styling selectors; state is passed in as transient `$`-props. Class hooks:
+
+| Element / state | Class |
+|-----------------|-------|
+| outer wrapper | `ds-radio-field` |
+| `<label>` / checked / disabled | `ds-radio` / `ds-radio-checked` / `ds-radio-disabled` |
+| dot / checked / disabled | `ds-radio-box` / `ds-radio-box-checked` / `ds-radio-box-disabled` |
+| `<input>` / visible circle | `ds-radio-input` / `ds-radio-inner` |
+| `Radio.Button` / checked / disabled | `ds-radio-button` / `ds-radio-button-checked` / `ds-radio-button-disabled` |
+| `Radio.Button` inner span / checked / disabled | `ds-radio-button-inner` / `ds-radio-button-inner-checked` / `ds-radio-button-inner-disabled` |
+| `Radio.Button` `<input>` | `ds-radio-button-input` |
+| `Radio.Group` / `buttonStyle` | `ds-radio-group` / `ds-radio-group-{outline\|solid}` |
+
+The legacy `ant-*` classes are still rendered next to these, but only as an interim bridge for consumers that have not migrated yet. They are deprecated and will be removed: never target them in new code.
+
+The dot uses the `var(--ds-form-control-*)` tokens it shares with checkbox, the texts the shared `form-*` text tokens:
 - `var(--ds-form-description-text-color)` — `Description` text colour; `RadioText` is `var(--ds-form-label-text-color)` in every state. `opacity: var(--ds-opacity-disabled)` is applied on `disabled` to `Description`/`RadioText`/`RadioInner`
 - `Label` extends `FormFieldLabel` from `@synerise/ds-form-field`
 - radio dot: `RadioBox` / `RadioInput` / `RadioInner` / `RadioText`. `RadioInner` is the 16px circle (`var(--ds-form-control-bg-default)` fill, `var(--ds-form-control-border-default)` border; on `$checked` a `var(--ds-form-control-bg-selected)` border and dot scaled in). `$disabled` has no colours of its own — the circle keeps its resting or selected look and fades. `RadioLabel` holds the cross-element hover + focus-ring rules (`var(--ds-form-control-border-hover)` on an enabled input's hover; `${RadioInput}:focus + ${RadioInner}`, `var(--ds-form-control-bg-default)` centre once `$checked`).
-- segmented button: `RadioButtonLabel` (+ `RadioButtonInput`) owns the full segment visual including the connected-border `:first-child`/`:last-child` rules and the `$solid`/`$checked`/`$disabled` variants — driven by `$`-props read from the group context, not by group-level `.ant-radio-button-*` selectors. It follows Button Toggle on the button tokens: unselected (incl. hover and focus) is `var(--ds-buttons-variant-secondary-*)`, selected solid is `var(--ds-buttons-variant-primary-*)`, selected outline is `var(--ds-color-background-brand-subtle)` + `var(--ds-color-text-brand-default)` with a `var(--ds-color-border-brand-default)` border.
+- segmented button: `RadioButtonLabel` (+ `RadioButtonInput`) owns the full segment visual including the connected-border `:first-child`/`:last-child` rules and the `$solid`/`$checked`/`$disabled` variants — driven by `$`-props read from the group context, not by group-level class selectors. It follows Button Toggle on the button tokens: unselected (incl. hover and focus) is `var(--ds-buttons-variant-secondary-*)`, selected solid is `var(--ds-buttons-variant-primary-*)`, selected outline is `var(--ds-color-background-brand-subtle)` + `var(--ds-color-text-brand-default)` with a `var(--ds-color-border-brand-default)` border.
 - `RadioGroupWrapper` is `inline-block` (vertical stacking) and, with `fullWidth`, switches to flex and stretches `${RadioLabel}`/`${RadioButtonLabel}` (`big` → 48px height).
 - `AdditionalData` is the margin wrapper for `Description`
 

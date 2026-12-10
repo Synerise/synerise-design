@@ -9,7 +9,7 @@ export type BaseButtonProps = Omit<
 > & {
   /** Click handler — typed with HTMLElement to support both button and anchor rendering */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
-  /** Any string — becomes `ant-btn-{type}` CSS class */
+  /** Any string — becomes the `ds-button-{type}` CSS class */
   type?: string;
   /** Button size — affects height and padding */
   size?: ButtonSize;

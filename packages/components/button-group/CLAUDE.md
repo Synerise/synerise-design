@@ -24,7 +24,7 @@ src/
 | `children` | `ReactNode` | `undefined` | Button elements to render inside the group |
 | `title` | `string` | `undefined` | Optional heading above the button row |
 | `description` | `string` | `undefined` | Optional helper text below the button row |
-| `size` | `'small' \| 'middle' \| 'large'` | `undefined` | Size class applied to the group container |
+| `size` | `'small' \| 'middle' \| 'large'` | `undefined` | Passed to every child button; also sets `ds-button-group-{sm\|lg}` on the inner group div |
 | `buttonsPosition` | `'left' \| 'center' \| 'right'` | `'center'` | Horizontal alignment |
 | `fullWidth` | `boolean` | `undefined` | Container `width: 100%`, buttons `flex: 1` |
 | `compact` | `boolean` | `true` | `true` = zero gap, square middle corners, rounded outer corners; `false` = 8px gap, all corners rounded |
@@ -57,7 +57,8 @@ Zero-props vertical divider. Renders a styled `ds-divider` with `type="vertical"
 
 ## Implementation notes
 
-- **No antd dependency** — `Button.Group` replaced with a plain `<div className="ant-btn-group">`.
+- **No antd dependency** — `Button.Group` replaced with a plain inner `ds-button-group-inner` div inside the `ds-button-group` container. Class hooks: `ds-button-group` (container), `ds-button-group-inner` (the div holding the buttons), `ds-button-group-{sm|lg}` (inner div, with `size`). The legacy `ant-*` classes are still rendered next to these, but only as an interim bridge for consumers that have not migrated yet. They are deprecated and will be removed: never target them in new code.
 - **`compact` corner rounding** — handled by CSS `:first-child` / `:last-child` selectors on the group container. Individual `groupVariant` props on buttons are no longer required for basic groups.
-- **`splitMode` divider colour comes from the button** — a new button type only needs an entry in ds-button's `splitSeparatorTokens`. The hover/focus and `error` rules still use `.ant-btn-*` selectors.
+- **`splitMode` divider colour comes from the button** — a new button type only needs an entry in ds-button's `splitSeparatorTokens`. The hover/focus and `error` rules select the button's `ds-button-{type}` class.
+- **Group layout rules reach every ds-button root** — the width/flex/compact-corner rules target `.ds-button`, `.ds-button-creator` and `.ds-expander` (`BUTTON_CLASSES`), because Creator and Expander render no `ds-button` class. They are written one selector per class (`eachButton`), not as an `:is()` subject, which `rulesFor` cannot read. Inside `:has()` they are a relative selector list (`relativeToEachButton`), never an `:is()`: jsdom's nwsapi throws on `:is()` inside `:has()` for every element it matches, which fails the specs of any package rendering a ButtonGroup (a spec guards this).
 - **`disabled` is CSS-only** — not forwarded to child buttons. Disable buttons individually.

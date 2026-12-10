@@ -18,7 +18,7 @@ export const Group = styled(InputGroup)<{ withoutTypeSelector: boolean }>`
     }
 
     .ds-input-group-item-1 {
-      .ant-btn {
+      .ds-button {
         border-radius: 0 3px 3px 0;
       }
     }

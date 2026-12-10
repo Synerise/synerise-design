@@ -84,12 +84,7 @@ export const Collapse = ({
 
   return (
     <CollapseRoot
-      className={classNames(
-        'ant-collapse',
-        'ds-sidebar',
-        `ant-collapse-icon-position-${expandIconPosition}`,
-        className,
-      )}
+      className={classNames('ant-collapse', 'ds-sidebar', className)}
       {...rest}
     >
       {Children.map(children, (child, index) => {

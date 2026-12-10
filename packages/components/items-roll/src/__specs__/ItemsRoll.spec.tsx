@@ -299,7 +299,7 @@ describe('ItemsRoll', () => {
       await screen.findByText('Change selection')
     ).closest('button');
 
-    expect(changeSelectionButton).toHaveClass('ant-btn-ghost-primary');
+    expect(changeSelectionButton).toHaveClass('ds-button-ghost-primary');
   });
 
   it('renders with No results', async () => {

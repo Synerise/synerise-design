@@ -12,7 +12,7 @@ src/
  Sidebar.context.tsx — SidebarContext { isSortable }
  Collapse/
  Collapse.tsx — DS-native accordion (manages active panels by `id`, clones children)
- CollapsePanel.tsx — one item; renders the ant-collapse-* / ds-sidebar-* DOM
+ CollapsePanel.tsx — one item; renders the ds-sidebar-* DOM
  Collapse.types.ts — CollapseProps, CollapsePanelProps
  Panel/
  Panel.tsx — compound child; renders DraggablePanel or PanelContent
@@ -105,7 +105,7 @@ import Sidebar from '@synerise/ds-sidebar';
 
 ## Styling
 
-`StyledCollapse` in `Sidebar.styles.ts` styles the DS accordion DOM via its `.ant-collapse-*` class hooks (retained for ui-tests / interim external CSS; `ds-sidebar-*` emitted alongside). Header padding is `18px 24px`. Content padding is `16px 24px`. The accordion root background is `var(--ds-color-background-brand-subtle)` (`CollapseRoot` in `Collapse/Collapse.styles.ts`). The drag handle (`SidebarHandle`) is `cursor: grabbing` and positioned absolutely on the left of the header.
+`StyledCollapse` in `Sidebar.styles.ts` styles the DS accordion DOM. Its class hooks are `ds-sidebar` (root), `ds-sidebar-item` / `ds-sidebar-item-active` (panel), `ds-sidebar-header`, `ds-sidebar-expand-icon`, `ds-sidebar-content` and `ds-sidebar-content-box`. The legacy `ant-*` classes are still rendered next to these, but only as an interim bridge for consumers that have not migrated yet. They are deprecated and will be removed: never target them in new code. Header padding is `18px 24px`. Content padding is `16px 24px`. The accordion root background is `var(--ds-color-background-brand-subtle)` (`CollapseRoot` in `Collapse/Collapse.styles.ts`). The drag handle (`SidebarHandle`) is `cursor: grabbing` and positioned absolutely on the left of the header.
 
 ## Key dependencies
 

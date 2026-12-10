@@ -145,6 +145,7 @@ const RadioGroup = ({
           'ant-radio-group',
           `ant-radio-group-${buttonStyle}`,
           'ds-radio-group',
+          `ds-radio-group-${buttonStyle}`,
           className,
         )}
         style={style}

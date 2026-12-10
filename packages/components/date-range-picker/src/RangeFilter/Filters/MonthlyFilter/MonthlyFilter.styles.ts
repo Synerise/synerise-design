@@ -44,12 +44,6 @@ export const DropdownHeader = styled.div`
   margin-top: -2px;
   display: flex;
   align-items: center;
-  .ant-btn {
-    visibility: hidden;
-  }
-  &:hover .ant-btn {
-    visibility: visible;
-  }
   &:not(.dropdown-header-visible):hover {
     ${EditBtn} {
       visibility: visible;

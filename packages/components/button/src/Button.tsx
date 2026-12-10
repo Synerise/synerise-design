@@ -61,7 +61,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const handleMouseDown = (event: MouseEvent<HTMLElement>): void => {
-      const button = event.currentTarget.closest('.ant-btn');
+      const button = event.currentTarget.closest('.ds-button');
       if (button) {
         const buttonBoundingRect = button.getBoundingClientRect();
         const x = event.clientX - buttonBoundingRect.left;

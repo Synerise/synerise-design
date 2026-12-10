@@ -185,33 +185,26 @@ describe('List', () => {
     expect(getByText('Load more')).toBeTruthy();
   });
 
-  it('should apply the bordered class hook', () => {
+  it('renders only the ant-list and ds-list hooks on the root', () => {
     // ARRANGE
     const { container } = renderWithProvider(
       <List
         bordered
-        dataSource={[['Option A']]}
-        renderItem={(item): React.ReactNode => <List.Item>{item}</List.Item>}
-      />,
-    );
-
-    // ASSERT
-    expect(container.querySelector('.ant-list-bordered')).toBeTruthy();
-  });
-
-  it('should emit antd size class hooks', () => {
-    // ARRANGE
-    const { container } = renderWithProvider(
-      <List
         size="large"
+        itemLayout="vertical"
+        loading
+        className="my-list"
         dataSource={[['Option A']]}
         renderItem={(item): React.ReactNode => <List.Item>{item}</List.Item>}
       />,
     );
 
     // ASSERT
-    expect(container.querySelector('.ant-list-lg')).toBeTruthy();
-    expect(container.querySelector('.ant-list-large')).toBeFalsy();
+    const root = container.querySelector('.ds-list');
+    expect(root).toHaveClass('ant-list', 'my-list');
+    expect(root?.className).not.toMatch(
+      /ant-list-(sm|lg|split|bordered|loading|vertical|horizontal)\b/,
+    );
   });
 
   it('should render no built-in empty state when there are no items', () => {

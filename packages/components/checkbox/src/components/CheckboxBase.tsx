@@ -125,8 +125,11 @@ export const CheckboxBase = ({
             'ant-checkbox',
             'ds-checkbox-box',
             isChecked && 'ant-checkbox-checked',
+            isChecked && 'ds-checkbox-box-checked',
             indeterminate && 'ant-checkbox-indeterminate',
+            indeterminate && 'ds-checkbox-box-indeterminate',
             isDisabled && 'ant-checkbox-disabled',
+            isDisabled && 'ds-checkbox-box-disabled',
           )}
         >
           <S.CheckboxInput

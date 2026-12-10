@@ -73,7 +73,9 @@ export const RadioButton = ({
         'ant-radio-button-wrapper',
         'ds-radio-button',
         isChecked && 'ant-radio-button-wrapper-checked',
+        isChecked && 'ds-radio-button-checked',
         isDisabled && 'ant-radio-button-wrapper-disabled',
+        isDisabled && 'ds-radio-button-disabled',
         className,
       )}
       style={style}
@@ -86,8 +88,11 @@ export const RadioButton = ({
       <span
         className={cx(
           'ant-radio-button',
+          'ds-radio-button-inner',
           isChecked && 'ant-radio-button-checked',
+          isChecked && 'ds-radio-button-inner-checked',
           isDisabled && 'ant-radio-button-disabled',
+          isDisabled && 'ds-radio-button-inner-disabled',
         )}
       >
         <S.RadioButtonInput
