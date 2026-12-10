@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.5.4](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-picker@2.5.3...@synerise/ds-item-picker@2.5.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* export the documented public types from the package roots ([9244b13](https://github.com/Synerise/synerise-design/commit/9244b135172a7d72e9054c31daada0829f546c0a))
+
+
+
+
+
 ## [2.5.3](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-picker@2.5.2...@synerise/ds-item-picker@2.5.3) (2026-12-07)
 
 **Note:** Version bump only for package @synerise/ds-item-picker

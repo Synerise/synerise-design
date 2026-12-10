@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.2.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-sidebar@2.1.7...@synerise/ds-sidebar@2.2.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* export the documented public types from the package roots ([9244b13](https://github.com/Synerise/synerise-design/commit/9244b135172a7d72e9054c31daada0829f546c0a))
+
+
+### Features
+
+* add ds-* class hooks for ant-* state classes, drop unused ant-* classes ([8861f62](https://github.com/Synerise/synerise-design/commit/8861f620f5496e979e0ad773c0280051a7f9cc5b))
+
+
+
+
+
 ## [2.1.7](https://github.com/Synerise/synerise-design/compare/@synerise/ds-sidebar@2.1.6...@synerise/ds-sidebar@2.1.7) (2026-12-07)
 
 **Note:** Version bump only for package @synerise/ds-sidebar

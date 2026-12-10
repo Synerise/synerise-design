@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.2.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-action-area@2.1.7...@synerise/ds-action-area@2.2.0) (2026-12-10)
+
+
+### Features
+
+* add ds-* class hooks for ant-* state classes, drop unused ant-* classes ([8861f62](https://github.com/Synerise/synerise-design/commit/8861f620f5496e979e0ad773c0280051a7f9cc5b))
+
+
+
+
+
 ## [2.1.7](https://github.com/Synerise/synerise-design/compare/@synerise/ds-action-area@2.1.6...@synerise/ds-action-area@2.1.7) (2026-12-07)
 
 **Note:** Version bump only for package @synerise/ds-action-area

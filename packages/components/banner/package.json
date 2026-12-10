@@ -1,6 +1,6 @@
 {
   "name": "@synerise/ds-banner",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Banner UI Component for the Synerise Design System: a single-content announcement bar that can expand or link on",
   "license": "ISC",
   "repository": "Synerise/synerise-design",

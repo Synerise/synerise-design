@@ -1,6 +1,6 @@
 {
   "name": "@synerise/ds-rich-text-renderer",
-  "version": "2.1.8",
+  "version": "2.1.9",
   "description": "RichTextRenderer UI Component for the Synerise Design System",
   "license": "ISC",
   "repository": "Synerise/synerise-design",
