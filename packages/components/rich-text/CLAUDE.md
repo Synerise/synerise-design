@@ -7,7 +7,8 @@
 ```
 src/
   RichText.tsx           — the component; owns the editor, value sync, subtle mode, markdown source view, fullscreen
-  RichText.types.ts      — props, texts, toolbar features, defaults (ALL_TOOLBAR_FEATURES, DEFAULT_TEXTS, …)
+  RichText.types.ts      — props, texts, toolbar features, defaults (ALL_TOOLBAR_FEATURES, DEFAULT_HEADING_LEVELS)
+  hooks/useTexts.ts      — `DS.RICH-TEXT.*` react-intl translations merged with `texts`
   RichText.styles.ts     — all styled-components
   components/
     Toolbar.tsx          — formatting toolbar; overflow collapses into a "more" dropdown
@@ -34,7 +35,7 @@ src/
 | `hideToolbar` | `boolean` | `false` | |
 | `headingLevels` | `(1–6)[]` | `[1, 2, 3]` | |
 | `subtle` / `animations` | `boolean` | `false` | SubtleForm-style inline edit; `animations` adds the hover/blur transitions. |
-| `texts` | `Partial<RichTextTexts>` | `DEFAULT_TEXTS` | Every UI string (plain strings, no react-intl). |
+| `texts` | `Partial<RichTextTexts>` | `DS.RICH-TEXT.*` | Every UI string. Defaults are translated from the ds-core catalogue; a `texts` value wins. |
 | `noBorder` | `boolean` | — | |
 | `autoFocus` | `boolean` | `false` | |
 | `onImageUpload` | `(file: File) => string \| Promise<string>` | — | Enables file upload in the image popover. |
@@ -55,6 +56,10 @@ src/
 - While fullscreen the inline slot keeps the box's last height so the form does not jump.
 - Subtle mode's click-outside is suspended while fullscreen (the modal is outside the wrapper in the DOM).
 
+## Key dependencies
+
+- `react-intl` (peer) — the `DS.RICH-TEXT.*` translations in `useTexts`; the strings live in `@synerise/ds-core`'s `src/i18n/{en,pl,es,pt}.json`, so a new text needs an entry in all four
+
 ## Tests
 
-`src/__specs__/` — Vitest + `renderWithProvider`. `fullscreen.spec.tsx` asserts `.ProseMirror` node identity across the round trip and that the code snippet node view still renders; `markdownSource.spec.tsx` covers the toggle, emitted values and the no-extra-`onChange` rule.
+`src/__specs__/` — Vitest + `renderWithProvider`. `fullscreen.spec.tsx` asserts `.ProseMirror` node identity across the round trip and that the code snippet node view still renders; `markdownSource.spec.tsx` covers the toggle, emitted values and the no-extra-`onChange` rule. `texts.spec.tsx` fails when a `DS.RICH-TEXT.*` key is missing from any ds-core locale (react-intl reports it through `onErrorIntl`).

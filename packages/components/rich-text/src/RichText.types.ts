@@ -81,50 +81,6 @@ export const ALL_TOOLBAR_FEATURES: ToolbarFeature[] = [
 
 export const DEFAULT_HEADING_LEVELS: (1 | 2 | 3 | 4 | 5 | 6)[] = [1, 2, 3];
 
-export const DEFAULT_TEXTS: RichTextTexts = {
-  paragraph: 'Paragraph',
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
-  strikethrough: 'Strikethrough',
-  heading: 'Heading',
-  bulletList: 'Bullet list',
-  orderedList: 'Ordered list',
-  link: 'Link',
-  align: 'Align',
-  alignLeft: 'Align left',
-  alignCenter: 'Align center',
-  alignRight: 'Align right',
-  codeBlock: 'Code block',
-  codeSnippet: 'Code snippet',
-  copySnippet: 'Copy',
-  copiedSnippet: 'Copied',
-  editWithAI: 'Edit with AI',
-  more: 'More',
-  table: 'Table',
-  insertTable: 'Insert table',
-  addRowBefore: 'Add row above',
-  addRowAfter: 'Add row below',
-  addColumnBefore: 'Add column left',
-  addColumnAfter: 'Add column right',
-  deleteRow: 'Delete row',
-  deleteColumn: 'Delete column',
-  deleteTable: 'Delete table',
-  linkPlaceholder: 'Enter URL...',
-  linkConfirm: 'Apply',
-  linkRemove: 'Remove link',
-  image: 'Image',
-  imagePlaceholder: 'Enter image URL...',
-  imageConfirm: 'Insert',
-  imageUpload: 'Upload file',
-  markdown: 'Markdown',
-  preview: 'Preview',
-  markdownSource: 'Markdown source',
-  fullscreen: 'Fullscreen',
-  fullscreenTitle: 'Rich text',
-  closeFullscreen: 'Close fullscreen',
-};
-
 export type RichTextFormat = 'html' | 'document' | 'markdown';
 
 export type RichTextAIOption = {
