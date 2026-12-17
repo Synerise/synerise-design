@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.74.0](https://github.com/Synerise/synerise-design/compare/storybook@1.73.1...storybook@1.74.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **rich-text:** translate UI strings through react-intl ([5668c10](https://github.com/Synerise/synerise-design/commit/5668c10fca6f4ee7daf18a93ddef837bdbc3051e))
+
+
+### Features
+
+* **item-picker:** add mixed sections with their own folder loader ([f118519](https://github.com/Synerise/synerise-design/commit/f118519e9d36919580fce24fb37b74de6828212f))
+
+
+
+
+
 ## [1.73.1](https://github.com/Synerise/synerise-design/compare/storybook@1.73.0...storybook@1.73.1) (2026-12-10)
 
 **Note:** Version bump only for package storybook

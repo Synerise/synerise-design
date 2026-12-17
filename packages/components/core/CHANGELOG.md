@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.6.2](https://github.com/synerise/synerise-design/compare/@synerise/ds-core@2.6.1...@synerise/ds-core@2.6.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **rich-text:** translate UI strings through react-intl ([5668c10](https://github.com/synerise/synerise-design/commit/5668c10fca6f4ee7daf18a93ddef837bdbc3051e))
+
+
+
+
+
 ## [2.6.1](https://github.com/synerise/synerise-design/compare/@synerise/ds-core@2.6.0...@synerise/ds-core@2.6.1) (2026-11-09)
 
 **Note:** Version bump only for package @synerise/ds-core

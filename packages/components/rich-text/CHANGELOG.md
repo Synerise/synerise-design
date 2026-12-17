@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.3.3](https://github.com/Synerise/synerise-design/compare/@synerise/ds-rich-text@2.3.2...@synerise/ds-rich-text@2.3.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **rich-text:** translate UI strings through react-intl ([5668c10](https://github.com/Synerise/synerise-design/commit/5668c10fca6f4ee7daf18a93ddef837bdbc3051e))
+
+
+
+
+
 ## [2.3.2](https://github.com/Synerise/synerise-design/compare/@synerise/ds-rich-text@2.3.1...@synerise/ds-rich-text@2.3.2) (2026-12-10)
 
 **Note:** Version bump only for package @synerise/ds-rich-text

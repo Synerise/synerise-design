@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.6.0](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-picker@2.5.4...@synerise/ds-item-picker@2.6.0) (2026-12-17)
+
+
+### Features
+
+* **item-picker:** add mixed sections with their own folder loader ([f118519](https://github.com/Synerise/synerise-design/commit/f118519e9d36919580fce24fb37b74de6828212f))
+
+
+
+
+
 ## [2.5.4](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-picker@2.5.3...@synerise/ds-item-picker@2.5.4) (2026-12-10)
 
 
