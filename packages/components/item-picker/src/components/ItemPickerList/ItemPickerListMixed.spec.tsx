@@ -5,6 +5,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { Action } from '../ItemPickerNew/types/actions.types';
+import type { BaseSectionType } from '../ItemPickerNew/types/baseItemSectionType.types';
 import type {
   MixedLoaderConfig,
   LevelEntry,
@@ -354,5 +355,72 @@ describe('ItemPickerList in mixed mode', () => {
       ),
     );
     expect(await screen.findByText('Item 2')).toBeInTheDocument();
+  });
+});
+
+describe('ItemPickerList in mixed mode, next to mixed sections', () => {
+  beforeEach(() => {
+    Element.prototype.scrollTo = vi.fn();
+    loadLevel.mockClear();
+  });
+
+  it('leaves sectionId out of loadLevel and reports the folder id on load', async () => {
+    const onLoadedData = vi.fn();
+    renderList({ onLoadedData });
+    await openFolder('Folder A');
+    await screen.findByText('Item A.1');
+
+    expect(
+      loadLevel.mock.calls.every(([params]) => !('sectionId' in params)),
+    ).toBe(true);
+    expect(onLoadedData).toHaveBeenLastCalledWith({
+      sectionId: 'a',
+      meta: undefined,
+      renderMode: 'LIST_MIXED',
+    });
+  });
+
+  it('ignores sections, mixed ones included', async () => {
+    const sectionLoadLevel = vi.fn(async () => ({ entries: [], path: [] }));
+    renderWithProvider(
+      <ItemPickerList<Item, BaseSectionType>
+        items={FOLDERS}
+        sections={[
+          {
+            id: 'group',
+            text: 'Group',
+            folders: [
+              {
+                id: 'mixed',
+                text: 'Mixed section',
+                mixedLoader: { loadLevel: sectionLoadLevel },
+              },
+            ],
+          },
+        ]}
+        onItemSelect={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText('Folder A')).toBeInTheDocument();
+    expect(screen.queryByText('Mixed section')).not.toBeInTheDocument();
+    expect(sectionLoadLevel).not.toHaveBeenCalled();
+  });
+
+  it('pages without total: a short page is the last one', async () => {
+    const withoutTotal = vi.fn(async (params: LoadLevelParams) => {
+      const { total: _total, ...result } = await loadLevel(params);
+      return result;
+    });
+    renderList({ items: { loadLevel: withoutTotal, limitPerPage: 4 } });
+    await screen.findByText('Folder A');
+
+    await waitFor(() =>
+      expect(withoutTotal).toHaveBeenCalledWith(
+        expect.objectContaining({ page: 1, limit: 4 }),
+      ),
+    );
+    expect(await screen.findByText('Item 2')).toBeInTheDocument();
+    expect(withoutTotal).toHaveBeenCalledTimes(2);
   });
 });

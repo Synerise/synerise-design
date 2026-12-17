@@ -20,6 +20,8 @@ type EmptyListMessageProps = {
   >;
   hasCurrentSection?: boolean;
   isInFolder?: boolean;
+  isInMixedSection?: boolean;
+  withSearchAllFoldersButton?: boolean;
   listActions: boolean;
   isActionSection: boolean;
   buttonOnClick: () => void;
@@ -37,6 +39,8 @@ export const EmptyListMessage = ({
   isActionSection,
   hasCurrentSection,
   isInFolder,
+  isInMixedSection,
+  withSearchAllFoldersButton = true,
   buttonOnClick,
   currentSection,
   searchQuery,
@@ -53,18 +57,28 @@ export const EmptyListMessage = ({
       />
     );
   }
-  if (hasCurrentSection && !isActionSection) {
+  const noResultsInSectionLabel =
+    currentSection?.texts?.noResultsInSection || texts.noResultsInSection;
+  if (isInMixedSection && !isActionSection && searchQuery) {
     return (
       <S.EmptyStates
         customIcon={<SearchNoResultsL />}
-        label={
-          currentSection?.texts?.noResultsInSection || texts.noResultsInSection
-        }
+        label={noResultsInSectionLabel}
+      />
+    );
+  }
+  if (hasCurrentSection && !isActionSection && !isInMixedSection) {
+    return (
+      <S.EmptyStates
+        customIcon={<SearchNoResultsL />}
+        label={noResultsInSectionLabel}
         button={
-          <Button type="primary" onClick={buttonOnClick}>
-            {currentSection?.texts?.searchAllFoldersButtonLabel ||
-              texts.searchAllFoldersButtonLabel}
-          </Button>
+          withSearchAllFoldersButton ? (
+            <Button type="primary" onClick={buttonOnClick}>
+              {currentSection?.texts?.searchAllFoldersButtonLabel ||
+                texts.searchAllFoldersButtonLabel}
+            </Button>
+          ) : undefined
         }
       />
     );

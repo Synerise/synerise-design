@@ -54,6 +54,60 @@ the level and every level below it) and the level's path:
 ```
 
 Search in is not supported in this mode. Actions take `showInList: false` to be offered only under `/`.
+Leave `total` out only if every page except the last one is full: without it, a page shorter than `limit`
+(or an empty one) ends the list. `location` is drawn only on large rows (`rowSize: 'large'`); on default rows,
+put where an entry lives in its `informationCardProps`.
+
+### Mixed section
+
+In a picker with `sections`, one section can carry its own `mixedLoader` (the same `MixedLoaderConfig`). Inside
+that section folders and items share a level and the picker handles the folder navigation; every other section
+works as before. A mixed section has no `folders` of its own. In folders mode (any section has `folders`) it has
+to be one of a section's `folders`: the root lists only those, so a top-level section with `mixedLoader` draws
+nothing.
+
+```tsx
+const sections = useMemo(
+  () => [
+    {
+      id: 'documents',
+      text: 'Documents',
+      folders: [
+        {
+          id: 'files',
+          text: 'Files',
+          folders: [
+            { id: 'templates', text: 'Templates' },
+            { id: 'shared', text: 'Shared', mixedLoader: { loadLevel: loadSharedLevel } },
+          ],
+        },
+      ],
+    },
+  ],
+  [loadSharedLevel],
+);
+
+<ItemPicker isNewVersion items={itemLoader} sections={sections} onChange={setSelected} />
+```
+
+- `loadLevel` gets the section's `sectionId`; `folderId: null` is the top of the section. `path` lists only the
+  folders below the section's top (`[]` at the top, e.g. `[Reports, 2024]` further down): the picker puts the
+  section's own path in front of it.
+- In its parent folder the section shows a preview of its top level, and a search from outside adds a group of
+  hits from its whole subtree. A folder clicked there opens inside the section, and back returns to where it was
+  clicked.
+- If that preview or search group fails to load, it shows a "Loading error" row and "Show more", which still
+  enters the section; the rest of the list is unaffected. With a fixed `items` list the other rows show at once
+  and the group appears when it has loaded.
+- Back and ⌘← go up one folder; at the level where the user entered the section they leave it. Plain ← / → and
+  Backspace do not navigate inside a mixed section.
+- To the consumer it behaves like one ordinary section: `onItemSelect` gets the section, `currentSection` on the
+  ref is the section at every folder level, and `reloadActiveSection()` reloads the current folder.
+- `onSectionChange` means "the user entered a section": it fires once on entering, not when moving between
+  folders, going back or resetting.
+- Memoise `sections`: the picker does not reload a level when only the `loadLevel` function changes, so a new
+  function is used from the next load on.
+- A picker with a mixed section never shows the "Search all folders" button.
 
 ### Legacy API (deprecated)
 

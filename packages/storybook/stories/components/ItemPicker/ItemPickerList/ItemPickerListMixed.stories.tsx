@@ -10,11 +10,16 @@ import ItemPicker, {
 
 import { centeredPaddedWrapper, fixedWrapper588 } from '../../../utils';
 import {
+  createMixedSectionLoader,
   createMixedSource,
   createRecents,
+  createSectionItemsLoader,
+  createSectionsWithMixedSection,
   type MixedStoryItem,
   MODULE_ACTIONS,
   SEARCH_BY_ACTION,
+  SEARCH_IN_ACTION,
+  SECTION_RECENTS,
 } from './ItemPickerListMixed.data';
 
 type FolderListProps = ItemPickerListProps<MixedStoryItem, BaseSectionType>;
@@ -196,5 +201,55 @@ export const InTheField: StoryObj<FolderListProps> = {
         onClear={() => setSelected(undefined)}
       />
     );
+  },
+};
+
+/**
+ * A folders-mode picker where one section ("Shared") carries its own mixed loader.
+ * Open "Files" to see its preview; "Show more" or a folder in the preview enters it.
+ */
+export const MixedSection: StoryObj<FolderListProps> = {
+  parameters: {
+    docs: {
+      source: {
+        code: `const sections = useMemo(
+  () => [
+    {
+      id: 'documents',
+      text: 'Documents',
+      folders: [
+        {
+          id: 'files',
+          text: 'Files',
+          folders: [
+            { id: 'templates', text: 'Templates' },
+            { id: 'shared', text: 'Shared', mixedLoader: { loadLevel } },
+          ],
+        },
+        { id: 'notes', text: 'Notes' },
+      ],
+    },
+  ],
+  [loadLevel],
+);
+
+<ItemPickerList
+  items={{ loadItems, limitPerSection: 3 }}
+  sections={sections}
+  recents={recents}
+  actions={[...moduleActions, searchByAction, searchInAction]}
+  selectedItem={selected}
+  onItemSelect={setSelected}
+/>`,
+      },
+    },
+  },
+  args: {
+    items: createSectionItemsLoader(),
+    sections: createSectionsWithMixedSection(createMixedSectionLoader()),
+    recents: SECTION_RECENTS,
+    actions: [...MODULE_ACTIONS, SEARCH_BY_ACTION, SEARCH_IN_ACTION],
+    onSectionChange: fn(),
+    onLoadedData: fn(),
   },
 };

@@ -19,20 +19,28 @@ import type {
   BaseSectionTypeWithFolders,
 } from '../../ItemPickerNew/types/baseItemSectionType.types';
 import type { ItemPickerListTexts } from '../../ItemPickerNew/types/itemPickerListTexts.types';
-import type { FolderNode } from '../../ItemPickerNew/types/mixedLoader.types';
+import type {
+  FolderNode,
+  LevelEntry,
+} from '../../ItemPickerNew/types/mixedLoader.types';
 import { FOLDER_ROW_CLASS } from '../constants';
 import * as S from '../ItemPickerList.styles';
 import type { TitleListItemProps } from '../ItemPickerList.types';
 import { createTitleFromTitlePath } from '../utils';
 
 export const getFolderItem = (
-  item: ListItemProps & Pick<BaseSectionType, 'tooltip'>,
+  item: ListItemProps & Pick<BaseSectionType, 'tooltip' | 'mixedLoader'>,
   onClick: ListItemProps['onClick'],
 ): ListItemProps => {
   // A section's tooltip belongs to its title row, not to the row that opens it.
-  const { tooltip: _sectionTooltip, ...folder } = item;
+  const {
+    tooltip: _sectionTooltip,
+    mixedLoader: _mixedLoader,
+    ...folder
+  } = item;
   return {
     prefixel: <Icon component={<FolderM />} />,
+    suffixel: <Icon component={<AngleRightS />} />,
     ...folder,
     onClick,
   };
@@ -82,6 +90,50 @@ export const getFolderLevelRow = ({
     onClick: folder.disabled ? undefined : onOpen,
   };
 };
+
+export const getLevelEntryRows = <ItemType extends BaseItemType>({
+  entries,
+  rowSize,
+  searchQuery,
+  isSearchParam,
+  isSelected,
+  onItemSelect,
+  onFolderOpen,
+}: {
+  entries: LevelEntry<ItemType>[];
+  rowSize: ItemSize;
+  searchQuery?: string;
+  isSearchParam: boolean;
+  isSelected: (item: ItemType) => boolean;
+  onItemSelect?: (item: ItemType) => void;
+  onFolderOpen: (folder: FolderNode) => void;
+}): ListItemProps[] =>
+  entries.map((entry) => {
+    const location =
+      searchQuery && rowSize === itemSizes.LARGE ? entry.location : undefined;
+    if (entry.type === 'folder') {
+      return getFolderLevelRow({
+        folder: entry.folder,
+        rowSize,
+        location,
+        highlight: isSearchParam ? undefined : searchQuery,
+        onOpen: () => onFolderOpen(entry.folder),
+      });
+    }
+    const row = getListItem(
+      entry.item,
+      isSelected,
+      searchQuery,
+      onItemSelect,
+      getInformationCardTooltip(entry.item),
+      isSearchParam,
+    );
+    return {
+      ...row,
+      size: row.size ?? rowSize,
+      ...(location !== undefined && { description: location }),
+    };
+  });
 
 export const getShowMoreItem = (
   label: ReactNode,
@@ -226,6 +278,47 @@ export const getItems = <ItemType extends BaseItemType>({
     }
   }
   return results;
+};
+
+/**
+ * A mixed section's rows under its title, outside the section: a preview or search hits.
+ * A failed load keeps "Show more", the only way into the section from here.
+ */
+export const getMixedSectionGroup = ({
+  rows,
+  titlePath,
+  titleTooltip,
+  maxItems,
+  errorLabel,
+  showMoreLabel,
+  showMoreOnClick,
+}: {
+  rows: ListItemProps[];
+  titlePath: ReactNode[];
+  titleTooltip?: ReactNode;
+  maxItems: number;
+  errorLabel?: ReactNode;
+  showMoreLabel: ReactNode;
+  showMoreOnClick: () => void;
+}): (ListItemProps | TitleListItemProps)[] => {
+  const title = getTitleItem(createTitleFromTitlePath(titlePath), titleTooltip);
+  if (errorLabel) {
+    return [
+      title,
+      { text: errorLabel, disabled: true },
+      getShowMoreItem(showMoreLabel, showMoreOnClick),
+    ];
+  }
+  if (!rows.length) {
+    return [];
+  }
+  return [
+    title,
+    ...rows.slice(0, maxItems),
+    ...(rows.length > maxItems
+      ? [getShowMoreItem(showMoreLabel, showMoreOnClick)]
+      : []),
+  ];
 };
 
 export const getFolderItems = <

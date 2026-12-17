@@ -1,24 +1,13 @@
 import type { ReactNode } from 'react';
 
-import type { InformationCardProps } from '@synerise/ds-information-card';
-import type { ListItemProps } from '@synerise/ds-list-item';
-
+import type { BaseItemType, InheritedFromListItem } from './baseItemType.types';
 import type { ItemPickerListTexts } from './itemPickerListTexts.types';
+import type { MixedLoaderConfig } from './mixedLoader.types';
 
-export type InheritedFromListItem = Pick<
-  ListItemProps,
-  | 'id'
-  | 'type'
-  | 'selected'
-  | 'prefixel'
-  | 'prefixVisibilityTrigger'
-  | 'suffixel'
-  | 'suffixVisibilityTrigger'
-  | 'highlight'
-  | 'renderHoverTooltip'
-  | 'popoverProps'
-  | 'timeToHideTooltip'
->;
+export type {
+  BaseItemType,
+  InheritedFromListItem,
+} from './baseItemType.types';
 
 export type BaseSectionType = InheritedFromListItem & {
   text: string;
@@ -31,15 +20,14 @@ export type BaseSectionType = InheritedFromListItem & {
       'noResultsInSection' | 'searchAllFoldersButtonLabel'
     >
   >;
+  /**
+   * Makes the section mixed: folders and items on one level, loaded by `loadLevel`, with the
+   * picker handling folder navigation inside the section. A mixed section has no `folders`.
+   */
+  mixedLoader?: MixedLoaderConfig<BaseItemType>;
 };
 
 export type BaseSectionTypeWithFolders<SectionType extends BaseSectionType> =
   SectionType & {
     folders?: BaseSectionTypeWithFolders<SectionType>[];
   };
-
-export type BaseItemType = InheritedFromListItem & {
-  text: string;
-  sectionId?: BaseSectionType['id'];
-  informationCardProps?: InformationCardProps;
-};

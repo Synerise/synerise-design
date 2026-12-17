@@ -36,4 +36,24 @@ describe('useFolderLevel', () => {
     expect(result.current.folderId).toBeNull();
     expect(result.current.path).toEqual([{ id: null, text: 'All' }]);
   });
+
+  it('enters a section level at its top or at a folder, with a relative path', () => {
+    const { result } = setUp();
+    act(() => result.current.enter({ id: 'a', text: 'A' }));
+    expect(result.current.folderId).toBe('a');
+    expect(result.current.path).toEqual([{ id: 'a', text: 'A' }]);
+
+    act(() => result.current.openFolder({ id: 'b', text: 'B' }));
+    act(() => result.current.goUp());
+    expect(result.current.folderId).toBe('a');
+
+    act(() => result.current.goUp());
+    expect(result.current.folderId).toBeNull();
+    expect(result.current.path).toEqual([]);
+
+    act(() => result.current.openFolder({ id: 'c', text: 'C' }));
+    act(() => result.current.enter(null));
+    expect(result.current.folderId).toBeNull();
+    expect(result.current.path).toEqual([]);
+  });
 });

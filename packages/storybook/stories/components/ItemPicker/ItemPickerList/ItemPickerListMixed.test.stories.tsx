@@ -6,11 +6,14 @@ import type {
   ItemPickerListProps,
 } from '@synerise/ds-item-picker';
 
+import { sleep } from '../../../utils';
+import { NO_SNAPSHOT } from '../../../utils/chromatic';
 import type { MixedStoryItem } from './ItemPickerListMixed.data';
 import FoldersMeta, {
   Default,
   EverythingOn,
   LoadingAndErrors,
+  MixedSection,
 } from './ItemPickerListMixed.stories';
 
 type FolderListProps = ItemPickerListProps<MixedStoryItem, BaseSectionType>;
@@ -180,5 +183,156 @@ export const LoadErrorAndRefresh: StoryObj<FolderListProps> = {
       () => expect(canvas.getByText('Folder 1')).toBeInTheDocument(),
       { timeout: 4000 },
     );
+  },
+};
+
+const SHARED_TOP = /^Files \/ Shared$/;
+const SHARED_REPORTS = /^Files \/ Shared \/ Reports$/;
+
+const expectBackLabel = (canvasElement: HTMLElement, text: RegExp) =>
+  waitFor(
+    () => expect(backLabel(canvasElement)).toHaveTextContent(text),
+    LOAD_TIMEOUT,
+  );
+
+const expectRow = (canvas: ReturnType<typeof getCanvas>, text: string) =>
+  waitFor(
+    () =>
+      expect(
+        canvas.getAllByText((_, element) => element?.textContent === text),
+      ).not.toHaveLength(0),
+    LOAD_TIMEOUT,
+  );
+
+const openFiles = async (canvas: ReturnType<typeof getCanvas>) => {
+  await userEvent.click(await canvas.findByText('Files'));
+  await expectRow(canvas, 'Reports');
+};
+
+const enterSharedAtTop = async (context: PlayContext) => {
+  const canvas = getCanvas(context);
+  await openFiles(canvas);
+  const reports = canvas.getByText('Reports');
+  reports.scrollIntoView({ block: 'start' });
+  const sharedShowMore = await waitFor(() => {
+    const showMore = canvas
+      .getAllByText('Show more')
+      .find((row) =>
+        Boolean(
+          reports.compareDocumentPosition(row) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      );
+    expect(showMore).toBeDefined();
+    return showMore as HTMLElement;
+  }, LOAD_TIMEOUT);
+  await userEvent.click(sharedShowMore);
+  await expectBackLabel(context.canvasElement, SHARED_TOP);
+  await expectRow(canvas, 'Readme');
+};
+
+const openReports = async (context: PlayContext) => {
+  const canvas = getCanvas(context);
+  await userEvent.click(canvas.getByText('Reports'));
+  await expectBackLabel(context.canvasElement, SHARED_REPORTS);
+  await expectRow(canvas, 'Annual report');
+};
+
+const expectBackInFiles = async (context: PlayContext) => {
+  const canvas = getCanvas(context);
+  await expectRow(canvas, 'Invoice template');
+  expect(backLabel(context.canvasElement)).not.toHaveTextContent('Shared');
+};
+
+export const MixedSectionUpAndBack: StoryObj<FolderListProps> = {
+  ...MixedSection,
+  parameters: {
+    testGoal:
+      'inside a mixed section back goes up one folder, then to the parent',
+  },
+  play: async (context) => {
+    await enterSharedAtTop(context);
+    await openReports(context);
+
+    const backArrow = () =>
+      getCanvas(context).getByTestId('dropdown-back-action-arrow');
+    await userEvent.click(backArrow());
+    await expectBackLabel(context.canvasElement, SHARED_TOP);
+    await expectRow(getCanvas(context), 'Readme');
+
+    await userEvent.click(backArrow());
+    await expectBackInFiles(context);
+  },
+};
+
+export const MixedSectionBackFromPreviewFolder: StoryObj<FolderListProps> = {
+  ...MixedSection,
+  parameters: {
+    ...NO_SNAPSHOT,
+    testGoal: 'a folder opened in the preview goes back straight to the parent',
+  },
+  play: async (context) => {
+    await openFiles(getCanvas(context));
+    await openReports(context);
+
+    await userEvent.click(
+      getCanvas(context).getByTestId('dropdown-back-action-arrow'),
+    );
+    await expectBackInFiles(context);
+  },
+};
+
+export const MixedSectionPlainKeys: StoryObj<FolderListProps> = {
+  ...MixedSection,
+  parameters: {
+    testGoal:
+      'plain ← / → / Backspace do not navigate inside a mixed section, ⌘← goes up',
+  },
+  play: async (context) => {
+    const canvas = getCanvas(context);
+    await enterSharedAtTop(context);
+    await openReports(context);
+
+    await userEvent.click(
+      canvas.getByPlaceholderText((_, element) =>
+        Boolean(element?.matches('input')),
+      ),
+    );
+    await userEvent.keyboard('{Backspace}');
+    await sleep(500);
+    expect(backLabel(context.canvasElement)).toHaveTextContent(SHARED_REPORTS);
+
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(
+      () => expect(document.activeElement).toHaveTextContent('2024'),
+      LOAD_TIMEOUT,
+    );
+    await userEvent.keyboard('{ArrowRight}');
+    await sleep(500);
+    expect(backLabel(context.canvasElement)).toHaveTextContent(SHARED_REPORTS);
+    await userEvent.keyboard('{ArrowLeft}');
+    await sleep(500);
+    expect(backLabel(context.canvasElement)).toHaveTextContent(SHARED_REPORTS);
+
+    await userEvent.keyboard('{Control>}{ArrowLeft}{/Control}');
+    await expectBackLabel(context.canvasElement, SHARED_TOP);
+    await expectRow(canvas, 'Readme');
+  },
+};
+
+export const MixedSectionOutsideSearch: StoryObj<FolderListProps> = {
+  ...MixedSection,
+  parameters: {
+    testGoal:
+      'a search from the root lists the mixed section hits as one group',
+  },
+  play: async (context) => {
+    const canvas = getCanvas(context);
+    await canvas.findByText('Files');
+    await typeInSearch(canvas.getByPlaceholderText('Search'), 'report');
+    await expectRow(canvas, 'Files - Shared');
+    await expectRow(canvas, 'Reports');
+    await expectRow(canvas, 'Q1 report');
+    expect(canvas.getByText('Show more')).toBeInTheDocument();
   },
 };
