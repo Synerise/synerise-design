@@ -126,8 +126,11 @@ const ItemPickerListInner = <
     [],
   );
 
-  const handleItemSelect = (item: ItemType) => {
-    const section = findSectionById(sections, item.sectionId);
+  const handleItemSelect = (
+    item: ItemType,
+    sectionId: BaseSectionType['id'] | undefined = item.sectionId,
+  ) => {
+    const section = findSectionById(sections, sectionId);
 
     onItemSelect?.(item, section);
   };
@@ -158,9 +161,12 @@ const ItemPickerListInner = <
     reloadActiveSection,
     activeSectionId,
     isMixedMode,
+    isMixedLevel,
+    isInMixedSection,
+    hasMixedSection,
     isInFolder,
     folderId,
-    folderPath,
+    levelPath,
     mixedRowSize,
   } = useItemsInSections({
     items,
@@ -359,10 +365,8 @@ const ItemPickerListInner = <
     }
 
     const getSectionLabel = () => {
-      if (isMixedMode) {
-        const { label, fullPath } = formatFolderPath(
-          folderPath.map((step) => step.text),
-        );
+      if (isMixedLevel) {
+        const { label, fullPath } = formatFolderPath(levelPath);
         const searchByLabel =
           searchByAction?.sectionTitle || searchByAction?.text;
         return (
@@ -418,6 +422,8 @@ const ItemPickerListInner = <
             listActions={listActions}
             hasCurrentSection={isSection && !isInFolder}
             isInFolder={isInFolder}
+            isInMixedSection={isInMixedSection}
+            withSearchAllFoldersButton={!hasMixedSection}
             texts={allTexts}
             isActionSection={isActionSection}
             currentSection={currentSection}
@@ -476,7 +482,7 @@ const ItemPickerListInner = <
     searchQuery,
     listWrapperHeight,
     isSection,
-    folderPath,
+    levelPath,
   ]);
 
   useEffect(() => {

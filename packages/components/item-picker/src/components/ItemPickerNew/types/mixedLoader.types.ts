@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { InformationCardProps } from '@synerise/ds-information-card';
 
-import type { BaseItemType } from './baseItemSectionType.types';
+import type { BaseItemType, SectionId } from './baseItemType.types';
 
 export type FolderNode = {
   id: string;
@@ -27,7 +27,9 @@ export type LevelEntry<ItemType extends BaseItemType> = (
 export type PathStep = { id: string | null; text: string };
 
 export type LoadLevelParams = {
-  /** `null` is the root. */
+  /** The mixed section the level belongs to. Left out when `items` is the mixed loader. */
+  sectionId?: SectionId;
+  /** `null` is the root, or the top of the mixed section. */
   folderId: string | null;
   /** Empty: the level itself. Otherwise: matches from this level and every level below it. */
   searchQuery: string;
@@ -40,8 +42,15 @@ export type LoadLevelParams = {
 export type LoadLevelResult<ItemType extends BaseItemType> = {
   /** One page, folders first. */
   entries: LevelEntry<ItemType>[];
-  total: number;
-  /** From the root to `folderId`. */
+  /**
+   * Entries in the whole level. Without it, a page shorter than `limit` (or an empty one) is
+   * the last one, so leave it out only if every page but the last is full.
+   */
+  total?: number;
+  /**
+   * From the root to `folderId`. In a mixed section: only the folders below the section's
+   * top, ending with `folderId`, and `[]` at the top.
+   */
   path: PathStep[];
 };
 

@@ -20,7 +20,10 @@ import type {
   BaseSectionTypeWithFolders,
 } from '../../ItemPickerNew/types/baseItemSectionType.types';
 import type { ItemPickerListTexts } from '../../ItemPickerNew/types/itemPickerListTexts.types';
-import type { LevelEntry } from '../../ItemPickerNew/types/mixedLoader.types';
+import type {
+  FolderNode,
+  LevelEntry,
+} from '../../ItemPickerNew/types/mixedLoader.types';
 import {
   FIRST_PAGE,
   FOLDER_ITEMS_PER_PAGE,
@@ -34,10 +37,13 @@ import {
 } from '../constants';
 import { RENDER_MODES } from '../types/renderMode';
 import {
+  getSectionMixedLoader,
+  hasMixedSection,
   isItemLoaderConfig,
   isItems,
   isItemsConfig,
   isMixedLoaderConfig,
+  isMixedSection,
   isWithOutSections,
 } from '../utils';
 import {
@@ -50,16 +56,45 @@ import { useFlattenFolders } from './useFlattenFolders';
 import { useFolderLevel } from './useFolderLevel';
 import {
   getFolderItems,
-  getFolderLevelRow,
-  getInformationCardTooltip,
   getItems,
-  getListItem,
+  getLevelEntryRows,
+  getMixedSectionGroup,
   getRecentItems,
   getTitleItem,
   matchesSearchQuery,
 } from './useItemsInSections.utils';
 
 const EMPTY_ITEMS: never[] = [];
+
+/** Where the user entered a mixed section: back from that level leaves the section. */
+type MixedSectionEntry = {
+  folderId: string | null;
+  /** The search a folder hit was opened from, brought back when the user leaves. */
+  returnQuery: string;
+};
+
+type SectionPreview<ItemType extends BaseItemType> = {
+  entries: LevelEntry<ItemType>[];
+  hasError: boolean;
+};
+
+const SECTION_TOP_ENTRY: MixedSectionEntry = {
+  folderId: null,
+  returnQuery: '',
+};
+
+const isLastLevelPage = ({
+  entriesCount,
+  total,
+  page,
+  limit,
+}: {
+  entriesCount: number;
+  total: number | undefined;
+  page: number;
+  limit: number;
+}) =>
+  total === undefined ? entriesCount < limit : total <= (page + 1) * limit;
 
 const getSectionHeight = (itemsCount: number, withTitle: boolean) => {
   const itemsHeight = itemsCount * ITEM_SIZE[itemSizes.DEFAULT];
@@ -80,7 +115,10 @@ type ItemsInSectionsType<
   recents?: ItemPickerListProps<ItemType, SectionType>['recents'];
   actions?: ItemPickerListProps<ItemType, SectionType>['actions'];
   searchQuery?: string;
-  handleItemSelect?: (item: ItemType) => void;
+  handleItemSelect?: (
+    item: ItemType,
+    sectionId?: BaseSectionType['id'],
+  ) => void;
   onSectionChange?: SectionType extends BaseSectionType
     ? (section?: BaseSectionTypeWithFolders<SectionType>) => void
     : undefined;
@@ -144,6 +182,16 @@ export const useItemsInSections = <
   const isFixedItemsList = isItems(items) || isItemsConfig(items);
   const itemLoader = isItemLoaderConfig(items) ? items : undefined;
   const mixedLoader = isMixedLoaderConfig(items) ? items : undefined;
+  const mixedSection =
+    !mixedLoader && !searchInAction && isMixedSection(currentSection)
+      ? currentSection
+      : undefined;
+  const levelLoader =
+    mixedLoader ?? getSectionMixedLoader<ItemType>(mixedSection);
+  const hasMixedSectionInPicker = useMemo(
+    () => !mixedLoader && hasMixedSection(sections),
+    [mixedLoader, sections],
+  );
   const {
     folderId,
     path: folderPath,
@@ -151,16 +199,22 @@ export const useItemsInSections = <
     openFolder,
     goUp,
     reset: resetFolder,
+    enter: enterFolderLevel,
   } = useFolderLevel();
+  const [mixedSectionEntry, setMixedSectionEntry] =
+    useState<MixedSectionEntry>(SECTION_TOP_ENTRY);
   const [levelEntries, setLevelEntries] = useState<LevelEntry<ItemType>[]>([]);
+  const [sectionPreviews, setSectionPreviews] = useState<
+    Record<string, SectionPreview<ItemType>>
+  >({});
   const availableActions = useMemo(
     () =>
-      mixedLoader
+      mixedLoader || mixedSection
         ? actions?.filter(
             (action) => action.actionType !== ACTION_TYPES.searchIn,
           )
         : actions,
-    [mixedLoader, actions],
+    [mixedLoader, mixedSection, actions],
   );
   const [contentHeight, setContentHeight] = useState<number | undefined>();
   const [isInitialDataLoaded, setIsInitialDataLoaded] =
@@ -237,7 +291,7 @@ export const useItemsInSections = <
   }, [isFixedItemsList, searchQuery, items, itemLoader]);
 
   const { listRenderingMode } = useMemo(() => {
-    if (mixedLoader) {
+    if (levelLoader) {
       return { listRenderingMode: RENDER_MODES.LIST_MIXED };
     }
     if (isListItemsRenderingMode) {
@@ -268,21 +322,38 @@ export const useItemsInSections = <
     hasSectionsAndFolders,
     currentSectionHasFolders,
     isListItemsRenderingMode,
-    mixedLoader,
+    levelLoader,
   ]);
+
+  const hasMixedGroupsInView =
+    listRenderingMode === RENDER_MODES.LIST_ITEMS_IN_SECTIONS &&
+    Boolean(currentFolders?.some((folder) => isMixedSection(folder)));
 
   const globalActionsLength =
     actions?.filter((action) => !action.sectionId).length || 0;
   const recentsLength = recents?.length || 0;
   const currentItemsLength = currentItems.length;
 
+  const changeSection = useCallback(
+    (section?: SectionType | BaseSectionType) => {
+      setCurrentSection(section);
+      setMixedSectionEntry(SECTION_TOP_ENTRY);
+      enterFolderLevel(null);
+    },
+    [enterFolderLevel],
+  );
+
   const resetCurrentSection = useCallback(() => {
     setSearchInAction(undefined);
     setSearchInItem(undefined);
-    setCurrentSection(undefined);
     setPreviousSection(undefined);
-    resetFolder();
-  }, [resetFolder]);
+    if (mixedLoader) {
+      setCurrentSection(undefined);
+      resetFolder();
+      return;
+    }
+    changeSection(undefined);
+  }, [mixedLoader, resetFolder, changeSection]);
 
   const goBack = useCallback(() => {
     if (searchByAction) {
@@ -307,16 +378,31 @@ export const useItemsInSections = <
       }
       return;
     }
+    if (
+      mixedSection &&
+      folderId !== null &&
+      folderId !== mixedSectionEntry.folderId
+    ) {
+      changeSearchQuery('');
+      goUp();
+      return;
+    }
+    if (mixedSection && mixedSectionEntry.returnQuery && !searchQuery) {
+      changeSearchQuery(mixedSectionEntry.returnQuery);
+      changeSection(previousSection);
+      setPreviousSection(undefined);
+      return;
+    }
     if (searchQuery) {
-      setCurrentSection(previousSection);
+      changeSection(previousSection);
       setPreviousSection(undefined);
       return;
     }
     if (parentFolder) {
-      setCurrentSection(parentFolder);
+      changeSection(parentFolder);
       return;
     }
-    setCurrentSection(undefined);
+    changeSection(undefined);
   }, [
     searchInAction,
     searchByAction,
@@ -326,16 +412,19 @@ export const useItemsInSections = <
     searchInItem,
     changeSearchQuery,
     mixedLoader,
+    mixedSection,
+    mixedSectionEntry,
     folderId,
     goUp,
+    changeSection,
   ]);
 
   const handleCurrentSectionChange = useCallback(
     (section?: SectionType | BaseSectionType) => {
       setPreviousSection(currentSection);
-      setCurrentSection(section);
+      changeSection(section);
     },
-    [currentSection],
+    [currentSection, changeSection],
   );
 
   const handleSectionChange = useCallback(
@@ -345,6 +434,29 @@ export const useItemsInSections = <
       onSectionChange?.(section);
     },
     [onSectionChange, handleCurrentSectionChange],
+  );
+
+  const openFolderInSection = useCallback(
+    (section: SectionType | BaseSectionType, folder: FolderNode) => {
+      setPreviousSection(currentSection);
+      setCurrentSection(section);
+      setMixedSectionEntry({
+        folderId: folder.id,
+        returnQuery: searchQuery ?? '',
+      });
+      enterFolderLevel(folder);
+      if (searchQuery) {
+        changeSearchQuery('');
+      }
+      onSectionChange?.(section);
+    },
+    [
+      currentSection,
+      searchQuery,
+      enterFolderLevel,
+      changeSearchQuery,
+      onSectionChange,
+    ],
   );
 
   const getLargestSectionHeight = useCallback(() => {
@@ -456,22 +568,31 @@ export const useItemsInSections = <
   );
 
   const loadItems = useCallback(async () => {
-    if (isFixedItemsList || listActions || searchByAction) {
+    if (listActions || searchByAction) {
       return;
     }
-    setIsLoading(true);
+    if (isFixedItemsList && !levelLoader && !hasMixedGroupsInView) {
+      requestIdRef.current = undefined;
+      setIsLoading(false);
+      return;
+    }
+    const loadsOnlyPreviews = isFixedItemsList && !levelLoader;
+    setIsLoading(!loadsOnlyPreviews);
     setIsLoadingError(false);
+    if (loadsOnlyPreviews) {
+      setSectionPreviews({});
+    }
 
     const currentRequestId = generateUuid();
     requestIdRef.current = currentRequestId;
     const abortController = abortControllerRef.current;
     const isStale = () => currentRequestId !== requestIdRef.current;
 
-    const markFirstPageLoaded = (total: number, limit: number) => {
+    const markFirstPageLoaded = (isOnlyPage: boolean) => {
       setIsLoading(false);
       setIsInitialDataLoaded(true);
       pageToLoad.current = FIRST_PAGE + 1;
-      if (total <= limit) {
+      if (isOnlyPage) {
         setIsLoadedAll(true);
         setIsSinglePage(true);
       }
@@ -487,10 +608,11 @@ export const useItemsInSections = <
       }
     };
 
-    if (mixedLoader) {
+    if (levelLoader) {
       try {
-        const limit = mixedLoader.limitPerPage || FOLDER_ITEMS_PER_PAGE;
-        const { entries, total, path } = await mixedLoader.loadLevel({
+        const limit = levelLoader.limitPerPage || FOLDER_ITEMS_PER_PAGE;
+        const { entries, total, path } = await levelLoader.loadLevel({
+          ...(mixedSection && { sectionId: mixedSection.id }),
           folderId,
           searchQuery: searchQuery ?? '',
           searchKey: searchByParamConfig?.paramKey,
@@ -501,10 +623,17 @@ export const useItemsInSections = <
         if (isStale()) {
           return;
         }
-        markFirstPageLoaded(total, limit);
+        markFirstPageLoaded(
+          isLastLevelPage({
+            entriesCount: entries.length,
+            total,
+            page: FIRST_PAGE,
+            limit,
+          }),
+        );
         setFolderPath(path);
         onLoadedData?.({
-          sectionId: folderId ?? undefined,
+          sectionId: mixedSection ? mixedSection.id : (folderId ?? undefined),
           meta: undefined,
           renderMode: listRenderingMode,
         });
@@ -515,11 +644,10 @@ export const useItemsInSections = <
       return;
     }
 
-    if (!itemLoader) {
-      return;
-    }
-
     if (listRenderingMode === RENDER_MODES.LIST_ITEMS) {
+      if (!itemLoader) {
+        return;
+      }
       try {
         const limit = itemLoader.limitPerPage || ITEMS_PER_PAGE;
         const {
@@ -539,7 +667,7 @@ export const useItemsInSections = <
         if (isStale()) {
           return;
         }
-        markFirstPageLoaded(total, limit);
+        markFirstPageLoaded(total <= limit);
         metaRef.current[activeSectionIdWithFallback] = meta;
         onLoadedData?.({
           sectionId: activeSectionIdWithFallback,
@@ -554,12 +682,48 @@ export const useItemsInSections = <
     }
 
     let fetchedItems: ItemType[] = [];
+    const fetchedPreviews: Record<string, SectionPreview<ItemType>> = {};
 
     const requests =
       listRenderingMode === RENDER_MODES.LIST_FOLDERS_IN_SECTIONS
         ? [Promise.resolve()]
-        : currentFolders?.map((folder) => {
+        : currentFolders?.flatMap((folder) => {
             const sectionId = folder.id;
+            const sectionLoader = getSectionMixedLoader<ItemType>(folder);
+            if (sectionLoader) {
+              return sectionLoader
+                .loadLevel({
+                  sectionId,
+                  folderId: null,
+                  searchQuery: searchQuery ?? '',
+                  searchKey: searchByParamConfig?.paramKey,
+                  page: FIRST_PAGE,
+                  limit: itemsLimitPerSection + 1,
+                  abortController: abortControllerRef.current,
+                })
+                .then(
+                  ({ entries }) => {
+                    onLoadedData?.({
+                      sectionId,
+                      meta: undefined,
+                      renderMode: listRenderingMode,
+                    });
+                    fetchedPreviews[String(sectionId)] = {
+                      entries,
+                      hasError: false,
+                    };
+                  },
+                  () => {
+                    fetchedPreviews[String(sectionId)] = {
+                      entries: [],
+                      hasError: true,
+                    };
+                  },
+                );
+            }
+            if (!itemLoader) {
+              return [];
+            }
             return itemLoader
               .loadItems({
                 page: FIRST_PAGE,
@@ -589,8 +753,11 @@ export const useItemsInSections = <
       }
       setIsLoading(false);
       setIsInitialDataLoaded(true);
+      setSectionPreviews(fetchedPreviews);
       if (results.every((result) => result.status === 'fulfilled')) {
-        setCurrentItems(fetchedItems);
+        if (itemLoader) {
+          setCurrentItems(fetchedItems);
+        }
         return;
       }
       setIsLoadingError(true);
@@ -611,7 +778,10 @@ export const useItemsInSections = <
     activeSectionIdWithFallback,
     searchInItem,
     itemLoader,
-    mixedLoader,
+    levelLoader,
+    mixedSection,
+    hasMixedGroupsInView,
+    itemsLimitPerSection,
     folderId,
     setFolderPath,
   ]);
@@ -659,10 +829,8 @@ export const useItemsInSections = <
     setIsSinglePage(false);
     setIsLoadingMore(false);
     sectionTotals.current = {};
-    if (!isFixedItemsList) {
-      if (!listActions) {
-        loadItems();
-      }
+    if (!listActions) {
+      loadItems();
     }
     return () => {
       abortControllerRef.current?.abort();
@@ -689,9 +857,8 @@ export const useItemsInSections = <
 
   const hasInfiniteScroll =
     !listActions &&
-    !isFixedItemsList &&
-    (listRenderingMode === RENDER_MODES.LIST_ITEMS ||
-      listRenderingMode === RENDER_MODES.LIST_MIXED);
+    (listRenderingMode === RENDER_MODES.LIST_MIXED ||
+      (!isFixedItemsList && listRenderingMode === RENDER_MODES.LIST_ITEMS));
 
   const refreshItems = useMemo(() => {
     if (!isFixedItemsList) {
@@ -711,10 +878,10 @@ export const useItemsInSections = <
     const pageRequestId = requestIdRef.current;
     const isStale = () => pageRequestId !== requestIdRef.current;
     const page = pageToLoad.current;
-    const settlePage = (total: number, pageSize: number) => {
+    const settlePage = (isLastPage: boolean) => {
       setIsLoadingMore(false);
       setIsLoadingMoreError(false);
-      if (total <= (page + 1) * pageSize) {
+      if (isLastPage) {
         setIsLoadedAll(true);
       }
       pageToLoad.current = page + 1;
@@ -727,10 +894,11 @@ export const useItemsInSections = <
       setIsLoadingMoreError(true);
     };
 
-    if (mixedLoader) {
-      const limit = mixedLoader.limitPerPage || FOLDER_ITEMS_PER_PAGE;
-      mixedLoader
+    if (levelLoader) {
+      const limit = levelLoader.limitPerPage || FOLDER_ITEMS_PER_PAGE;
+      levelLoader
         .loadLevel({
+          ...(mixedSection && { sectionId: mixedSection.id }),
           folderId,
           searchQuery: searchQuery ?? '',
           searchKey: searchByParamConfig?.paramKey,
@@ -742,7 +910,14 @@ export const useItemsInSections = <
           if (isStale()) {
             return;
           }
-          settlePage(total, limit);
+          settlePage(
+            isLastLevelPage({
+              entriesCount: entries.length,
+              total,
+              page,
+              limit,
+            }),
+          );
           setLevelEntries((current) => [...current, ...entries]);
         })
         .catch(handlePageError);
@@ -770,7 +945,7 @@ export const useItemsInSections = <
         }
         sectionTotals.current[activeSectionIdWithFallback] = total;
         metaRef.current[activeSectionIdWithFallback] = meta;
-        settlePage(total, limit);
+        settlePage(total <= (page + 1) * limit);
         setCurrentItems((current) => [...current, ...fetchedItems]);
       })
       .catch(handlePageError);
@@ -780,7 +955,8 @@ export const useItemsInSections = <
     hasInfiniteScroll,
     isLoadedAll,
     itemLoader,
-    mixedLoader,
+    levelLoader,
+    mixedSection,
     folderId,
     searchQuery,
     activeSectionIdWithFallback,
@@ -827,13 +1003,12 @@ export const useItemsInSections = <
       setSearchByParamConfig,
     });
 
-    if (mixedLoader) {
+    if (levelLoader) {
       const isTopLevel = folderId === null;
-      const rowSize = mixedLoader.rowSize ?? itemSizes.DEFAULT;
       const isSearchParam = !!searchByParamConfig;
       const levelActions = isTopLevel || searchQuery ? sectionActions : [];
       const levelRecents =
-        isTopLevel && !isSearchParam
+        mixedLoader && isTopLevel && !isSearchParam
           ? getRecentItems({
               recents,
               texts,
@@ -843,40 +1018,23 @@ export const useItemsInSections = <
               isSearchParam,
             })
           : [];
-      const entryRows = levelEntries.map((entry) => {
-        const location =
-          searchQuery && rowSize === itemSizes.LARGE
-            ? entry.location
-            : undefined;
-        if (entry.type === 'folder') {
-          return getFolderLevelRow({
-            folder: entry.folder,
-            rowSize,
-            location,
-            highlight: isSearchParam ? undefined : searchQuery,
-            onOpen: () => {
-              changeSearchQuery('');
-              openFolder(entry.folder);
-            },
-          });
-        }
-        const row = getListItem(
-          entry.item,
-          isSelected,
-          searchQuery,
-          handleItemSelect,
-          getInformationCardTooltip(entry.item),
-          isSearchParam,
-        );
-        return {
-          ...row,
-          size: row.size ?? rowSize,
-          ...(location !== undefined && { description: location }),
-        };
+      const entryRows = getLevelEntryRows({
+        entries: levelEntries,
+        rowSize: levelLoader.rowSize ?? itemSizes.DEFAULT,
+        searchQuery,
+        isSearchParam,
+        isSelected,
+        onItemSelect: mixedSection
+          ? (item) => handleItemSelect?.(item, mixedSection.id)
+          : handleItemSelect,
+        onFolderOpen: (folder) => {
+          changeSearchQuery('');
+          openFolder(folder);
+        },
       });
       const levelTitle = searchQuery
         ? texts.resultsSectionLabel
-        : isTopLevel && showItemsSectionLabel
+        : mixedLoader && isTopLevel && showItemsSectionLabel
           ? folderPath[0]?.text
           : undefined;
       return [
@@ -905,6 +1063,29 @@ export const useItemsInSections = <
     const listItems =
       !isListItemsRenderingMode && currentFolders
         ? currentFolders.flatMap((folder) => {
+            if (isMixedSection(folder)) {
+              const preview = sectionPreviews[String(folder.id)];
+              return getMixedSectionGroup({
+                rows: getLevelEntryRows({
+                  entries: preview?.entries ?? [],
+                  rowSize: itemSizes.DEFAULT,
+                  searchQuery,
+                  isSearchParam: !!searchByParamConfig,
+                  isSelected,
+                  onItemSelect: (item) => handleItemSelect?.(item, folder.id),
+                  onFolderOpen: (levelFolder) =>
+                    openFolderInSection(folder, levelFolder),
+                }),
+                titlePath: folder.titles ?? [folder.text],
+                titleTooltip: folder.tooltip,
+                maxItems: itemsLimitPerSection,
+                errorLabel: preview?.hasError
+                  ? texts.infiniteScrollLoadingError
+                  : undefined,
+                showMoreLabel: texts.showMoreResultsLabel,
+                showMoreOnClick: () => handleSectionChange(folder),
+              });
+            }
             const itemsInFolder = currentItems.filter(
               (item) => item.sectionId === folder.id,
             );
@@ -974,11 +1155,23 @@ export const useItemsInSections = <
     isListItemsRenderingMode,
     availableActions,
     mixedLoader,
+    levelLoader,
+    mixedSection,
     folderId,
     folderPath,
     levelEntries,
+    sectionPreviews,
     openFolder,
+    openFolderInSection,
   ]);
+
+  const levelPath = useMemo(
+    () => [
+      ...(mixedSection ? (currentPath ?? [mixedSection.text]) : []),
+      ...folderPath.map((step) => step.text),
+    ],
+    [mixedSection, currentPath, folderPath],
+  );
 
   const reloadActiveSection = useCallback(() => {
     pageToLoad.current = FIRST_PAGE;
@@ -1021,9 +1214,12 @@ export const useItemsInSections = <
     reloadActiveSection,
     activeSectionId,
     isMixedMode: !!mixedLoader,
-    mixedRowSize: mixedLoader?.rowSize,
-    isInFolder: !!mixedLoader && folderId !== null,
+    isMixedLevel: !!levelLoader,
+    isInMixedSection: !!mixedSection,
+    hasMixedSection: hasMixedSectionInPicker,
+    mixedRowSize: levelLoader?.rowSize,
+    isInFolder: !!levelLoader && folderId !== null,
     folderId,
-    folderPath,
+    levelPath,
   };
 };

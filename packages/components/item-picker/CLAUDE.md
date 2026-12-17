@@ -18,7 +18,8 @@ src/
  ItemPickerNew.types.ts — ItemPickerProps (new), ItemPickerListProps, ItemLoaderConfig, etc.
  types/
  actions.types.ts — Action union type (redirect | custom | searchBy | searchIn)
- baseItemSectionType.types.ts — BaseItemType, BaseSectionType, BaseSectionTypeWithFolders
+ baseItemType.types.ts — BaseItemType, InheritedFromListItem, SectionId (own file so the mixed loader types and sections do not import each other)
+ baseItemSectionType.types.ts — BaseSectionType (incl. `mixedLoader`), BaseSectionTypeWithFolders; re-exports BaseItemType
  itemPickerListTexts.types.ts — ItemPickerListTexts (23 list text keys)
  mixedLoader.types.ts — MixedLoaderConfig, LoadLevelParams/Result, LevelEntry, FolderNode, PathStep
  ItemPickerList/
@@ -31,12 +32,13 @@ src/
  useItemsInSections.tsx — core state machine: section/folder navigation, async loading, infinite scroll, search
  useItemsInSections.utils.tsx
  useFlattenFolders.ts — resolves nested folder structure
- useFolderLevel.ts — mixed mode: current folderId and path; openFolder / goUp / reset
+ useFolderLevel.ts — mixed levels: current folderId and path; openFolder / goUp / reset (whole list) / enter (mixed section top or a folder)
  useListHeight.ts — calculates outer/list/offset heights from containerHeight config
  utils/
  actionItemsUtils.tsx — builds action rows in the list
  createTitleFromTitlePath.ts
- formatFolderPath.ts — mixed mode back header: " / " join, middle collapsed past 4 steps
+ formatFolderPath.ts — mixed level back header: " / " join, middle collapsed past 4 steps
+ mixedSection.utils.ts — isMixedSection, hasMixedSection, getSectionMixedLoader
  findSectionById.ts — exported utility
  getContextAwareActions.ts
  getSearchByActionItems.tsx
@@ -91,12 +93,12 @@ Current API. Generic over `ItemType extends BaseItemType` and `SectionType exten
 | `selectedItem?` | `ItemType` | — | Currently selected item; a new item key set via this prop closes the dropdown, a refreshed label of the same item keeps it open |
 | `onChange?` | `(item: ItemType) => void` | — | Called when an item is selected; dropdown closes automatically |
 | `onClear?` | `() => void` | — | Called when the trigger clear icon is clicked |
-| `sections?` | `BaseSectionTypeWithFolders<SectionType>[]` | — | Section/folder tree; enables section-navigation mode |
+| `sections?` | `BaseSectionTypeWithFolders<SectionType>[]` | — | Section/folder tree; enables section-navigation mode. A leaf section with `mixedLoader` is a mixed section (see "Mixed section"). Memoise it |
 | `recents?` | `ItemType[]` | — | Recent items shown at top |
 | `actions?` | `Action[]` | — | Action rows (redirect / custom / searchBy / searchIn); shown on `/` keystroke. `showInList: false` on an action keeps it out of the list, offered only under `/` |
 | `isLoading?` | `boolean` | — | External loading state (shows skeleton) |
 | `onRefresh?` | `() => void` | — | Enables footer refresh button (async items also get an auto refresh) |
-| `onSectionChange?` | `(section?) => void` | — | Fired when the user navigates into a section |
+| `onSectionChange?` | `(section?) => void` | — | Fired when the user enters a section: its row, "Show more", or a folder in a mixed section's preview. Not on back, reset, or moving between folders inside a mixed section — it means "entered a section", not "the current section changed" |
 | `containerHeight?` | `'fitContent' \| 'fillSpace' \| HeightConfig` | preset (420px) | List height strategy |
 | `showItemsSectionLabel?` | `boolean` | `true` | Show "Items" section title row |
 | `noResultsIcon?` / `emptyListIcon?` | `ReactNode` | — | Custom empty-state icons |
@@ -127,8 +129,8 @@ Current API. Generic over `ItemType extends BaseItemType` and `SectionType exten
 
 | Method / Property | Description |
 |-------------------|-------------|
-| `reloadActiveSection()` | Re-fetches the currently active section from page 0 |
-| `currentSection` | The currently active section object |
+| `reloadActiveSection()` | Re-fetches the currently active section from page 0; inside a mixed section, the current folder (query kept) |
+| `currentSection` | The currently active section object; a mixed section at every folder level inside it |
 | `activeSectionId` | `string \| undefined` |
 
 ---
@@ -202,10 +204,10 @@ The standalone trigger button, exported for custom dropdown implementations.
 | `ItemSelectHandler` | `onItemSelect` callback type |
 | `ItemPickerListAPI` | Ref handle type |
 | `BaseItemType` | Minimum item shape |
-| `BaseSectionType` | Minimum section shape; optional `tooltip` puts an info icon with that tooltip on the section's title row |
+| `BaseSectionType` | Minimum section shape; optional `tooltip` puts an info icon with that tooltip on the section's title row; optional `mixedLoader` makes it a mixed section |
 | `BaseSectionTypeWithFolders` | Section with optional `folders` tree |
 | `ItemPickerListTexts` | The 23 list text keys |
-| `MixedLoaderConfig`, `LoadLevelParams`, `LoadLevelResult`, `LevelEntry`, `FolderNode`, `PathStep` | Mixed list mode |
+| `MixedLoaderConfig`, `LoadLevelParams`, `LoadLevelResult`, `LevelEntry`, `FolderNode`, `PathStep` | Mixed list mode and mixed sections |
 | `Action` | Union of action types |
 | `SearchByAction` | The search-by action: a basic action with its search-by config |
 | `findSectionById` | Utility: finds a section by id in a nested section tree |
@@ -290,11 +292,13 @@ const folders: MixedLoaderConfig<MyItem> = {
 
 **The `loadLevel` contract**
 - No `searchQuery`: the contents of `folderId` (`null` = root), one page, **folders first**. `total`
- counts the whole level.
+ counts the whole level. It is optional: without it a page shorter than `limit`, or an empty one, is the
+ last, so leave it out only if every page but the last is full.
 - With `searchQuery`: matches from `folderId` **and every level below it**. Give each entry a
  `location` (its path); large rows show it as the second line.
 - `searchKey`: the active Search-by parameter. A parameter folders do not have → return items only.
 - `path`: from the root to `folderId`; the back header shows it and the root's `text` titles the top level.
+ In a mixed section it is relative to the section (see below).
 - A folder with nothing the field can take: `disabled: true` with a `disabledReason` ("Empty") — the
  row stays, greyed, and does not open.
 - Respect `abortController`: the list cancels a level's load when the level or the query changes.
@@ -308,10 +312,74 @@ const folders: MixedLoaderConfig<MyItem> = {
 - Keyboard: → opens a focused folder, ← on a row and Backspace in an empty search go one level up
  (Backspace drops a Search-by parameter first), ⌘← as in the other modes.
 - Search results are a flat list under "Results"; the location is in the object's card
- (`informationCardProps`), shown on hover and keyboard focus.
+ (`informationCardProps`), shown on hover and keyboard focus. `location` is drawn only on large rows.
 - `rowSize: 'large'`: 50px rows with a 40px folder tile, large skeleton rows; items without their own
  `size` follow it. The card height is the DS preset (a taller card for large rows is a follow-up).
 - Paging: `limitPerPage` (default 30); the next page loads at the end of the list.
+
+### Mixed section
+
+One section of a folders/sections picker carries its own mixed loader; the rest of the picker keeps its mode.
+`items` stays whatever it is (loader or fixed list), and a whole-list `MixedLoaderConfig` ignores `sections`.
+
+```tsx
+const sections = useMemo(
+ () => [
+ {
+ id: 'documents',
+ text: 'Documents',
+ folders: [
+ {
+ id: 'files',
+ text: 'Files',
+ folders: [
+ { id: 'templates', text: 'Templates' },
+ { id: 'shared', text: 'Shared', mixedLoader: { loadLevel: loadSharedLevel, rowSize: 'default' } },
+ ],
+ },
+ ],
+ },
+ ],
+ [loadSharedLevel],
+);
+```
+
+**Contract** — as the mixed list, plus:
+- `sectionId` is set on every call made for the section (inside it, its preview, its outside-search group);
+ it is left out in whole-list mode. `folderId: null` is the section's top.
+- `path` lists only the folders below the section's top, ending with `folderId`: `[]` at the top,
+ `[{ id: 'reports', … }, { id: '2024', … }]` further down. No root step; the picker prepends the section's
+ own title path.
+- A mixed section is a leaf: it has no `folders`.
+- In folders mode (any section has `folders`) it has to be one of a section's `folders`: the root lists only those,
+ so a top-level section with `mixedLoader` draws nothing.
+- Memoise `sections`: a new `loadLevel` identity does not reload the level.
+
+**Behaviour**
+- In the parent folder (e.g. inside "Files"): a preview of the section's top under its title, loaded with
+ `limitPerSection + 1`, folders first, then "Show more". An empty section draws nothing. A search from the
+ root or the parent adds the section's group of whole-subtree hits the same way.
+- A preview or outside-search load that fails draws the group's title, a disabled `infiniteScrollLoadingError` row
+ and "Show more", which still enters the section; the rest of the view stays. With a fixed `items` list the other
+ rows show at once and the group appears when its load settles; with an item loader the skeleton waits for both.
+- Preview and outside-search rows use the root list's row size; `mixedLoader.rowSize` applies inside.
+- "Show more" enters the section at its top (query kept). A folder clicked in the preview or in an outside
+ search group enters the section at that folder in one step; back from that folder returns to where it was
+ clicked (the query of an outside search comes back).
+- Back header inside: `formatFolderPath([...section title path, ...path])`, " / " throughout ("Files / Shared /
+ Reports"); plain sections keep " - ".
+- Back and ⌘← go up one folder (query cleared); at the entry level they do what any section does. Plain ← / →
+ and Backspace never navigate inside a mixed section — those keys stay whole-list only.
+- Entering the section always starts at its top (or the clicked folder): the folder level resets on every
+ section change.
+- Search inside: the current level and below, flat under "Results"; opening a folder hit clears the query.
+ Search-by works; Search-in is hidden only while inside the section.
+- Recents only at the picker root. Actions at the section's top or while searching.
+- Empty states inside: an empty folder → `emptyFolder`; an empty top → `emptyStateComponent` / `emptyStateLabel`;
+ a search without hits → the section's `noResultsInSection`. A picker with a mixed section never shows the
+ "Search all folders" button, in plain sections too.
+- `onItemSelect(item, section)` gets the mixed section for its rows; `item.sectionId` is never rewritten.
+ `onLoadedData` reports `{ sectionId: <section id>, meta: undefined, renderMode }`.
 
 ### Imperative reload via ref
 
@@ -342,7 +410,7 @@ import { ItemPickerList } from '@synerise/ds-item-picker';
 - All styled-components; no hardcoded colours — uses `var(--ds-*)` tokens.
 - The outer wrapper is `S.ItemPickerWrapper` (just `position: relative`).
 - List layout driven by `useListHeight`; default height 420 px, drops to 350 px below 800 px viewport threshold.
-- `containerHeight` prop accepts `'fitContent'`, `'fillSpace'` (100%), or an explicit `HeightConfig` object. `fitContent` is for lists known up front (a fixed `items` array): one height, computed for the largest view the structure can show, that stays the same across sections, folders and search so the dropdown never repositions. A loaded list (including the mixed list) uses the preset height.
+- `containerHeight` prop accepts `'fitContent'`, `'fillSpace'` (100%), or an explicit `HeightConfig` object. `fitContent` is for lists known up front (a fixed `items` array): one height, computed for the largest view the structure can show, that stays the same across sections, folders and search so the dropdown never repositions. A loaded list (including the mixed list) uses the preset height. A mixed section's rows load on demand, so `fitContent` leaves them out: its preview, outside-search group and levels scroll inside the height computed for the rest.
 
 ---
 
@@ -370,14 +438,16 @@ import { ItemPickerList } from '@synerise/ds-item-picker';
 - **Async loading race prevention**: `useItemsInSections` tracks a `requestIdRef` UUID and discards stale responses.
 - **AbortController**: each `loadItems` call gets a fresh `AbortController`; the previous one is aborted on re-trigger (section change, search, refresh).
 - **Search action trigger**: typing `/` into the search bar activates the global actions list (`listActions = searchQuery === '/'`).
-- **Infinite scroll**: active for `ItemLoaderConfig` items in `LIST_ITEMS` and for `MixedLoaderConfig` levels. Pages are tracked via `pageToLoad.current`; a first page whose `total` fits marks the list loaded (no second request, no "All items loaded"). Deduplication relies on the caller returning accurate `total`.
+- **Infinite scroll**: active for `ItemLoaderConfig` items in `LIST_ITEMS` and for mixed levels (whole list or mixed section). Pages are tracked via `pageToLoad.current`; a first page whose `total` fits marks the list loaded (no second request, no "All items loaded"). Deduplication relies on the caller returning accurate `total`; a mixed level without `total` ends at a page shorter than `limit`.
 - **Section tooltips**: a section's `tooltip` renders on its **title row** only (an `InfoFillS` icon in `ds-tooltip`), never on the folder row that opens it. Top-level section titles take it in `LIST_FOLDERS_IN_SECTIONS`; a folder's title (or title path, e.g. "Attributes - Ready to use") takes it when its items are listed under it. The icon sits in a negative-margin wrapper so the title stays as tall as its `ITEM_SIZE.title` estimate.
 - **Measured row heights**: rows report real heights through `useMeasuredRowHeights` (`@synerise/ds-utils`). Each row's floor is its **estimate** (`getMeasuredRowStyle(style, getEstimatedItemSize(index))`), never react-window's `style.height`, so a row measures shorter again when its key last stood for a taller row. Row keys are `itemKey ?? key ?? id`, falling back to the position only for rows with no id at all.
 - **Section/folder rendering modes** (`renderMode.ts`):
  - `LIST_ITEMS` — flat list
  - `LIST_ITEMS_IN_SECTIONS` — items grouped under section headers
  - `LIST_FOLDERS_IN_SECTIONS` — folder tiles (no items loaded yet)
- - `LIST_MIXED` — mixed list: `items` is a `MixedLoaderConfig`; level state in `useFolderLevel`, rows from `getFolderLevelRow` / `getListItem`
+ - `LIST_MIXED` — a mixed level: `items` is a `MixedLoaderConfig`, or the current section has a `mixedLoader`; level state in `useFolderLevel`, rows from `getLevelEntryRows`
+- **Mixed section state** (`useItemsInSections`): `mixedSection` is the current section when it carries a `mixedLoader`; `levelLoader` is the whole-list or section loader. `mixedSectionEntry` remembers the folder the section was entered at (and an outside search's query) so back leaves the section from there. Previews of mixed sections in grouped views live in `sectionPreviews` (entries, or `hasError` for a failed load, which never fails the whole view). `isMixedMode` stays whole-list only — it gates the plain-arrow and Backspace keys.
+- **Folder rows**: every section folder row (`getFolderItem`) gets the `AngleRightS` chevron, decided by role rather than by icon, so a consumer's `prefixel` keeps it and a consumer's `suffixel` replaces it. Title rows never get one. Mixed folder rows show `disabledReason` instead when disabled.
 - **Rows are one stable react-window component** (`ListRow` in `ItemPickerList.tsx`). An inline renderer remounts every row on each list render and drops focus — keep it a module-level component.
 - **Arrow keys stop at the list.** Inside a Dropdown its own `useListNavigation` would also move the focus, from a stale index once the focus has left the rows.
 - **`ItemPickerLegacy` is marked `@deprecated`** in source with a JSDoc comment on the component itself.

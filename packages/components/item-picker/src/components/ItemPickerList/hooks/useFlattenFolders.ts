@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import type {
   BaseSectionType,
@@ -16,7 +16,7 @@ type NestedFoldersProps<SectionType extends BaseSectionType | undefined> = {
 
 // Concrete return types (use BaseSectionType to keep the return shape assignable)
 type FolderWithTitles = BaseSectionTypeWithFolders<BaseSectionType> & {
-  titles?: ReactNode[];
+  titles?: string[];
 };
 
 export type UseFlattenFoldersResult = {
@@ -25,7 +25,7 @@ export type UseFlattenFoldersResult = {
   parentFolder?: BaseSectionTypeWithFolders<BaseSectionType> | undefined;
   currentFolders?: FolderWithTitles[] | undefined;
   currentSectionHasFolders: boolean;
-  currentPath?: ReactNode[] | undefined;
+  currentPath?: string[] | undefined;
 };
 
 const mapParent = <SectionType extends BaseSectionType>(
@@ -43,8 +43,8 @@ const mapParent = <SectionType extends BaseSectionType>(
 
 const getFolders = <SectionType extends BaseSectionType>(
   folder: BaseSectionTypeWithFolders<SectionType>,
-  titles?: ReactNode[],
-): (BaseSectionTypeWithFolders<SectionType> & { titles?: ReactNode[] })[] => {
+  titles?: string[],
+): (BaseSectionTypeWithFolders<SectionType> & { titles?: string[] })[] => {
   const newPath = titles ? [...titles, folder.text] : [folder.text];
   if (folder.folders?.length) {
     return folder.folders.flatMap((f: SectionType) => getFolders(f, newPath));
