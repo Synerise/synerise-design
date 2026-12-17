@@ -122,7 +122,7 @@ const [doc, setDoc] = useState<RichTextDocument>();
 | toolbarFeatures | Which toolbar buttons to show | `ToolbarFeature[]` | all features |
 | hideToolbar | Hide the toolbar entirely | `boolean` | `false` |
 | headingLevels | Available heading levels | `(1 \| 2 \| 3 \| 4 \| 5 \| 6)[]` | `[1, 2, 3]` |
-| texts | Override i18n strings | `Partial<RichTextTexts>` | - |
+| texts | Override translated UI strings | `Partial<RichTextTexts>` | `DS.RICH-TEXT.*` translations |
 | noBorder | Remove the border | `boolean` | `false` |
 | autoFocus | Auto-focus the editor on mount | `boolean` | `false` |
 | onImageUpload | Custom image upload handler; receives File, returns URL | `(file: File) => string \| Promise<string>` | - |
@@ -142,35 +142,51 @@ const [doc, setDoc] = useState<RichTextDocument>();
 
 ### RichTextTexts
 
-Customisable user-facing labels:
+Every user-facing string. Each one is translated through `react-intl` from the `@synerise/ds-core` catalogue (`en`, `pl`, `es`, `pt`); a value passed in `texts` wins over the translation.
 
-| Property | Description | Default |
-| --- | --- | --- |
-| bold | Bold button tooltip | `'Bold'` |
-| italic | Italic button tooltip | `'Italic'` |
-| underline | Underline button tooltip | `'Underline'` |
-| strikethrough | Strikethrough button tooltip | `'Strikethrough'` |
-| heading | Heading button tooltip prefix | `'Heading'` |
-| bulletList | Bullet list button tooltip | `'Bullet list'` |
-| orderedList | Ordered list button tooltip | `'Ordered list'` |
-| link | Link button tooltip | `'Link'` |
-| alignLeft | Align left button tooltip | `'Align left'` |
-| alignCenter | Align center button tooltip | `'Align center'` |
-| alignRight | Align right button tooltip | `'Align right'` |
-| codeBlock | Code block button tooltip | `'Code block'` |
-| image | Image button tooltip | `'Image'` |
-| linkPlaceholder | Link URL input placeholder | `'Enter URL...'` |
-| linkConfirm | Link confirm button label | `'Apply'` |
-| linkRemove | Link remove button label | `'Remove link'` |
-| imagePlaceholder | Image URL input placeholder | `'Enter image URL...'` |
-| imageConfirm | Image confirm button label | `'Insert'` |
-| imageUpload | Image upload button label | `'Upload file'` |
-| markdown | Bottom-bar button that shows the markdown source | `'Markdown'` |
-| preview | Bottom-bar button that returns to the visual editor | `'Preview'` |
-| markdownSource | Accessible name of the markdown source editor | `'Markdown source'` |
-| fullscreen | Bottom-bar button that opens fullscreen | `'Fullscreen'` |
-| fullscreenTitle | Fullscreen modal title when there is no `fullscreenLabel` or `label` | `'Rich text'` |
-| closeFullscreen | Accessible name of the fullscreen close button | `'Close fullscreen'` |
+| Property | Translation key | Description | Default (`en`) |
+| --- | --- | --- | --- |
+| paragraph | `DS.RICH-TEXT.PARAGRAPH` | Block-type dropdown: paragraph option | `'Paragraph'` |
+| bold | `DS.RICH-TEXT.BOLD` | Bold button tooltip | `'Bold'` |
+| italic | `DS.RICH-TEXT.ITALIC` | Italic button tooltip | `'Italic'` |
+| underline | `DS.RICH-TEXT.UNDERLINE` | Underline button tooltip | `'Underline'` |
+| strikethrough | `DS.RICH-TEXT.STRIKETHROUGH` | Strikethrough button tooltip | `'Strikethrough'` |
+| heading | `DS.RICH-TEXT.HEADING` | Heading option prefix, followed by the level | `'Heading'` |
+| bulletList | `DS.RICH-TEXT.BULLET-LIST` | Bullet list button tooltip | `'Bullet list'` |
+| orderedList | `DS.RICH-TEXT.ORDERED-LIST` | Ordered list button tooltip | `'Ordered list'` |
+| link | `DS.RICH-TEXT.LINK` | Link button tooltip | `'Link'` |
+| align | `DS.RICH-TEXT.ALIGN` | Align dropdown tooltip | `'Align'` |
+| alignLeft | `DS.RICH-TEXT.ALIGN-LEFT` | Align left option | `'Align left'` |
+| alignCenter | `DS.RICH-TEXT.ALIGN-CENTER` | Align center option | `'Align center'` |
+| alignRight | `DS.RICH-TEXT.ALIGN-RIGHT` | Align right option | `'Align right'` |
+| codeBlock | `DS.RICH-TEXT.CODE-BLOCK` | Code block button tooltip | `'Code block'` |
+| codeSnippet | `DS.RICH-TEXT.CODE-SNIPPET` | Code snippet button tooltip | `'Code snippet'` |
+| copySnippet | `DS.RICH-TEXT.COPY-SNIPPET` | Code snippet copy tooltip | `'Copy'` |
+| copiedSnippet | `DS.RICH-TEXT.COPIED-SNIPPET` | Code snippet tooltip after copying | `'Copied'` |
+| editWithAI | `DS.RICH-TEXT.EDIT-WITH-AI` | "Edit with AI" button label | `'Edit with AI'` |
+| more | `DS.RICH-TEXT.MORE` | Overflow ("more") menu tooltip | `'More'` |
+| table | `DS.RICH-TEXT.TABLE` | Table dropdown tooltip | `'Table'` |
+| insertTable | `DS.RICH-TEXT.INSERT-TABLE` | Table menu: insert table | `'Insert table'` |
+| addRowBefore | `DS.RICH-TEXT.ADD-ROW-BEFORE` | Table menu: add row above | `'Add row above'` |
+| addRowAfter | `DS.RICH-TEXT.ADD-ROW-AFTER` | Table menu: add row below | `'Add row below'` |
+| addColumnBefore | `DS.RICH-TEXT.ADD-COLUMN-BEFORE` | Table menu: add column left | `'Add column left'` |
+| addColumnAfter | `DS.RICH-TEXT.ADD-COLUMN-AFTER` | Table menu: add column right | `'Add column right'` |
+| deleteRow | `DS.RICH-TEXT.DELETE-ROW` | Table menu: delete row | `'Delete row'` |
+| deleteColumn | `DS.RICH-TEXT.DELETE-COLUMN` | Table menu: delete column | `'Delete column'` |
+| deleteTable | `DS.RICH-TEXT.DELETE-TABLE` | Table menu: delete table | `'Delete table'` |
+| linkPlaceholder | `DS.RICH-TEXT.LINK-PLACEHOLDER` | Link URL input placeholder | `'Enter URL...'` |
+| linkConfirm | `DS.RICH-TEXT.LINK-CONFIRM` | Link confirm button label | `'Apply'` |
+| linkRemove | `DS.RICH-TEXT.LINK-REMOVE` | Link remove button label | `'Remove link'` |
+| image | `DS.RICH-TEXT.IMAGE` | Image button tooltip | `'Image'` |
+| imagePlaceholder | `DS.RICH-TEXT.IMAGE-PLACEHOLDER` | Image URL input placeholder | `'Enter image URL...'` |
+| imageConfirm | `DS.RICH-TEXT.IMAGE-CONFIRM` | Image confirm button label | `'Insert'` |
+| imageUpload | `DS.RICH-TEXT.IMAGE-UPLOAD` | Image upload button label | `'Upload file'` |
+| markdown | `DS.RICH-TEXT.MARKDOWN` | Bottom-bar button that shows the markdown source | `'Markdown'` |
+| preview | `DS.RICH-TEXT.PREVIEW` | Bottom-bar button that returns to the visual editor | `'Preview'` |
+| markdownSource | `DS.RICH-TEXT.MARKDOWN-SOURCE` | Accessible name of the markdown source editor | `'Markdown source'` |
+| fullscreen | `DS.RICH-TEXT.FULLSCREEN` | Bottom-bar button that opens fullscreen | `'Fullscreen'` |
+| fullscreenTitle | `DS.RICH-TEXT.FULLSCREEN-TITLE` | Fullscreen modal title when there is no `fullscreenLabel` or `label` | `'Rich text'` |
+| closeFullscreen | `DS.RICH-TEXT.CLOSE-FULLSCREEN` | Accessible name of the fullscreen close button | `'Close fullscreen'` |
 
 ## Block Model
 

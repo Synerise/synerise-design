@@ -22,11 +22,11 @@ import {
   tiptapJsonToDocument,
 } from './blockModel';
 import { BottomBar, Toolbar } from './components';
+import { useTexts } from './hooks';
 import * as S from './RichText.styles';
 import {
   ALL_TOOLBAR_FEATURES,
   DEFAULT_HEADING_LEVELS,
-  DEFAULT_TEXTS,
   type RichTextProps,
 } from './RichText.types';
 import { getExtensions, handleMarkdownPaste, markdownToHtml } from './utils';
@@ -137,10 +137,7 @@ const RichText = forwardRef<HTMLDivElement, RichTextProps>(
     const hasBottomBar =
       (canEditMarkdownSource || canOpenFullscreen) && !isSubtlePreview;
 
-    const texts = useMemo(
-      () => ({ ...DEFAULT_TEXTS, ...textsProp }),
-      [textsProp],
-    );
+    const texts = useTexts(textsProp);
 
     const extensions = useMemo(
       () =>

@@ -14,6 +14,5 @@ export type {
 export {
   ALL_TOOLBAR_FEATURES,
   DEFAULT_HEADING_LEVELS,
-  DEFAULT_TEXTS,
 } from './RichText.types';
 export { normalizeUrl, sanitizeUrl } from './utils';

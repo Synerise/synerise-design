@@ -210,8 +210,8 @@ string replaces it. The design system performs no AI call itself.
     <tr>
       <td><code>texts</code></td>
       <td><code>Partial&lt;RichTextTexts&gt;</code></td>
-      <td><code>DEFAULT_TEXTS</code></td>
-      <td>Override any UI string (toolbar tooltips, popover labels, …)</td>
+      <td><code>DS.RICH-TEXT.*</code> translations</td>
+      <td>Override any UI string (toolbar tooltips, popover labels, …); a value here wins over the translation</td>
     </tr>
     <tr>
       <td><code>noBorder</code></td>
@@ -299,7 +299,7 @@ string replaces it. The design system performs no AI call itself.
       <td>Convert between Markdown strings and the block model</td>
     </tr>
     <tr>
-      <td><code>ALL_TOOLBAR_FEATURES</code>, <code>DEFAULT_HEADING_LEVELS</code>, <code>DEFAULT_TEXTS</code></td>
+      <td><code>ALL_TOOLBAR_FEATURES</code>, <code>DEFAULT_HEADING_LEVELS</code></td>
       <td>Defaults, useful for extending instead of replacing</td>
     </tr>
     <tr>
