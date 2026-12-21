@@ -26,11 +26,16 @@ import type { CheckboxTristateChangeEvent } from '@synerise/ds-checkbox-tristate
 import type { CheckboxTristateChangeEvent } from '@synerise/ds-checkbox';
 ```
 
+## Nucleon adapter
+
+No code of its own: `CheckboxTristate` renders `<Checkbox tristate />`, so it follows ds-checkbox's design switch. Under `DSProvider design="nucleon"` it renders ds-checkbox's Nucleon adapter (Nucleon `Checkbox` in a `Choice` row, or bare in a plain label) with the same cycle and event shape: unchecked → checked → indeterminate (`target.checked` `undefined`, `aria-checked="mixed"`) → unchecked. The DOM contract, the mapping and the class hooks are ds-checkbox's (see its CLAUDE.md, "Nucleon adapter"). `CheckboxTristate` now forwards a `ref`, which reaches the Nucleon root label; the legacy checkbox ignores it. Decision: the batch-3 decision page, row `checkbox-tristate-01`.
+
 ## Package structure
 
 ```
 src/
-  CheckboxTristate.tsx       — @deprecated wrapper: renders <Checkbox tristate {...props} />
+  CheckboxTristate.tsx       — @deprecated wrapper: renders <Checkbox tristate {...props} /> (forwards a ref)
+  __specs__/                 — both designs: the legacy box, ds-checkbox's DOM contract and the cycle under Nucleon
   CheckboxTristate.types.ts  — @deprecated re-exports of ds-checkbox types
   index.ts                   — @deprecated public exports (all marked @deprecated in JSDoc)
 ```
