@@ -551,6 +551,9 @@
     },
     "BROADCAST-BAR": {
       "DISMISS": "Fechar"
+    },
+    "PROGRESS-BAR": {
+      "LABEL": "Progresso"
     }
   }
 }

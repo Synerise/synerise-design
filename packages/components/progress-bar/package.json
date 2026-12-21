@@ -44,14 +44,16 @@
   "dependencies": {
     "@synerise/ds-form-field": "workspace:^",
     "@synerise/ds-tooltip": "workspace:^",
-    "@synerise/ds-utils": "workspace:^"
+    "@synerise/ds-utils": "workspace:^",
+    "@synerise/nucleon": "^0.9.0"
   },
   "devDependencies": {
     "vitest": "4"
   },
   "peerDependencies": {
     "@synerise/ds-core": "*",
-    "react": ">=16.9.0 <= 18.3.1",
+    "react": ">=18.3.0 <= 18.3.1",
+    "react-intl": ">=3.12.0 <= 6.8",
     "styled-components": "^5.3.3"
   }
 }

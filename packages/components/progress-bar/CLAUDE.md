@@ -6,9 +6,11 @@
 
 ```
 src/
- ProgressBar.tsx — default export; segmented single-value bar
+ ProgressBar.tsx — default export; a useDesign() switch between the legacy bar and the Nucleon adapter
+ LegacyProgressBar.tsx — the legacy segmented single-value bar, unchanged
+ NucleonProgressBar/ — the Nucleon adapter: NucleonProgressBar.tsx, .map.ts (mapProgressLook, stepValues, MAPPING), .styles.ts, __specs__
  ProgressBar.types.ts — ProgressProps
- ProgressBar.styles.ts — styled-components (note: .ts)
+ ProgressBar.styles.ts — styled-components of the legacy bar (note: .ts)
  index.ts — default + named exports + type exports
  Multivalue/
  Multivalue.tsx — multi-value bar (stacked or side-by-side)
@@ -21,6 +23,24 @@ src/
  __specs__/
  ProgressBar.spec.tsx — render tests for ProgressBar only (Vitest)
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, the default `ProgressBar` renders `NucleonProgressBar`: Nucleon `Progress` with Nucleon `Text` for the words, as Nucleon's FileUpload pairs a bar and a figure. Its module imports `@synerise/nucleon/Progress/styles` and `/Text/styles`. `LegacyProgressBar.tsx` is the legacy component, unchanged. `ProgressTiles` and `Multivalue` have no Nucleon match and render their legacy code in both designs.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy bar takes no ref and has no `ds-` root class): root `div.ds-progress-bar.progress-bar-container` with the caller's `className`; `data-testid` defaults to `progress-bar-container`, as before; `style` and rest props on the root; `ref` → the root (`ProgressBar` is now a `forwardRef`). Test ids `progress-bar-label`, `progress-bar-max-percent`, `progress-bar-description`. Inner classes: `ds-progress-bar-header`, `ds-progress-bar-label`, `ds-progress-bar-percent`, `ds-progress-bar-bars`, `ds-progress-bar-value` (inline text), `ds-progress-bar-description`. The fill is Nucleon's `[data-slot=progress-indicator]`; the legacy styled-components class names of the track and fill are gone.
+- **Mapping** (`MAPPING` in `NucleonProgressBar.map.ts`):
+  - `percent` → `Progress value` (clamped to 0–100; the text shows `percent` as given). The bar is a `role="progressbar"` with `aria-valuenow`.
+  - `label` (stacked) → `<Text size="sm" weight="medium">` with the percent as `<Text size="sm" tone="muted" isNumeric>` beside it, above the bar, `--nucleon-space-2` apart. The label names the progressbar (`aria-labelledby`); without a label, a caller's `aria-label` / `aria-labelledby` does, else `DS.PROGRESS-BAR.LABEL` (default "Progress").
+  - `description` → `<Text size="sm" tone="muted">` under the bar, referenced by `aria-describedby`. Still hidden when `inline`.
+  - `inline` → a row: the bar, then the label (or `percent%`) as muted `Text`.
+  - `thin` → `size="sm"` (4 px); otherwise `md` (6 px).
+  - `customColor` → `tone`: a value naming success / warning / danger|error|destructive / info picks that tone; the bar's own default token and `blue` → primary; DS custom-colour names green, fern → success, yellow, orange → warning, red, mars → destructive, cyan → info. Anything else (hex, a neutral token) → primary, with a `[nucleon-compat]` warning.
+  - `steps` > 1 → one Nucleon `Progress` per step, 2 px apart, each filled with its share; the row is the one `role="progressbar"`, the step bars are `aria-hidden`.
+  - `width` → the width of each bar, as before.
+- **Dropped** with a `[nucleon-compat]` warning: `containerStyles` (it never applied; use `style`).
+- The default fill, the track and the rounded ends are Nucleon's (primary on muted, full radius).
+- Needs `react-intl` (peer) for the fallback accessible name.
 
 ## Public exports
 
@@ -150,5 +170,5 @@ All styles in `*.styles.ts` files. Backgrounds use `var(--ds-progressbar-*)` tok
 - **`Multivalue` stacked sorting** — values are spread (`[..values]`) before sorting to avoid mutating the original array.
 - **`getTilesConfig` in `ProgressTiles` is wrapped in `useCallback` but called directly** — `useCallback` provides no benefit here since the function is invoked immediately in render, not passed as a callback.
 - **Spec uses non-existent `showLabel` prop** — `ProgressBar.spec.tsx` passes `showLabel={false}` which is not in `ProgressProps`; it is silently ignored via `..rest` spread.
-- **No tests for `Multivalue` or `ProgressTiles`**.
-- **Uses Vitest** — `package.json` has `"test": "jest"`.
+- **No tests for `Multivalue` or `ProgressTiles`**; `NucleonProgressBar/__specs__` covers the adapter.
+- **Uses Vitest** (`vitest run`).
