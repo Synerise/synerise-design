@@ -6,12 +6,27 @@
 
 ```
 src/
-  BroadcastBar.tsx        — main component
+  BroadcastBar.tsx        — design switch: LegacyBroadcastBar, or NucleonBroadcastBar under DSProvider design="nucleon"
+  LegacyBroadcastBar.tsx  — the legacy bar
+  NucleonBroadcastBar/    — the Nucleon adapter: NucleonBroadcastBar.tsx, .map.ts (mapBroadcastTone, MAPPING)
   BroadcastBar.types.ts   — BroadcastBarProps, BroadcastBarType
   BroadcastBar.styles.tsx — styled-components
   constants.tsx           — ICONS map and DEFAULT_ICON
   index.ts                — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `BroadcastBar` renders `NucleonBroadcastBar`: a Nucleon `Message variant="banner"`. Its module imports `@synerise/nucleon/Message/styles`. `LegacyBroadcastBar.tsx` is the legacy component, unchanged.
+
+- **DOM**: the root is the Message (`data-slot="message"`) with the class `ds-broadcast-bar`. The legacy bar takes no className, ref or rest props, and neither does the adapter.
+- **Mapping** (`MAPPING` in `NucleonBroadcastBar.map.ts`):
+  - `type` success / warning / negative → `tone` success / warning / destructive (warning and destructive are `role="alert"`).
+  - The default icon per type and `customIcon` → Message's `icon` glyph through `toNucleonGlyph` (ds-core). A `customIcon` that is not a glyph still shows, as it is, in the marker, with a one-time `[nucleon-compat]` warning.
+  - `description` → the text; `button` → `actions`.
+  - `withClose` + `onCloseClick` → `onDismiss`: a real close button named by `DS.BROADCAST-BAR.DISMISS` (default "Dismiss"), shown only when both are set.
+- The bar takes Nucleon's banner look: a soft tone fill with a line under it, content from the start edge.
+- Needs `react-intl` (peer) for the close button's name.
 
 ## Public exports
 

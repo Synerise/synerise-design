@@ -10,10 +10,14 @@ import {
   controlFromOptionsArray,
   REACT_NODE_AS_STRING,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   title: 'Components/Alert/BroadcastBar',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   component: BroadcastBar,
   decorators: [centeredPaddedWrapper],
   render: (args) => {

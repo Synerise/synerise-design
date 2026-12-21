@@ -1,57 +1,17 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 
-import Icon, { CloseM } from '@synerise/ds-icon';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from './BroadcastBar.styles';
 import type { BroadcastBarProps } from './BroadcastBar.types';
-import { DEFAULT_ICON, ICONS } from './constants';
+import LegacyBroadcastBar from './LegacyBroadcastBar';
+import NucleonBroadcastBar from './NucleonBroadcastBar/NucleonBroadcastBar';
 
-const BroadcastBar = ({
-  customIcon,
-  type,
-  description,
-  button,
-  withClose,
-  onCloseClick,
-}: BroadcastBarProps) => {
-  const renderMessage = useMemo(() => {
-    return (
-      <S.AlertContent>
-        {description && <S.AlertDescription>{description}</S.AlertDescription>}
-      </S.AlertContent>
-    );
-  }, [description]);
-
-  const renderIcon = useMemo(() => {
-    if (customIcon) {
-      return customIcon;
-    }
-    if (ICONS[type]) {
-      return ICONS[type];
-    }
-    return DEFAULT_ICON;
-  }, [customIcon, type]);
-
-  return (
-    <S.Container close={withClose} type={type}>
-      <S.WrapperBroadcastBar close={withClose} type={type}>
-        <S.AllContent close={withClose} type={type}>
-          <S.IconWrapper type={type}>
-            <Icon component={renderIcon} />
-          </S.IconWrapper>
-          {renderMessage}
-          <S.ButtonWrapper>{button}</S.ButtonWrapper>
-        </S.AllContent>
-        {withClose && (
-          <S.ButtonCloseWrapper>
-            <S.IconCloseWrapper onClick={onCloseClick} type={type}>
-              <Icon component={<CloseM />} />
-            </S.IconCloseWrapper>
-          </S.ButtonCloseWrapper>
-        )}
-      </S.WrapperBroadcastBar>
-    </S.Container>
+/** Renders the legacy broadcast bar, or its Nucleon adapter under `DSProvider design="nucleon"`. */
+const BroadcastBar = (props: BroadcastBarProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonBroadcastBar {...props} />
+  ) : (
+    <LegacyBroadcastBar {...props} />
   );
-};
 
 export default BroadcastBar;
