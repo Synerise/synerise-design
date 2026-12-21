@@ -10,6 +10,7 @@ import {
   REACT_NODE_AS_STRING,
   REACT_NODE_NO_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 const ChildrenWrapper = styled.div`
   opacity: 0.5;
@@ -20,9 +21,11 @@ const ChildrenWrapper = styled.div`
 export default {
   component: FormField,
   title: 'Components/FormField',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
+    // FormFieldMatrix snapshots these in both designs.
+    ...NO_SNAPSHOT,
   },
   args: {
     children: <ChildrenWrapper>{'{render children here}'}</ChildrenWrapper>,
@@ -56,5 +59,25 @@ export const CompleteExample: StoryObj<FormFieldProps> = {
     errorText: 'Error message',
     tooltip: 'Label tooltip text',
     rightSide: 'counter / link / anything',
+  },
+};
+
+export const LabelOnly: StoryObj<FormFieldProps> = {
+  args: { label: 'Label' },
+};
+
+export const ErrorOnly: StoryObj<FormFieldProps> = {
+  args: { label: 'Label', errorText: 'Error message' },
+};
+
+export const RightSideOnly: StoryObj<FormFieldProps> = {
+  args: { rightSide: '12 / 100' },
+};
+
+export const TruncatedLabel: StoryObj<FormFieldProps> = {
+  args: {
+    label:
+      'A label far too long for the field, so the end of it is cut off with an ellipsis',
+    rightSide: '12 / 100',
   },
 };

@@ -1,20 +1,15 @@
 import React from 'react';
 
-import * as S from '../FormField.styles';
-import type { ContentBelowProps } from '../FormField.types';
+import { useDesign } from '@synerise/ds-core';
 
-export const ContentBelowElement = ({
-  description,
-  errorText,
-}: ContentBelowProps) => {
-  if (!errorText && !description) {
-    return null;
-  }
-  const hasErrorMessage = Boolean(errorText);
-  return (
-    <S.ContentBelow>
-      {hasErrorMessage && <S.ErrorText>{errorText}</S.ErrorText>}
-      {description && <S.Description>{description}</S.Description>}
-    </S.ContentBelow>
+import type { ContentBelowProps } from '../FormField.types';
+import { NucleonContentBelow } from '../NucleonFormField/NucleonContentBelow';
+import { ContentBelowElement as LegacyContentBelowElement } from './LegacyContentBelowElement';
+
+/** The legacy error and hint lines, or their Nucleon adapter under `DSProvider design="nucleon"`. */
+export const ContentBelowElement = (props: ContentBelowProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonContentBelow {...props} />
+  ) : (
+    <LegacyContentBelowElement {...props} />
   );
-};

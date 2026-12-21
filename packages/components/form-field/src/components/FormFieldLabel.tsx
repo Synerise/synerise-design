@@ -1,39 +1,15 @@
 import React from 'react';
 
-import Icon, { InfoFillS } from '@synerise/ds-icon';
-import Tooltip from '@synerise/ds-tooltip';
-import { Text } from '@synerise/ds-typography';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from '../FormField.styles';
 import type { FormFieldLabelProps } from '../FormField.types';
+import { NucleonFormFieldLabel } from '../NucleonFormField/NucleonFormFieldLabel';
+import { FormFieldLabel as LegacyFormFieldLabel } from './LegacyFormFieldLabel';
 
-export const FormFieldLabel = ({
-  id,
-  label,
-  tooltip,
-  tooltipConfig,
-  children,
-  ...htmlAttributes
-}: FormFieldLabelProps) => (
-  <>
-    {(label || children) && (
-      <S.FormFieldLabelWrapper htmlFor={id} {...htmlAttributes}>
-        <Text ellipsis={{ tooltip: label || children }}>
-          {label || children}
-        </Text>
-        {(tooltip || tooltipConfig) && (
-          <Tooltip
-            title={tooltip}
-            placement="top"
-            trigger="hover"
-            {...tooltipConfig}
-          >
-            <S.IconWrapper data-testid="label-tooltip-trigger">
-              <Icon size={24} component={<InfoFillS />} />
-            </S.IconWrapper>
-          </Tooltip>
-        )}
-      </S.FormFieldLabelWrapper>
-    )}
-  </>
-);
+/** The legacy label, or a Nucleon Label under `DSProvider design="nucleon"`. */
+export const FormFieldLabel = (props: FormFieldLabelProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonFormFieldLabel {...props} />
+  ) : (
+    <LegacyFormFieldLabel {...props} />
+  );
