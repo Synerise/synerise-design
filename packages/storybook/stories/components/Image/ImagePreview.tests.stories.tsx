@@ -37,7 +37,7 @@ const ControlledPreview = (args: ImagePreviewProps): JSX.Element => {
 export default {
   ...StoriesMeta,
   title: 'Components/Image/Preview/Tests',
-  tags: ['visualtests'],
+  tags: ['visualtests', 'nucleon-adapted'],
 } as Meta<ImagePreviewProps>;
 
 type Story = StoryObj<ImagePreviewProps>;

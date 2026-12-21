@@ -52,6 +52,7 @@ const FromListDemo = (args: ImagePreviewProps): JSX.Element => {
 
 const meta: Meta<ImagePreviewProps> = {
   title: 'Components/Image/Preview',
+  tags: ['nucleon-adapted'],
   component: ImagePreview,
   render: (args) => <PreviewDemo {...args} />,
   argTypes: {

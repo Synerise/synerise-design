@@ -11,7 +11,7 @@ const WAIT_FOR_OPTIONS = { timeout: 3000 };
 export default {
   ...StoriesMeta,
   title: 'Components/Image/Gallery/Tests',
-  tags: ['visualtests'],
+  tags: ['visualtests', 'nucleon-adapted'],
 } as Meta<GalleryProps>;
 
 type Story = StoryObj<GalleryProps>;

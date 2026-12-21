@@ -17,7 +17,8 @@ src/
     ImageContent.tsx             — <img> + swap to fallback on error; styled per consumer; used by Thumbnail
     ImageContent.styles.ts       — default broken-image placeholder
   Thumbnail/
-    Thumbnail.tsx                — sized tile; resolves gallery context → own props → defaults
+    Thumbnail.tsx                — design switch: LegacyThumbnail or NucleonThumbnail
+    LegacyThumbnail.tsx          — the legacy tile; resolves gallery context → own props → defaults
     Thumbnail.types.ts           — ThumbnailProps
     Thumbnail.styles.ts          — Tile (sizing+ring), Clip (clips image+overlay), ThumbnailImage, EmptyPlaceholder, HoverOverlay, DeleteButton
     Thumbnail.const.ts           — SIZE_MAP, ASPECT_RATIO_MAP, defaults
@@ -28,7 +29,8 @@ src/
     Gallery.styles.ts            — flex-wrap Container
     __specs__/Gallery.spec.tsx
   Preview/
-    ImagePreview.tsx             — controlled lightbox (portal, zoom/pan, nav, download, focus trap)
+    ImagePreview.tsx             — design switch: LegacyImagePreview or NucleonImagePreview
+    LegacyImagePreview.tsx       — controlled lightbox (portal, zoom/pan, nav, download, focus trap)
     ImagePreview.types.ts        — ImagePreviewProps
     ImagePreview.styles.ts       — Overlay, ImageWrapper, Image, Fallback/FallbackBox, CloseWrapper, ToolbarWrapper
     ImagePreview.const.ts        — FIT_SCALE, DEFAULT_ZOOM_STEP (1.4), DEFAULT_MAX_ZOOM (3)
@@ -39,9 +41,43 @@ src/
   hooks/
     useImagePreview.ts           — open/close/next/prev + previewProps to spread
     __specs__/useImagePreview.spec.ts
+  NucleonImage/                  — the Nucleon adapter: NucleonThumbnail.tsx (+ .styles.ts),
+                                   NucleonImagePreview.tsx (legacy scope), NucleonImage.map.ts
+                                   (thumbnailRadius, hasFallback, MAPPING), __specs__/
   Image.figma.tsx                — Figma Code Connect (node-id 20563-10777; excluded from build)
   modules.d.ts
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Thumbnail` renders `NucleonThumbnail`, built on Nucleon
+`Image`; `ImagePreview` stays the legacy lightbox (Nucleon has none); `Gallery` is unchanged and
+renders both through their switches. Decisions: the batch-5 decision page, rows `image-01` to
+`image-18`.
+
+- **Kept contract (Thumbnail)**: the root is the tile, with `ds-image-thumbnail` + `className`,
+  `data-testid` (default `image-thumbnail`), `role="button"` / `tabIndex=0` / Enter-Space when
+  `openZoom` or `onClick`, and the same `height` / `aspect-ratio` from `size`, `height` and
+  `aspectRatio` (`source`: the picture sets the width). Gallery context, defaults and `texts`
+  resolve as before. A `styled(Thumbnail)` rule reaches the tile, and a nested `img` rule still
+  reaches the picture.
+- **The picture** is a Nucleon `Image` filling the tile: `objectFit` → `fit` (the DS default stays
+  `contain`), `loading` passes through, radius `md` for tiles up to 40 px high and `lg` above, the
+  muted fill (both `background` values) with Nucleon's loading pulse. `alt` names the Image box
+  (`role="img"`); its `<img>` is `alt=""`. Test id `-image` (`-empty` with no `src`) is on the box
+  (`data-slot="image"`, `data-status`), not on the `<img>`, which is its child.
+- **Failure**: a broken picture shows Nucleon's placeholder (`data-status="error"`). A `fallback`
+  (own, gallery, or none) replaces the Image when the picture fails, in a box with the image's
+  radius and fill (test id `-image-fallback`); a new `src` tries the picture again.
+- **Interactive tiles**: on hover a `--nucleon-scrim` layer with the show glyph (`-overlay`); on
+  keyboard focus a 2 px `--nucleon-ring` ring. Only the tile's own Enter/Space activate it.
+- **Delete**: a Nucleon secondary `icon-sm` `Button` with the close glyph, named and tooltipped by
+  `texts.delete`, centred on the top-right corner and shown on hover and focus (`-delete`). Its
+  click stops propagation and blurs, so it never opens the preview.
+- **ImagePreview** renders the legacy preview inside `LegacyDesignScope`, so its toolbar, buttons,
+  tooltips and icons stay legacy together; `fallback` and each `ImageSource.fallback` go back to the
+  outer design through `withOuterDesign`. Props, `zIndex` stacking and `useImagePreview` are
+  unchanged.
 
 ## Public exports
 
@@ -147,11 +183,14 @@ tables.
 - `react-zoom-pan-pinch` — preview zoom & pan engine.
 - `@synerise/ds-icon` — `AngleLeftM`/`AngleRightM` (nav), `FormulaMinusM`/`FormulaPlusM`
   (zoom), `FileDownloadM` (download), `CloseM` (close), `ShowS` (hover overlay),
-  `Close3FullBackgroundM` (delete), `ImageM` (fallback/empty).
+  `Close3FullBackgroundM` (delete), `ImageM` (fallback/empty); the Nucleon adapter uses `ShowM`
+  (hover glyph) and `CloseM` (delete) as Nucleon `Icon` glyphs.
 - `@synerise/ds-toolbar` — `ToolbarGroup` / `ToolbarButton` (+ `tooltipProps`) / `ToolbarLabel`.
 - `@synerise/ds-tooltip` — wraps the thumbnail delete button.
 - `@synerise/ds-utils` — `useFocusTrap`.
 - `react-intl` (peer) — control labels/tooltips via `useImageTexts`.
 - `react-dom` (peer) — `createPortal` for the preview overlay.
 - `@synerise/ds-core` (peer) — `ThemeProps` type and `useResolvedOverlayZIndex`
-  (overlay stacking); colours and shadows are `var(--ds-*)` tokens.
+  (overlay stacking); colours and shadows are `var(--ds-*)` tokens; `useDesign`,
+  `LegacyDesignScope` and `withOuterDesign` for the adapter.
+- `@synerise/nucleon` — `Image`, `Button` and `Icon`, for the Nucleon adapter.
