@@ -305,6 +305,10 @@ chromatic_publish:
         - packages/storybook/chromatic-diagnostics.json
       policy: pull-push
   rules:
+    # TEMPORARY (Nucleon adapter phase): package MRs into the integration branch skip Chromatic.
+    # One full diff runs on the integration MR after the last adapter batch; remove this rule then.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "feature/nucleon-adapters"
+      when: never
     # Drafts push often and nobody reviews their snapshots, so Chromatic waits to be played there.
     # Marking an MR ready starts no pipeline, so the job stays blocking: unplayed, it holds the merge.
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_DRAFT == "true"
