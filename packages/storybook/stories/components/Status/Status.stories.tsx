@@ -11,6 +11,19 @@ import {
   controlFromOptionsArray,
   REACT_NODE_AS_STRING,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
+
+const TYPES = [
+  'default',
+  'primary',
+  'success',
+  'warning',
+  'danger',
+  'info',
+  'disabled',
+] as const;
+
+const ROW = { display: 'flex', gap: '8px', flexWrap: 'wrap' } as const;
 
 const COLOR_OPTIONS = {
   blue: customColors.blue['600'],
@@ -29,23 +42,17 @@ const COLOR_OPTIONS = {
 
 export default {
   title: 'Components/Status',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   component: Status,
   decorators: [centeredPaddedWrapper],
   argTypes: {
     className: CLASSNAME_ARG_CONTROL,
     label: REACT_NODE_AS_STRING,
     type: {
-      ...controlFromOptionsArray('select', [
-        'default',
-        'primary',
-        'success',
-        'warning',
-        'danger',
-        'info',
-        'disabled',
-        'custom',
-      ]),
+      ...controlFromOptionsArray('select', [...TYPES, 'custom']),
     },
     color: {
       ...controlFromOptionsArray('select', Object.keys(COLOR_OPTIONS)),
@@ -62,5 +69,38 @@ export const Default: Story = {
     label: 'Status',
     type: 'primary',
     dashed: false,
+  },
+};
+
+/** Every semantic `type`, one status each. */
+export const Types: Story = {
+  parameters: { controls: { include: [] } },
+  render: () => (
+    <div style={ROW}>
+      {TYPES.map((type) => (
+        <Status key={type} type={type} label={type} />
+      ))}
+    </div>
+  ),
+};
+
+/** `dashed` on every semantic `type`. */
+export const Dashed: Story = {
+  parameters: { controls: { include: [] } },
+  render: () => (
+    <div style={ROW}>
+      {TYPES.map((type) => (
+        <Status key={type} type={type} label={type} dashed />
+      ))}
+    </div>
+  ),
+};
+
+/** `type="custom"` takes its colour from `color`. */
+export const Custom: Story = {
+  args: {
+    label: 'Custom',
+    type: 'custom',
+    color: customColors.violet['600'],
   },
 };

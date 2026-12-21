@@ -6,13 +6,32 @@
 
 ```
 src/
- Status.tsx — main component; forwardRef wrapper around Tag
+ Status.tsx — `useDesign()` switch → LegacyStatus or NucleonStatus (forwardRef)
+ LegacyStatus.tsx — the legacy component; forwardRef wrapper around Tag
+ NucleonStatus/ — the Nucleon adapter: NucleonStatus.tsx, .map.ts (mapStatusLook, mapStatusTone, MAPPING), __specs__/
  Status.types.ts — StatusProps, StatusType
  Status.styles.ts — StatusTag styled Tag with type-to-colour mapping
  index.ts — public exports
  __specs__/
  Status.spec.tsx — Vitest tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Status` renders `NucleonStatus`: a Nucleon `Tag` with `size="sm"` and
+`variant="outline"`, Nucleon's recipe for an object's status (`@synerise/nucleon/Tag/styles` is imported by the
+module; it renders Nucleon's Tag directly, not through `@synerise/ds-tag`). `LegacyStatus.tsx` is the legacy
+component, unchanged.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, both designs): root `ds-tag ds-status` classes plus the
+  caller's `className`, and `data-testid="tag"` unless the caller passes its own (both came from `@synerise/ds-tag` in
+  the legacy root, and selectors and E2E suites rely on them); `style`, HTML attributes and `ref` on the root, which
+  is now a `<span>` (a `<button type="button">` when `onClick` is set).
+- **Mapping** (`MAPPING` in `NucleonStatus.map.ts`): `label` → the tag's label; `type` → `tone`: primary / info →
+  info, success → success, warning → warning, danger → destructive, default / disabled → neutral (an unknown type is
+  neutral, as before; `disabled` is a state, so no 50 % opacity). `onClick` renders the tag as a button.
+- `dashed` is dropped with a one-time `[nucleon-compat]` warning (no dashed border in Nucleon).
+- **Legacy fallback**: `type="custom"` (a free `color`) renders the legacy status, with a warning.
 
 ## Public exports
 
