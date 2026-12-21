@@ -6,7 +6,9 @@
 
 ```
 src/
- Tag.tsx — main component, forwardRef, renders tag with optional remove button and tooltip
+ Tag.tsx — design switch (forwardRef): LegacyTag, or NucleonTag under DSProvider design="nucleon"
+ LegacyTag.tsx — the legacy tag, with optional remove button and tooltip
+ NucleonTag/ — the Nucleon adapter: NucleonTag.tsx, .map.ts (mapTagLook, parseColor, toneForColor, MAPPING), .styles.ts
  Tag.types.ts — TagProps type, TagTexts type, TagShape enum
  Tag.styles.ts — all styled-components; exports getColorText helper
  index.ts — public re-exports
@@ -15,6 +17,20 @@ src/
  __specs__/
  Tag.spec.tsx — Vitest unit tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Tag` renders `NucleonTag`: a Nucleon `Tag`. Its module imports `@synerise/nucleon/Tag/styles` and `@synerise/nucleon/Tooltip/styles`. `LegacyTag.tsx` is the legacy component, unchanged.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, both designs): root `<span class="ds-tag">` with the caller's `className`; `style`, `data-testid` (`tag-{id}`, else `tag`) and rest props (such as `value`) on it; `ref` → the root (the legacy `<div>`, or the Nucleon `<span>`; still typed `HTMLDivElement` so typed `styled(Tag)` wrappers keep compiling). The ✕ keeps `data-testid="remove-btn"` (set on Nucleon's button after render). The label is the first `span` inside `.ds-tag` when there is no prefixel. The legacy 4 px outer margin stays (layout that rows of tags rely on).
+- **Mapping** (`MAPPING` in `NucleonTag.map.ts`):
+  - `shape`: `DEFAULT_*` → `size="md"`; `MEDIUM_ROUND` / `SMALL_*` → `size="sm"` (not uppercase); `SINGLE_CHARACTER_*` → `isSquare`; `STATUS_*` → `variant="outline"`, `size="sm"`, tone success / destructive / warning / neutral.
+  - `color` → a tone and a variant: `parseColor` reads hex, `rgb()`/`rgba()` (blended over white) and `var(--ds-*)` (through `theme.tokens`, then the var's fallback); `toneForColor` takes the tone of the nearest hue (a grey is `neutral`; `ai` is never picked); a light fill is `soft`, a strong one `solid`. No `color` → neutral soft. An unreadable colour → neutral soft with a warning. `STATUS_NEUTRAL` takes its tone from `color`.
+  - `textColor` is dropped (the tone's own text colour); `asPill` and the hover fill have no counterpart (a Nucleon tag has no hover); `dashed` stays a no-op.
+  - `removable` + `onRemove` → Nucleon's ✕, always visible, only on `DEFAULT_*` shapes; it calls `onRemove(id)` only when both are set, as before. `texts.deleteTooltip` names the ✕ (`removeLabel`) when it is a string, else the translated `DS.TAG.DELETE-TOOLTIP`; there is no ✕ tooltip. `disabled` → `isDisabled` (the ✕ is disabled; `onClick` still fires on the root).
+  - `prefixel` / `suffixel` / `image` sit in the label row with a 4 px gap: a legacy `Icon` → `toNucleonIcon` (ds-core) at 16 px through `--nc-icon-size`, an `<img>` at 16 px, text as text; only the name truncates.
+  - `tooltipProps` → a Nucleon `Tooltip` around the tag with `tooltipTitle(tooltipProps).title`; other tooltip props are dropped.
+- Every dropped or changed prop warns once through `designCompatWarning` (`[nucleon-compat] ds-tag …`).
 
 ## Public exports
 
@@ -45,7 +61,7 @@ export { useDefaultTexts } from './hooks/useDefaultTexts';
 | `dashed` | `boolean` | — | **@deprecated** — no-op on `Tag` (no CSS rule; filtered from the DOM). The dashed-border status variant is applied by `ds-status`'s `styled(Tag)` wrapper, not `Tag`. |
 | `tooltipProps` | `TooltipProps` | — | Wraps the entire rendered tag in `<Tooltip>` when provided |
 | `className` | `string` | — | Appended to the `ds-tag` className on the root element |
-| `ref` | `React.Ref<HTMLDivElement>` | — | Forwarded to the root `<div>` |
+| `ref` | `React.Ref<HTMLDivElement>` | — | Forwarded to the root: the legacy `<div>`, or the Nucleon `<span>` |
 | `..htmlAttributes` | `HTMLDivElement` attrs | — | All remaining HTML div attributes are spread onto the root element |
 
 ### `TagShape` enum
