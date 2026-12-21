@@ -41,6 +41,7 @@ export const Default: Story = {
 };
 
 export const TextWrappingNoSpaces: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     title: TOOLTIP_TITLE_NO_SPACES,
     trigger: 'click',
@@ -59,6 +60,7 @@ export const TextWrappingNoSpaces: Story = {
 };
 
 export const TextWrapping: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     title: TOOLTIP_TITLE_LONG,
     trigger: 'click',

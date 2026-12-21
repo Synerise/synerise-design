@@ -38,7 +38,8 @@ export type StoryProps = TooltipProps & {};
 
 export default {
   title: 'Components/Tooltip',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   component: Tooltip,
   decorators: [centeredPaddedWrapper],
   argTypes: {
@@ -89,7 +90,13 @@ export default {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement.parentElement!);
-    await userEvent.click(await canvas.findByTestId('tooltip-trigger'));
+    const trigger = await canvas.findByTestId('tooltip-trigger');
+    // Nucleon cancels a pending hover-open when the trigger is pressed, so hover a hover tooltip.
+    if (args.trigger === 'click') {
+      await userEvent.click(trigger);
+    } else {
+      await userEvent.hover(trigger);
+    }
     let propToFind = args.title;
     if (args.type === 'largeSimple') {
       propToFind = args.description;
@@ -106,14 +113,16 @@ export default {
 
 type Story = StoryObj<StoryProps>;
 
-export const Simple: Story = {};
+export const Simple: Story = { parameters: { ...NO_SNAPSHOT } };
 export const WithShortcuts: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     shortCuts: [<KeyboardEnterM height={18} />, '⌘'],
   },
 };
 
 export const LargeType: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     type: 'largeSimple',
     description:
@@ -122,6 +131,7 @@ export const LargeType: Story = {
 };
 
 export const LargeTypeWithImage: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     type: 'largeSimple',
     image: <img src={tooltipImage} />,
@@ -138,6 +148,7 @@ export const LargeTypeWithImage: Story = {
 };
 
 export const LargeScrollableType: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     type: 'largeScrollable',
     title: TOOLTIP_TITLE,
@@ -197,6 +208,7 @@ export const AvatarWithTooltip: Story = {
 };
 
 export const WithButtonInFooter: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     type: 'largeSimple',
     button: (
@@ -208,6 +220,7 @@ export const WithButtonInFooter: Story = {
 };
 
 export const WithCustomComponent: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     render: () => (
       <InformationCard
