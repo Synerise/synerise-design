@@ -1,38 +1,20 @@
 import React, { forwardRef } from 'react';
 
-import { TagShape } from '@synerise/ds-tag';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from './Status.styles';
+import LegacyStatus from './LegacyStatus';
+import NucleonStatus from './NucleonStatus/NucleonStatus';
 import type { StatusProps } from './Status.types';
 
-const Status = forwardRef<HTMLDivElement, StatusProps>(
-  (
-    {
-      type = 'primary',
-      className,
-      onClick,
-      label,
-      color,
-      dashed,
-      ...htmlAttributes
-    },
-    ref,
-  ) => {
-    return (
-      <S.StatusTag
-        ref={ref}
-        {...htmlAttributes}
-        onClick={onClick}
-        className={`ds-status ${className || ''}`}
-        shape={TagShape.STATUS_NEUTRAL}
-        type={type}
-        name={label}
-        color={color}
-        dashed={dashed}
-        asPill
-      />
-    );
-  },
+/** Renders the legacy status pill, or its Nucleon adapter under `DSProvider design="nucleon"`. */
+const Status = forwardRef<HTMLDivElement, StatusProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonStatus {...props} ref={ref} />
+  ) : (
+    <LegacyStatus {...props} ref={ref} />
+  ),
 );
+
+Status.displayName = 'Status';
 
 export default Status;
