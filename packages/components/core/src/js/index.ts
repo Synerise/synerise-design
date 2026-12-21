@@ -31,6 +31,11 @@ export {
 export * from './data-format';
 export { designCompatWarning } from './design/designCompatWarning';
 export {
+  type LayerContainerOptions,
+  type NucleonLayer,
+  useLayerContainer,
+} from './design/nucleonLayer';
+export {
   type DsOffsetConfig,
   type DsPlacement,
   type DsTrigger,

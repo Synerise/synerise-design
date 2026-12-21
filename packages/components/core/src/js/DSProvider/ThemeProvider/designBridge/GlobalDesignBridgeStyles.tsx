@@ -1,13 +1,20 @@
 import { createGlobalStyle } from 'styled-components';
 
-import { DESIGN_ATTRIBUTE, getBridgeCssText } from './designBridge.utils';
+import {
+  DESIGN_ATTRIBUTE,
+  getBridgeCssText,
+  getLayerCssText,
+} from './designBridge.utils';
 
 const bridgeCssText = getBridgeCssText();
+const layerCssText = getLayerCssText();
 
 // Outranks both selectors that set the DS tokens, :root and [data-ds-theme='dark']. No dark copy
-// is needed: the Nucleon variables it points at switch with data-nucleon-theme.
+// is needed: the Nucleon variables it points at switch with data-nucleon-theme. It also lifts the
+// Nucleon layers over the legacy modal (NUCLEON_LAYER_Z_INDEX).
 export const GlobalDesignBridgeStyles = createGlobalStyle`
   :root[${DESIGN_ATTRIBUTE}='nucleon'] {
     ${bridgeCssText}
+    ${layerCssText}
   }
 `;

@@ -1,3 +1,4 @@
+import vars from '../variables';
 import {
   type BridgeEntry,
   DESIGN_BRIDGE,
@@ -14,6 +15,29 @@ export const DESIGN_ATTRIBUTE = 'data-ds-design';
 export const getBridgeCssText = (bridge: BridgeMap = DESIGN_BRIDGE): string =>
   Object.entries(bridge)
     .map(([dsToken, [nucleon]]) => `${dsToken}: var(--nucleon-${nucleon});`)
+    .join('\n');
+
+/**
+ * Nucleon's per-layer z-index properties and the legacy stacking value each takes during the
+ * migration. Nucleon layers stack at 50 by default, under a legacy ds-modal (991000); these lift
+ * them to where the legacy overlay of the same role sits, so a Nucleon popup, menu or tooltip opened
+ * in a legacy modal or drawer stays on top. Nucleon reads them from :root, where its layers portal.
+ */
+export const NUCLEON_LAYER_Z_INDEX: Readonly<Record<string, string>> = {
+  '--nc-popup-z-index': vars.variables['zindex-dropdown'],
+  '--nc-dropdown-menu-z-index': vars.variables['zindex-dropdown'],
+  '--nc-select-z-index': vars.variables['zindex-dropdown'],
+  '--nc-combobox-z-index': vars.variables['zindex-dropdown'],
+  '--nc-tooltip-z-index': vars.variables['zindex-tooltip'],
+  '--nc-dialog-z-index': vars.variables['zindex-modal'],
+};
+
+/** One declaration per Nucleon layer property in `NUCLEON_LAYER_Z_INDEX`. */
+export const getLayerCssText = (
+  layers: Readonly<Record<string, string>> = NUCLEON_LAYER_Z_INDEX,
+): string =>
+  Object.entries(layers)
+    .map(([property, zIndex]) => `${property}: ${zIndex};`)
     .join('\n');
 
 const VAR_REFERENCE = /^var\((--[a-z0-9-]+)\)$/;
