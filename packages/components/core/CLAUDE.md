@@ -64,6 +64,7 @@ src/js/
  designCompatWarning.ts — once-per-prop `[nucleon-compat]` warning for adapters
  toNucleonIcon.tsx — isLegacyIcon, toNucleonIcon, toNucleonGlyph: a legacy icon node → Nucleon Icon, for adapters
  tooltipTitle.ts — legacy tooltipProps → the title Nucleon controls take, plus the dropped keys
+ nucleonPosition.ts — toNucleonPosition, triggerSet, usePopupContainer: legacy overlay placement → Nucleon positioning
 src/i18n/
  en.json, es.json, pl.json, pt.json — bundled translation strings
 ```
@@ -132,6 +133,18 @@ Monaco theming) that can't resolve `var()`. It is the resolved map of the active
 - `<LegacyDesignScope>` / `<OuterDesignScope>`: `LegacyDesignScope` gives its subtree the legacy design, whatever the document design; theme, tokens, `mode` and the `<html>` attributes stay as they are, and a provider nested inside it follows it. **Every legacy-fallback path of an adapter wraps its legacy render in it**, so the ds-* components the fallback renders itself (ds-status's Tag) stay legacy too: a fallback that shows a Nucleon internal is a bug. **Consumer content keeps the outer design**: wherever a fallback renders what the caller passed in (children, a node prop, a label, later popover and modal bodies or render props), it wraps that content in `<OuterDesignScope>`, which re-provides the design in effect outside the outermost `LegacyDesignScope` (a no-op outside one). `withOuterDesign(node)` does that for a prop value and passes strings, numbers and empty values through unchanged, so the legacy code's type checks still see them; where the legacy code tells elements apart from other nodes (`isValidElement`), wrap only an element. `DesignContext` itself is not exported.
 - `designCompatWarning(component, prop, message)` warns once per component and prop, in every build (the library build inlines `NODE_ENV`).
 - `toNucleonIcon(node, owner)` converts what a legacy package took as an icon: `<Icon component={<Glyph />} />` and a bare `<Glyph />` become `<Icon glyph={Glyph} />` (Nucleon `Icon`, styles imported). Anything else still shows, unchanged, in a `span[data-slot=icon]` sized `var(--nc-icon-size)`, with a one-time `icon` warning; a legacy Icon's `color` / `size` are dropped with an `icon color / size` warning. `owner` (e.g. `'ds-button'`) prefixes the warnings. `isLegacyIcon(node)` tells a legacy Icon apart, for adapters that convert icons among other children. `toNucleonGlyph(node)` returns the glyph component itself (or `undefined`), for Nucleon props that take a glyph, such as Message's `icon`.
+- **Overlay positioning** (`design/nucleonPosition.ts`, for the popover / tooltip / popconfirm adapters):
+  - `toNucleonPosition({ placement, offsetConfig })` returns `{ position, dropped }`. `placement` is a floating-ui
+    placement (`'bottom-start'`) or an antd-era name (`'topLeft'`, `'rightBottom'`, `'topCenter'` …); it becomes
+    `side` (top / bottom / left / right) and `align` (start / center / end). `offsetConfig` becomes `sideOffset`
+    (`mainAxis`) and `alignOffset` (`alignmentAxis`, else `crossAxis`; Base UI feeds one value to both), and
+    `{ enabled: false }` is `sideOffset: 0`. An unset prop gives no key, so Nucleon's own side and gap stay; an
+    unknown placement or an offset function is named in `dropped` for the adapter's warning.
+  - `triggerSet(trigger, fallback)` reads a legacy `trigger` (one or a list) as a `Set`, `fallback` when unset or
+    empty. Which triggers a Nucleon part can honour is the adapter's call (a Nucleon Popup opens on click only).
+  - `usePopupContainer(getPopupContainer, anchorRef)` turns a legacy `getPopupContainer(anchor)` into the portal
+    `container` Nucleon content takes: a ref filled after every commit (Base UI waits for an empty ref), or
+    `undefined` without `getPopupContainer` so the overlay keeps portalling to the body.
 - `tooltipTitle(tooltipProps)` returns `{ title, dropped }`: the words Nucleon controls show as a tooltip, and the names of the other set props, which they drop.
 - Test runners that externalise `node_modules` must inline `@synerise/nucleon` (its styles entries import CSS): the DS does it in `vite.config.base.ts`.
 

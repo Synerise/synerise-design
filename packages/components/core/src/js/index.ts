@@ -31,6 +31,20 @@ export {
 export * from './data-format';
 export { designCompatWarning } from './design/designCompatWarning';
 export {
+  type DsOffsetConfig,
+  type DsPlacement,
+  type DsTrigger,
+  type FloatingPlacement,
+  type LegacyPlacementName,
+  type NucleonAlign,
+  type NucleonPosition,
+  type NucleonPositionResult,
+  type NucleonSide,
+  toNucleonPosition,
+  triggerSet,
+  usePopupContainer,
+} from './design/nucleonPosition';
+export {
   isLegacyIcon,
   toNucleonGlyph,
   toNucleonIcon,
