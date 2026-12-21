@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { WithHTMLAttributes } from '@synerise/ds-utils';
+
 export enum LoaderSize {
   S = 12,
   M = 20,
@@ -10,28 +12,31 @@ export enum FontSize {
   medium = 18,
 }
 
-export type LoaderProps = {
-  size?: 'S' | 'M' | 'L';
-  fontSize?: 'small' | 'medium';
-  text?: ReactNode;
-  label?: ReactNode;
-  labelPosition?: 'bottom' | 'right';
-  mode?: 'absolute';
-  percent?: ReactNode;
-  className?: string;
-  percentFormatter?: (percent?: ReactNode) => ReactNode;
-  color?:
-    | string
-    | 'blue'
-    | 'grey'
-    | 'red'
-    | 'green'
-    | 'yellow'
-    | 'pink'
-    | 'mars'
-    | 'orange'
-    | 'fern'
-    | 'cyan'
-    | 'purple'
-    | 'violet';
-};
+export type LoaderProps = WithHTMLAttributes<
+  HTMLDivElement,
+  {
+    size?: 'S' | 'M' | 'L';
+    fontSize?: 'small' | 'medium';
+    text?: ReactNode;
+    label?: ReactNode;
+    labelPosition?: 'bottom' | 'right';
+    mode?: 'absolute';
+    percent?: ReactNode;
+    className?: string;
+    percentFormatter?: (percent?: ReactNode) => ReactNode;
+    color?:
+      | string
+      | 'blue'
+      | 'grey'
+      | 'red'
+      | 'green'
+      | 'yellow'
+      | 'pink'
+      | 'mars'
+      | 'orange'
+      | 'fern'
+      | 'cyan'
+      | 'purple'
+      | 'violet';
+  }
+>;

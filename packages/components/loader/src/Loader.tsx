@@ -1,47 +1,23 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 
-import * as S from './Loader.styles';
+import { useDesign } from '@synerise/ds-core';
+
+import LegacyLoader from './LegacyLoader';
 import type { LoaderProps } from './Loader.types';
+import NucleonLoader from './NucleonLoader/NucleonLoader';
 
-const Loader = ({
-  size = 'M',
-  label,
-  labelPosition = 'right',
-  color = 'grey',
-  percent,
-  percentFormatter,
-  text,
-  fontSize,
-  mode,
-  className,
-}: LoaderProps) => {
-  return (
-    <S.LoaderWrapper
-      mode={mode}
-      className={className ? `ds-loader ${className}` : 'ds-loader'}
-      labelPosition={labelPosition}
-    >
-      <S.Wrapper className="ds-loader-spinner-wrapper" size={size}>
-        <S.Loader className="ds-loader-spinner" size={size} color={color} />
-      </S.Wrapper>
-      {text && (
-        <S.HeaderWrapper className="ds-loader-header" fontSize={fontSize}>
-          {text}
-        </S.HeaderWrapper>
-      )}
-      <S.TextWrapper
-        className="ds-loader-label"
-        size={size}
-        labelPosition={labelPosition}
-      >
-        {label}
-        {percentFormatter && (
-          <S.PercentWrapper className="ds-loader-percent">
-            {percentFormatter(percent)}
-          </S.PercentWrapper>
-        )}
-      </S.TextWrapper>
-    </S.LoaderWrapper>
-  );
-};
+/**
+ * Renders the legacy loader, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref and rest props: the legacy loader never had them.
+ */
+const Loader = forwardRef<HTMLDivElement, LoaderProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonLoader {...props} ref={ref} />
+  ) : (
+    <LegacyLoader {...props} />
+  ),
+);
+
+Loader.displayName = 'Loader';
+
 export default Loader;

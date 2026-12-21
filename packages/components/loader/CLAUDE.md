@@ -6,7 +6,9 @@
 
 ```
 src/
- Loader.tsx — single functional component, default export
+ Loader.tsx — design switch (forwardRef): LegacyLoader, or NucleonLoader under DSProvider design="nucleon"
+ LegacyLoader.tsx — the legacy loader
+ NucleonLoader/ — the Nucleon adapter: NucleonLoader.tsx, .map.ts (mapLoaderLook, MAPPING), .styles.ts
  Loader.types.ts — LoaderProps type, LoaderSize enum, FontSize enum
  Loader.styles.ts — styled-components: LoaderWrapper, Wrapper, Loader, TextWrapper, HeaderWrapper, PercentWrapper
  index.ts — re-exports default from Loader.tsx
@@ -14,6 +16,19 @@ src/
  __specs__/
  Loader.spec.tsx — minimal render tests (Vitest)
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Loader` renders `NucleonLoader`: a Nucleon `Spinner` with Nucleon `Text` for the words, as in Nucleon's ItemPicker status line. Its module imports `@synerise/nucleon/Spinner/styles` and `/Text/styles`. `LegacyLoader.tsx` is the legacy component, unchanged.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy loader takes no ref or rest props): root `div.ds-loader` with the caller's `className`; `style`, `data-testid` and rest props on the root (`LoaderProps` now accepts `<div>` attributes); `ref` → the root (`Loader` is now a `forwardRef`). Inner classes: `ds-loader-spinner-wrapper` > `ds-loader-spinner` (the Spinner), `ds-loader-header`, `ds-loader-label` (only with a label), `ds-loader-percent`.
+- **Mapping** (`MAPPING` in `NucleonLoader.map.ts`):
+  - `size` S / M / L → Spinner `sm` / `md` / `lg` (16 / 24 / 32 px).
+  - `label` → `<Text size="sm" tone="muted" aria-hidden>`; the Spinner's accessible name is `DS.LOADER.LOADING` (default "Loading"). `labelPosition="right"` → a row, `"bottom"` → a centred column, `--nucleon-space-2` apart.
+  - `text` → `<Text weight="medium">` above, `fontSize` small → `base`, medium → `lg`. `percentFormatter(percent)` → a second muted `Text`.
+  - `mode="absolute"` → absolute at 50 % / 50 %, centred with `translate(-50%, -50%)`.
+- **Dropped** with a `[nucleon-compat]` warning: `color` other than the grey default (the spinner takes `currentColor`).
+- Needs `react-intl` (peer) for the accessible name.
 
 ## Public exports
 
