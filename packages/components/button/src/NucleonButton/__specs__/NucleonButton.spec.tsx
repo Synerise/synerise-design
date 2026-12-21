@@ -1,0 +1,139 @@
+import { fireEvent, screen } from '@testing-library/react';
+import React from 'react';
+
+import {
+  checkDesignContract,
+  renderWithProvider,
+} from '@synerise/ds-core/testing';
+import Icon, { AddM } from '@synerise/ds-icon';
+
+import Button from '../../index';
+
+const renderNucleon = (node: React.ReactNode) =>
+  renderWithProvider(node, undefined, { design: 'nucleon' });
+
+describe('Button design contract', () => {
+  it('keeps the legacy DOM contract in both designs', () => {
+    expect(
+      checkDesignContract({
+        name: 'button',
+        Component: Button,
+        props: { children: 'Save' },
+        builtInTestIds: ['ds-button-label'],
+        statics: ['Creator', 'Expander', 'Star', 'Checkbox'],
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('Button under design="nucleon"', () => {
+  it('renders the Nucleon button with the legacy class hooks', () => {
+    renderNucleon(
+      <Button type="primary" size="large" block mode="icon-label">
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Save' });
+
+    expect(button).toHaveAttribute('data-slot', 'button');
+    expect(button).toHaveAttribute('data-variant', 'primary');
+    expect(button).toHaveAttribute('data-size', 'lg');
+    expect(button).toHaveClass(
+      'ds-button',
+      'ds-button-primary',
+      'ds-button-lg',
+      'ds-button-block',
+      'icon-label',
+    );
+  });
+
+  it('defaults to the legacy secondary look', () => {
+    renderNucleon(<Button>Save</Button>);
+
+    expect(screen.getByRole('button')).toHaveAttribute('data-variant', 'secondary');
+  });
+
+  it('calls onClick, and not while disabled', () => {
+    const onClick = vi.fn();
+    const { rerender } = renderNucleon(<Button onClick={onClick}>Save</Button>);
+
+    fireEvent.click(screen.getByRole('button'));
+    rerender(
+      <Button onClick={onClick} disabled>
+        Save
+      </Button>,
+    );
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks clicks while loading and shows the legacy spinner test id', () => {
+    const onClick = vi.fn();
+    renderNucleon(
+      <Button onClick={onClick} loading>
+        Save
+      </Button>,
+    );
+
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.getByTestId('button-spinner')).toBeInTheDocument();
+    expect(screen.getByRole('button')).toHaveClass('ds-button-loading');
+  });
+
+  it('passes htmlType as the native type', () => {
+    renderNucleon(<Button htmlType="submit">Send</Button>);
+
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'submit');
+  });
+
+  it('renders a link for href', () => {
+    renderNucleon(
+      <Button href="/docs" target="_blank">
+        Docs
+      </Button>,
+    );
+
+    expect(screen.getByText('Docs').closest('a')).toHaveAttribute('href', '/docs');
+  });
+
+  it('turns a legacy Icon child into a Nucleon icon', () => {
+    const { container } = renderNucleon(
+      <Button mode="icon-label">
+        <Icon component={<AddM />} />
+        Add
+      </Button>,
+    );
+
+    expect(container.querySelector('[data-slot="icon"] svg')).toBeInTheDocument();
+    expect(container.querySelector('.ds-icon')).not.toBeInTheDocument();
+  });
+
+  it('reads icons and the split point through a Fragment', () => {
+    const { container } = renderNucleon(
+      <Button mode="split">
+        <>
+          Label <Icon component={<AddM />} />{' '}
+        </>
+      </Button>,
+    );
+    const label = container.querySelector('.ds-button-label');
+
+    expect(label?.querySelector('[data-slot="icon"] svg')).toBeInTheDocument();
+    expect(label?.lastElementChild?.previousElementSibling).toHaveAttribute(
+      'data-orientation',
+      'vertical',
+    );
+  });
+
+  it('warns once about a dropped prop', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    renderNucleon(<Button error>Save</Button>);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('[nucleon-compat] ds-button error'));
+    warn.mockRestore();
+  });
+});

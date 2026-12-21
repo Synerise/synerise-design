@@ -9,7 +9,10 @@ src/
   BaseButton.tsx          — lightweight forwardRef button, generates the ds-button-* modifier classes
   BaseButton.types.ts     — BaseButtonProps (extends ButtonHTMLAttributes)
   BaseButton.styles.ts    — styled.button with base layout styles, shouldForwardProp filter
-  Button.tsx              — main DS component (forwardRef), adds ripple, spinner, focus ring
+  Button.tsx              — design switch: LegacyButton, or NucleonButton under DSProvider design="nucleon"
+  LegacyButton.tsx        — the DS button (forwardRef), adds ripple, spinner, focus ring
+  BaseButton.utils.ts     — class hooks (ds-button-*, ant-btn-*) and delayed loading, shared by both designs
+  NucleonButton/          — the Nucleon adapter: NucleonButton.tsx, .map.ts (mapButtonLook, MAPPING), .styles.ts
   Button.types.tsx        — ButtonProps, ButtonMode, ButtonType, StyledButton
   Button.styles.tsx       — StyledButton styled wrapper + variant colours + DS overrides
   Button.variants.ts      — 15 colour variant definitions (primary, ghost, danger, etc.)
@@ -54,6 +57,15 @@ Icons use `currentColor` for fill/stroke. Button styles only set `color` on the 
 ### Focus ring
 
 Uses `:focus-visible` (not `:focus`) so the focus ring only appears on keyboard navigation, not mouse clicks. The `ButtonFocus` div renders an inset `box-shadow` overlay.
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Button` renders `NucleonButton`: the legacy props in, `@synerise/nucleon/Button` out. Its module imports `@synerise/nucleon/Button/styles` and `/Separator/styles`.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec): root classes `ds-button`, `ds-button-{type|sm|lg|block|loading}` and their `ant-btn-*` twins, `mode`, `read-only` and the caller's `className`; `data-testid`, `style` and rest props on the root; `ref` → the `<button>` / `<a>`; `span.ds-button-label[data-testid=ds-button-label]` (`display: contents`); `data-testid="button-spinner"` while loading; `styled(Button)` overrides win.
+- **Mapping** (`MAPPING` in `NucleonButton.map.ts` is the full table): `type` → `variant` (default stays secondary; tertiary/ghost-* → ghost, danger → destructive, success/warning/custom-color → primary); `size` small/middle/large → sm/md/lg, or icon-sm/icon/icon-lg with `mode="single-icon"`; `loading` (delay kept) → `isLoading`; `disabled` → `isDisabled`; `htmlType` → `type`; `href` → `render={<a />}`; `tooltipProps.title` → `tooltip`; `tagProps` keeps the legacy Tag; legacy `<Icon component={<Glyph />} />` children (Fragments flattened) and the `icon` prop become Nucleon `<Icon glyph={Glyph} />`; `mode="split"` puts a vertical Separator before the last child; `block`, `groupVariant`, `readOnly`, `fluidMinWidth` are adapter styles.
+- **Dropped** with a `[nucleon-compat]` warning: `error`, `iconColor`, `color` on custom-colour types, `tooltipProps` other than `title`, unknown `type` values. Also gone: the ripple and the `pressed` class.
+- ButtonToggle, Creator, Expander, Star and Checkbox stay legacy in both designs (recoloured by the design bridge).
 
 ## Public exports
 

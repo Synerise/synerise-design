@@ -31,6 +31,7 @@ const DSProvider = ({
   children,
   theme,
   mode,
+  design,
   dataFormatConfig,
   onErrorIntl,
   toasterProps = false,
@@ -43,7 +44,7 @@ const DSProvider = ({
       defaultLocale={defaultLocale}
       onErrorIntl={onErrorIntl}
     >
-      <ThemeProvider theme={theme} mode={mode}>
+      <ThemeProvider theme={theme} mode={mode} design={design}>
         <DataFormatConfigProvider dataFormatConfig={dataFormatConfig}>
           <ToasterProvider toasterProps={toasterProps || TOASTER_DEFAULTS}>
             {children}

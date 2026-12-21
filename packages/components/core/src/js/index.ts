@@ -1,5 +1,15 @@
 export * from './DropdownContext';
 export { type DSProviderProps, default as DSProvider } from './DSProvider';
+export {
+  type Design,
+  useDesign,
+} from './DSProvider/ThemeProvider/DesignContext';
+export {
+  type BridgeEntry,
+  type BridgeMatch,
+  DESIGN_BRIDGE,
+  type DsColorToken,
+} from './DSProvider/ThemeProvider/designBridge';
 export type { ThemeMode } from './DSProvider/ThemeProvider/ThemeProvider';
 export {
   type DefaultColor,
@@ -12,6 +22,7 @@ export {
   type WithTheme,
 } from './DSProvider/ThemeProvider/theme';
 export * from './data-format';
+export { designCompatWarning } from './design/designCompatWarning';
 export { default as mediaQuery } from './mediaQuery/mediaQuery';
 export {
   type CloseAllOverlaysOptions,

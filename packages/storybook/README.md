@@ -6,6 +6,20 @@ The Storybook for `@synerise/ds-*`. Every story is also a test in two places:
 - **Vitest + Playwright** runs its `play` function in Chromium (`pnpm test-storybook`, CI job
   `storybook_interaction_tests`).
 
+## Nucleon adapters
+
+A component with a Nucleon adapter (`DSProvider design="nucleon"`; today `ds-button`) is checked in
+both designs:
+
+- Its stories carry the `nucleon-adapted` tag. The `storybook-nucleon` Vitest project runs those
+  stories again with the `dsDesign` global pinned to `nucleon` (`initialGlobals` in
+  `vitest.config.ts`), next to the `storybook` project that runs every story in legacy.
+- Its matrix story spreads `NUCLEON_MODE` (`stories/utils/chromatic.ts`), so Chromatic snapshots it
+  once per design. Never spread it on single-variant stories or globally: every mode is billed.
+  A story that spreads the matrix (`...ButtonMatrix`) must set its own `parameters` after the
+  spread, or it inherits the modes.
+- The Storybook toolbar's **Design** switch shows any story in either design.
+
 ## Snapshot policy
 
 Stories are snapshotted unless they opt out. Opt out when another snapshotted story already shows

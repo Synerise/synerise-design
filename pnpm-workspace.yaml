@@ -49,3 +49,7 @@ verifyDepsBeforeRun: false
 linkWorkspacePackages: "deep"
 preferWorkspacePackages: true
 hoistWorkspacePackages: true
+# Our own component library: its releases are installed the day they ship.
+minimumReleaseAgeExclude:
+  - '@synerise/nucleon'
+  - '@synerise/nucleon-tokens'

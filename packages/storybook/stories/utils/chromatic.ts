@@ -7,3 +7,16 @@
 export const NO_SNAPSHOT = {
   chromatic: { disableSnapshot: true },
 } as const;
+
+/**
+ * Snapshots a story once per design, for the matrix story of a component that has a Nucleon
+ * adapter. Never spread it globally: Chromatic bills every mode as a snapshot.
+ */
+export const NUCLEON_MODE = {
+  chromatic: {
+    modes: {
+      legacy: { dsDesign: 'legacy' },
+      nucleon: { dsDesign: 'nucleon' },
+    },
+  },
+} as const;

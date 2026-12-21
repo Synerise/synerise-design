@@ -43,7 +43,7 @@ const renderWithProvider = (
   return {
     ...rendered,
     rerender: (ui: ReactNode, opt?: Options): RenderResult =>
-      renderWithProvider(ui, { container: rendered.container, ...opt }),
+      renderWithProvider(ui, { container: rendered.container, ...opt }, props),
   };
 };
 
