@@ -30,7 +30,7 @@ import {
   controlFromOptionsArray,
   reactNodeAsSelect,
 } from '../../utils';
-import { NO_SNAPSHOT } from '../../utils/chromatic';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 import { STATUSES } from '../Badge/constants';
 import { backgroundColors, shapes, sizes } from './constants';
 
@@ -55,7 +55,8 @@ type AvatarStoryType = AvatarProps & {
 export default {
   title: 'Components/Avatar/Avatar',
   component: Avatar,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project and the matrix's Nucleon mode cover it.
+  tags: ['autodocs', 'nucleon-adapted'],
   argTypes: {
     size: {
       ...controlFromOptionsArray('inline-radio', sizes),
@@ -107,7 +108,7 @@ export const Default: StoryObj<AvatarStoryType> = {
       </Avatar>
     </Badge>
   ),
-  parameters: { controls: { exclude: ['text'] } },
+  parameters: { ...NO_SNAPSHOT, controls: { exclude: ['text'] } },
   argTypes: {
     useImage: BOOLEAN_CONTROL,
   },
@@ -227,6 +228,23 @@ const MATRIX_COLUMNS: {
       <ObjectAvatarComponent {...props} object={{ name: 'Wardrobe' }} />
     ),
   },
+  {
+    label: 'User · illustration',
+    render: (props) => (
+      <UserAvatarComponent {...props} user={{ avatarId: 7 }} />
+    ),
+  },
+  // The status dot shows unless the avatar is disabled.
+  {
+    label: 'Object · icon · badge',
+    render: (props) => (
+      <ObjectAvatarComponent
+        {...props}
+        badgeStatus="active"
+        iconComponent={<Icon component={<ObjectEmailM />} />}
+      />
+    ),
+  },
   // hasTile frames an image; an icon is framed anyway and text keeps its own colour.
   {
     label: 'User · image · tile',
@@ -252,6 +270,7 @@ const matrixLabelStyle = {
 };
 
 export const AvatarMatrix: StoryObj = {
+  parameters: { ...NUCLEON_MODE },
   render: () => (
     <div
       style={{

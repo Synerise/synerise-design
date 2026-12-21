@@ -6,7 +6,10 @@
 
 ```
 src/
-  Avatar.tsx               — base component (DS-native, styled-components)
+  Avatar.tsx               — the design switch (useDesign): LegacyAvatar, or NucleonAvatar under design="nucleon"
+  LegacyAvatar.tsx         — the legacy base component (DS-native, styled-components)
+  NucleonAvatar/           — the Nucleon adapter: NucleonAvatar.tsx, .map.ts (MAPPING, size / tone / class helpers),
+                             .styles.ts (disabled, status dot, content element), __specs__/
   Avatar.types.ts          — all shared types (AvatarProps, UserAvatarProps, ObjectAvatarProps, …)
   Avatar.styles.tsx        — AvatarBase (DOM) + StyledAvatar (size/shape/bg/font); AvatarString/AvatarImg
   Avatar.spec.tsx          — base component tests
@@ -23,6 +26,34 @@ src/
     index.ts
   index.ts                 — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` the base `Avatar` renders Nucleon's `Avatar` (`@synerise/nucleon/Avatar`, its
+styles imported by the module) inside the same ds-tooltip. `UserAvatar` and `ObjectAvatar` are unchanged: their data
+logic (initials, illustration, fallback icon, tooltip, badge) renders through the switched `Avatar`.
+`LegacyAvatar.tsx` is the legacy component, unchanged. The full table is `MAPPING` in
+`NucleonAvatar/NucleonAvatar.map.ts`; the decisions are rows `avatar-NN` of the batch-5 decision page.
+
+- **Size**: `small` → `xs` (24), `medium` → `md` (40, default), `large` → `lg` (84). `extraLarge` has no Nucleon
+  size: it renders `lg` with a one-time `[nucleon-compat]` warning. A number or unknown value renders `xs`, as the
+  legacy avatar drew it at its 24 px base.
+- **Tone from the content**: an icon (the icon tile) and an image with `hasTile` are the `outline` tone; initials,
+  an image and custom content (the default illustration) are `neutral`. The letter-derived initials colour is gone.
+- **Icon**: `iconComponent` goes through ds-core `toNucleonIcon` (a legacy `Icon` or a bare glyph becomes a Nucleon
+  `Icon`, anything else shows as it is). Nucleon sizes it (16 px at `xs`, 24 px otherwise), so `iconScale` has no
+  effect; a `color` or `size` on the passed icon, including the one `ObjectAvatar`'s `color` sets, warns once and
+  gives way to the avatar's foreground. Object icons keep their own colours.
+- **Image**: `src` (`""` is none) and `alt`; the content shows while the image loads and if it fails.
+- **State**: `disabled` sets `data-disabled` and Nucleon's `--nucleon-opacity-disabled`, no pointer events.
+  `onClick` sets `isInteractive` (Nucleon's hover line); a tooltip alone no longer darkens the avatar.
+- **Status**: ds-badge's adapter overlays its dot; as before, the dot (`.ds-badge-dot` after the avatar) shows only
+  with `hasStatus`, so a disabled `UserAvatar` / `ObjectAvatar` hides it.
+- **Kept DOM contract**: the root `span` carries `ant-avatar ant-avatar-<shape> ds-avatar-base ds-avatar-<shape>
+  ds-avatar`, `className`, `style`, `id` and `data-*`; the content sits in `span.ant-avatar-string.ds-avatar-string`
+  inside Nucleon's fallback (laid out as the fallback would, initials trimmed to their cap height), so initials are
+  read from it as before. `img.ds-avatar-img` is not kept. `Avatar` still takes no ref.
+- `backgroundColor` / `backgroundColorHue` stay no-ops; `DefaultAvatarIcon` and `TOTAL_DEFAULT_AVATARS` are unchanged.
 
 ## Public exports
 

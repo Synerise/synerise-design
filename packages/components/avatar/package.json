@@ -49,7 +49,8 @@
     "@synerise/ds-tokens": "workspace:^",
     "@synerise/ds-tooltip": "workspace:^",
     "@synerise/ds-typography": "workspace:^",
-    "@synerise/ds-utils": "workspace:^"
+    "@synerise/ds-utils": "workspace:^",
+    "@synerise/nucleon": "^0.9.0"
   },
   "devDependencies": {
     "@svgr/core": "^8.1.0",
@@ -62,7 +63,7 @@
   },
   "peerDependencies": {
     "@synerise/ds-core": "*",
-    "react": ">=16.9.0 <= 18.3.1",
+    "react": ">=18.3.0 <= 18.3.1",
     "styled-components": "^5.3.3"
   }
 }
