@@ -15,10 +15,12 @@ import {
   STRING_CONTROL,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   title: 'Components/Checkbox/Checkbox',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   component: Checkbox,
   parameters: {
     controls: {
@@ -55,6 +57,8 @@ export const Default: StoryObj<CheckboxProps> = {
   args: {
     children: 'Label',
   },
+  // CheckboxMatrix shows every content and state, in both designs.
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const Solo = {

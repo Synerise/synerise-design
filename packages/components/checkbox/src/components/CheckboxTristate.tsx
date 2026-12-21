@@ -1,60 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
-import type {
-  CheckboxChangeEvent,
-  CheckboxTristateChangeEvent,
-  CheckboxTristateProps,
-} from '../Checkbox.types';
-import { checkedValue, nextCheckedValues } from '../utils';
+import type { CheckboxTristateProps } from '../Checkbox.types';
 import { CheckboxBase } from './CheckboxBase';
+import { useTristateState } from './useTristateState';
 
 export const CheckboxTristate = (props: CheckboxTristateProps) => {
-  const { checked, defaultChecked, onChange, tristate, ...restProps } = props;
-  const initialChecked = 'checked' in props ? checked : defaultChecked;
-  const isControlled = 'checked' in props;
-  const [currentChecked, setChecked] = useState(initialChecked);
-  const [indeterminate, setIndeterminate] = useState(
-    initialChecked === undefined,
-  );
-
-  useEffect(() => {
-    if (
-      isControlled &&
-      (checked !== currentChecked ||
-        (checked === false && currentChecked === false))
-    ) {
-      if (checked === undefined) {
-        setIndeterminate(true);
-        setChecked(false);
-      } else {
-        setChecked(checked);
-        setIndeterminate(false);
-      }
-    }
-  }, [isControlled, checked, currentChecked]);
-
-  const handleOnChange = (event: CheckboxChangeEvent) => {
-    const [newChecked, newIndeterminate] = nextCheckedValues(
-      currentChecked,
-      indeterminate,
-    );
-    const tristateEvent = { ...event } as CheckboxTristateChangeEvent;
-
-    tristateEvent.target.checked = checkedValue(newChecked, newIndeterminate);
-
-    if (!isControlled) {
-      setChecked(newChecked);
-      setIndeterminate(newIndeterminate);
-    }
-
-    typeof onChange === 'function' && onChange(tristateEvent);
-  };
+  const {
+    checked: _checked,
+    defaultChecked: _defaultChecked,
+    onChange: _onChange,
+    tristate: _tristate,
+    ...restProps
+  } = props;
+  const { checked, indeterminate, handleChange } = useTristateState(props);
 
   return (
     <CheckboxBase
-      checked={currentChecked}
+      checked={checked}
       indeterminate={indeterminate}
-      onChange={handleOnChange}
+      onChange={handleChange}
       {...restProps}
     />
   );

@@ -18,7 +18,8 @@ import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   title: 'Components/Checkbox/CheckboxTristate',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   component: Checkbox,
 
   parameters: {
@@ -49,6 +50,8 @@ export default {
 
 export const Default: StoryObj<CheckboxTristateProps> = {
   render: (args) => <Checkbox {...args} tristate />,
+  // CheckboxMatrix shows the indeterminate and checked boxes, in both designs.
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const Controlled: StoryObj<CheckboxTristateProps> = {
@@ -82,6 +85,7 @@ export const DefaultChecked: StoryObj<CheckboxTristateProps> = {
     defaultChecked: true,
   },
   parameters: {
+    ...NO_SNAPSHOT,
     controls: {
       include: [],
     },

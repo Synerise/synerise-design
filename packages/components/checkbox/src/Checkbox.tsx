@@ -1,17 +1,27 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
+
+import { useDesign } from '@synerise/ds-core';
 
 import type { CheckboxProps } from './Checkbox.types';
 import CheckboxGroup from './CheckboxGroup';
-import { CheckboxBase, CheckboxTristate } from './components';
-import { isTristateCheckbox } from './utils';
+import LegacyCheckbox from './LegacyCheckbox';
+import NucleonCheckbox from './NucleonCheckbox/NucleonCheckbox';
 
-export const Checkbox = (props: CheckboxProps) => {
-  if (isTristateCheckbox(props)) {
-    return <CheckboxTristate {...props} />;
-  }
-  return <CheckboxBase {...props} />;
-};
+/**
+ * Renders the legacy checkbox, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref (its root `<label>`): the legacy checkbox never had one.
+ */
+const CheckboxRoot = forwardRef<HTMLLabelElement, CheckboxProps>(
+  (props, ref) =>
+    useDesign() === 'nucleon' ? (
+      <NucleonCheckbox {...props} ref={ref} />
+    ) : (
+      <LegacyCheckbox {...props} />
+    ),
+);
 
-Checkbox.Group = CheckboxGroup;
+CheckboxRoot.displayName = 'Checkbox';
+
+export const Checkbox = Object.assign(CheckboxRoot, { Group: CheckboxGroup });
 
 export default Checkbox;

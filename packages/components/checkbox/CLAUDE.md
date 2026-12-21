@@ -6,16 +6,19 @@
 
 ```
 src/
-  Checkbox.tsx              — router: delegates to CheckboxBase or CheckboxTristate; attaches .Group
+  Checkbox.tsx              — default export: a useDesign() switch between LegacyCheckbox and NucleonCheckbox; attaches .Group
+  LegacyCheckbox.tsx        — the legacy router (CheckboxBase or CheckboxTristate), unchanged
+  NucleonCheckbox/          — the Nucleon adapter: NucleonCheckbox.tsx, .map.ts (MAPPING + helpers), .styles.ts, __specs__
   Checkbox.types.ts         — CheckboxProps union, CheckboxGroupProps, event types, CheckboxValueType
   Checkbox.styles.ts        — CheckboxLabel (full visual), CheckboxWrapper, AdditionalData
-  CheckboxGroup.tsx         — DS-native Checkbox.Group (context provider)
+  CheckboxGroup.tsx         — DS-native Checkbox.Group (context provider); Nucleon rows under design="nucleon"
   CheckboxContext.ts        — group context (value + toggle + register)
   index.ts                  — public exports
   components/
     CheckboxBase.tsx        — DS-native checkbox input (DOM + group consumption + event synthesis)
     CheckboxIndicator.tsx   — the visual box alone (CheckboxInner + CheckIcon); public
     CheckboxTristate.tsx    — three-state stateful layer on top of CheckboxBase
+    useTristateState.ts     — the tristate cycle and change handler, shared by both designs
   utils/
     isTristateCheckbox.ts   — type guard: checks props.tristate === true
     nextCheckedValues.ts    — state machine: (checked, indeterminate) → [nextChecked, nextIndeterminate]
@@ -24,11 +27,30 @@ src/
 
 No LESS, no antd — the antd base + `checkbox.mixin.less` + styled overrides were inlined into `Checkbox.styles.ts`.
 
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, the default `Checkbox` renders `NucleonCheckbox`: Nucleon `Checkbox` in a Nucleon `Choice` row, or bare inside a plain `<label>` when it has no words. Its module imports `@synerise/nucleon/Checkbox/styles` and `/Choice/styles`. `LegacyCheckbox.tsx` is the legacy router, unchanged; the tristate cycle lives in `components/useTristateState.ts`, which both designs use.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy checkbox takes no ref): the root is a `<label>` with `ds-checkbox`, `ds-checkbox-wrapper`, `ant-checkbox-wrapper` (both are E2E selectors), `ds-checkbox-disabled` when disabled, and the caller's `className` and `style`; `ref` → that label (`Checkbox` is now a `forwardRef`; the legacy checkbox still ignores it). `data-*` / `aria-*` props go to the control, `span[role=checkbox]` (the legacy checkbox put them on its `<input>`; a selector that names the `input` tag needs it dropped), which also carries `ds-checkbox-box` and `ds-checkbox-box-checked` / `-indeterminate` / `-disabled`. Base UI's hidden `<input type="checkbox">` stays in sync (`checked`, `disabled`) and carries `id`, `name` and `value`, so an outside `<label htmlFor>` and `input[type=checkbox]` state checks keep working. `ds-checkbox-input`, `ds-checkbox-inner` and the other `ant-*` classes are gone.
+- **Mapping** (`MAPPING` in `NucleonCheckbox.map.ts`):
+  - `children`, `description`, `errorText` → `Choice` `label` (Nucleon `Label`: one line, ellipsis), `description`, `error`. The description comes first, the error under it. Only content reaches the error line (`false` / `''` do not).
+  - No `children`, `description` or `errorText` → the bare `Checkbox` in a plain label; the 4 px solo padding is not rebuilt.
+  - `withoutPadding` → nothing to do: Nucleon rows have no padding, so the legacy `4px 12px 8px 8px` is gone in every case. No warning.
+  - `hasError` (and `errorText`) → `isInvalid` on the row and the checkbox (destructive border, `aria-invalid`).
+  - `checked` / `defaultChecked` / `indeterminate` / `disabled` → `isChecked` / `isDefaultChecked` / `isIndeterminate` (dash, `aria-checked="mixed"`) / `isDisabled`. The adapter always controls the Nucleon checkbox; a `Checkbox.Group` decides checked and disabled, as before.
+  - `onChange` → re-shaped from `onCheckedChange` into the legacy event `{ target: { type: 'checkbox', checked, value, name }, stopPropagation, preventDefault, nativeEvent }`.
+  - `tristate` → the same cycle (`useTristateState`), unchecked → checked → indeterminate (`target.checked` `undefined`) → unchecked.
+  - `value` → `String(value)` on the hidden input (the group and `onChange` keep the original value); `name`, `id` → the hidden input.
+  - `autoFocus` → the control is focused on mount (React auto-focuses only form elements); `tabIndex` → the control.
+- **`Checkbox.Group`** keeps its DS context (any value type, children, child order, `onChange(values[])`). Under Nucleon it renders `div.ds-checkbox-group.ant-checkbox-group` as a column spaced like ChoiceGroup's plain variant (`--nucleon-space-3`), and `options` render the same Nucleon rows. ChoiceGroup itself is not used: it takes only string `options` inside a fieldset with a legend.
+- **`CheckboxIndicator`** stays the legacy box in both designs: its only DS owner, ds-button's `Checkbox`, stays legacy. It renders no DS packages. A Nucleon owner uses `CheckboxMark` from `@synerise/nucleon/Checkbox`.
+- Decisions: the batch-3 decision page, rows `checkbox-01` to `checkbox-15`.
+
 ## Public exports
 
 ### `Checkbox` (default)
 
-Smart router component. If `tristate={true}`, renders `CheckboxTristate`; otherwise renders `CheckboxBase`. Attaches `Checkbox.Group` as a static property.
+Smart router component. If `tristate={true}`, renders `CheckboxTristate`; otherwise renders `CheckboxBase` (under `design="nucleon"`, the Nucleon adapter above). Attaches `Checkbox.Group` as a static property. Takes a `ref` to the Nucleon root label; the legacy checkbox ignores it.
 
 #### DS-specific props (from `BaseCheckboxProps`)
 
@@ -160,7 +182,7 @@ State is passed in as transient `$`-props by `CheckboxBase`:
   - `checked=true, !indeterminate` → `[true, true]`
   - anything else → `[false, false]`
 - **`tristate` as discriminated union discriminant** — `tristate?: never | false | undefined` in `OnChangeBaseProps` vs `tristate: true` in `OnChangeTristateProps`. This means TypeScript narrows `onChange` type correctly, but `tristate={false}` is technically forbidden by the type (use omission instead).
-- **Controlled tristate** — the `useEffect` in `CheckboxTristate` syncs external `checked` to internal state. If `checked === undefined` externally, sets `indeterminate=true` and internal `checked=false`. If `checked` is boolean, sets `indeterminate=false`.
+- **Controlled tristate** — the `useEffect` in `useTristateState` syncs external `checked` to internal state. If `checked === undefined` externally, sets `indeterminate=true` and internal `checked=false`. If `checked` is boolean, sets `indeterminate=false`.
 - **`CheckboxBase` and `CheckboxTristate` are NOT re-exported** from the main `index.ts` — they are internal components. Import `Checkbox` and use the `tristate` prop instead.
 - **`$solo` transient prop** — `CheckboxLabel` receives `$solo={!children && !errorText && !description}`. When true, adds `padding: 4px` to keep the bare checkbox box from being flush against its container.
 - **`Checkbox.Group`** is a DS-native context provider (`CheckboxGroup`). Child `Checkbox`es read the group's `value`/`toggleOption` from `CheckboxContext`; `options`-mode renders `CheckboxBase` directly (avoids a `Checkbox` ↔ `CheckboxGroup` import cycle).
