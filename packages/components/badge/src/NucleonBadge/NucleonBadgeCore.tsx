@@ -1,7 +1,12 @@
 import '@synerise/nucleon/Badge/styles';
 
-import React, { forwardRef } from 'react';
+import React, { forwardRef, isValidElement } from 'react';
 
+import {
+  LegacyDesignScope,
+  OuterDesignScope,
+  withOuterDesign,
+} from '@synerise/ds-core';
 import { Badge } from '@synerise/nucleon/Badge';
 
 import type { BadgeProps } from '../Badge.types';
@@ -49,7 +54,23 @@ const NucleonBadgeCore = forwardRef<HTMLSpanElement, BadgeProps>(
     useCompatNotes(look.notes);
 
     if (look.useLegacy) {
-      return <BadgeCore {...props} />;
+      // The badge itself turns legacy; what the caller put in it keeps the outer design.
+      return (
+        <LegacyDesignScope>
+          <BadgeCore
+            {...props}
+            count={
+              isValidElement(count) ? (
+                <OuterDesignScope>{count}</OuterDesignScope>
+              ) : (
+                count
+              )
+            }
+          >
+            {withOuterDesign(children)}
+          </BadgeCore>
+        </LegacyDesignScope>
+      );
     }
 
     const hasChildren =

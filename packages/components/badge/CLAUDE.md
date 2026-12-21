@@ -57,7 +57,9 @@ are the legacy components, unchanged.
   - Dropped with a one-time `[nucleon-compat]` warning: `flag` (no halo rings), `pulsing` (a still dot until Nucleon has
     a live state), `variant="outline"` (renders solid). `solid`, `solid-ring` and `outlined` map to the one count.
   - **Legacy fallback** (the legacy badge renders, with a warning): `customColor` (Nucleon has tones, not free
-    colours), and a `count` that is not a number or a string of digits (an element, a word). The legacy badge takes
+    colours), and a `count` that is not a number or a string of digits (an element, a word). It renders inside ds-core's
+    `LegacyDesignScope`; what the caller passed in (the children, a node `count`, the `BadgeWithLabel` label) goes
+    back to the outer design through ds-core's `withOuterDesign`. The legacy badge takes
     no ref, so **the ref stays null** when it renders (also for `BadgeWithLabel` with a `customColor`); wrapping it
     would add a second `span.ds-badge`, which selectors count.
 

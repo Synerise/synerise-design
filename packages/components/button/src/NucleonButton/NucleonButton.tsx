@@ -13,10 +13,12 @@ import React, {
 import {
   designCompatWarning,
   isLegacyIcon,
+  LegacyDesignScope,
   toNucleonIcon,
   tooltipTitle,
+  withOuterDesign,
 } from '@synerise/ds-core';
-import { TagShape } from '@synerise/ds-tag';
+import { type TagProps, TagShape } from '@synerise/ds-tag';
 import { Icon } from '@synerise/nucleon/Icon';
 import { Separator } from '@synerise/nucleon/Separator';
 
@@ -32,6 +34,22 @@ const flattenFragments = (children: ReactNode): ReactNode[] =>
       ? flattenFragments(child.props.children)
       : [child],
   );
+
+/** The tag stays legacy; the nodes the caller put in it keep the outer design. */
+const withOuterDesignContent = (tagProps: TagProps): TagProps => {
+  const { prefixel, suffixel, tooltipProps } = tagProps;
+  return {
+    ...tagProps,
+    ...(prefixel !== undefined && { prefixel: withOuterDesign(prefixel) }),
+    ...(suffixel !== undefined && { suffixel: withOuterDesign(suffixel) }),
+    ...(tooltipProps && {
+      tooltipProps: {
+        ...tooltipProps,
+        title: withOuterDesign(tooltipProps.title),
+      },
+    }),
+  } as TagProps;
+};
 
 const isBlank = (node: ReactNode): boolean =>
   typeof node === 'string' && node.trim() === '';
@@ -159,11 +177,13 @@ const NucleonButton = forwardRef<HTMLButtonElement, ButtonProps>(
         {hasTrail && (
           <S.Label data-slot="button-trail">
             {hasTag && (
-              <LegacyStyles.Tag
-                {...tagProps}
-                shape={TagShape.MEDIUM_ROUND}
-                asPill
-              />
+              <LegacyDesignScope>
+                <LegacyStyles.Tag
+                  {...withOuterDesignContent(tagProps as TagProps)}
+                  shape={TagShape.MEDIUM_ROUND}
+                  asPill
+                />
+              </LegacyDesignScope>
             )}
             {/* The legacy spinner's test id, which the E2E suites wait on. */}
             {isLoading && <S.Label data-testid="button-spinner" />}

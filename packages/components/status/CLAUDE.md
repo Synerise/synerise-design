@@ -31,7 +31,7 @@ component, unchanged.
   info, success → success, warning → warning, danger → destructive, default / disabled → neutral (an unknown type is
   neutral, as before; `disabled` is a state, so no 50 % opacity). `onClick` renders the tag as a button.
 - `dashed` is dropped with a one-time `[nucleon-compat]` warning (no dashed border in Nucleon).
-- **Legacy fallback**: `type="custom"` (a free `color`) renders the legacy status, with a warning.
+- **Legacy fallback**: `type="custom"` (a free `color`) renders the legacy status, with a warning, inside ds-core's `LegacyDesignScope`, so its ds-tag `Tag` renders legacy too.
 
 ## Public exports
 
@@ -79,7 +79,7 @@ import Status from '@synerise/ds-status';
 
 ## Styling
 
-`StatusTag` in `Status.styles.ts` extends `@synerise/ds-tag`. `TYPE_TO_TOKEN_VARIANT` maps `type` to a status-pill variant (`primary`/`info` → `info`, `danger` → `error`, `default`/`disabled` → `neutral`, …), and the text and border use `--ds-status-pill-variant-<variant>-text` / `-border-solid|dashed`. An unknown `type` falls back to `neutral`. For `type='custom'` no colour style is applied — the `color` prop is passed directly to `Tag`. Root element always receives `ds-status` class plus any passed `className`.
+`StatusTag` in `Status.styles.ts` extends `@synerise/ds-tag`. `TYPE_TO_TOKEN_VARIANT` maps `type` to a status-pill variant (`primary`/`info` → `info`, `danger` → `error`, `default`/`disabled` → `neutral`, …), and the text and border use `--ds-status-pill-variant-<variant>-text` / `-border-solid|dashed`. An unknown `type` falls back to `neutral`. For `type='custom'` no colour style is applied — the `color` prop is passed directly to `Tag`. Root element always receives `ds-status` class plus any passed `className`. `type` stops at `StatusTag` (`shouldForwardProp`) and never reaches the DOM.
 
 ## Key dependencies
 

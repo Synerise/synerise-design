@@ -6,6 +6,7 @@ import {
   renderWithProvider,
 } from '@synerise/ds-core/testing';
 import Icon, { AddM } from '@synerise/ds-icon';
+import Tag from '@synerise/ds-tag';
 
 import Button from '../../index';
 
@@ -171,6 +172,36 @@ describe('Button under design="nucleon"', () => {
       const trail = container.querySelector('[data-slot="button-trail"]');
       expect(trail).toContainElement(screen.getByTestId('button-spinner'));
       expect(trail).toHaveTextContent('3');
+    });
+
+    it('keeps the legacy tag for tagProps under nucleon', () => {
+      const { container } = renderNucleon(
+        <Button tagProps={{ name: '3' }}>Label</Button>,
+      );
+      const tag = container.querySelector('[data-slot="button-trail"] .ds-tag');
+
+      // ds-tag switches with the design: outside the legacy scope it would be Nucleon's span.
+      expect(tag?.tagName).toBe('DIV');
+      expect(container.querySelector('[data-slot="tag"]')).toBeNull();
+      expect(tag).toHaveTextContent('3');
+    });
+
+    it('renders the nodes inside tagProps in the outer design', () => {
+      const { container } = renderNucleon(
+        <Button
+          tagProps={{
+            name: '3',
+            prefixel: <Tag name="inner" data-testid="inner-tag" />,
+          }}
+        >
+          Label
+        </Button>,
+      );
+      const tag = container.querySelector('[data-slot="button-trail"] .ds-tag');
+
+      expect(tag?.tagName).toBe('DIV');
+      expect(screen.getByTestId('inner-tag')).toHaveAttribute('data-slot', 'tag');
+      expect(tag).toContainElement(screen.getByTestId('inner-tag'));
     });
 
     it('groups text and elements between icons into one run each', () => {

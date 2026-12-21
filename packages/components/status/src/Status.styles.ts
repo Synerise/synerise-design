@@ -44,7 +44,10 @@ export const StatusTag: StyledComponent<
   object,
   StyledTagProps,
   never
-> = styled(Tag)<StyledTagProps>`
+> = styled(Tag).withConfig({
+  // `type` only picks the colours; on the tag it would land on the DOM as type="…".
+  shouldForwardProp: (prop) => (prop as string) !== 'type',
+})<StyledTagProps>`
   && {
     transition: opacity 0.25s;
     border: ${(props) => (props.dashed ? '1px dashed' : '1px solid')};
