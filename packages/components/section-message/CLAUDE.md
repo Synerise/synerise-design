@@ -6,7 +6,9 @@
 
 ```
 src/
- SectionMessage.tsx — main component
+ SectionMessage.tsx — design switch (forwardRef): LegacySectionMessage, or NucleonSectionMessage under DSProvider design="nucleon"
+ LegacySectionMessage.tsx — the legacy component
+ NucleonSectionMessage/ — the Nucleon adapter: NucleonSectionMessage.tsx, .map.ts (mapSectionTone, MAPPING), useMarkerGlyph.tsx
  SectionMessage.types.ts — prop types and union types
  SectionMessage.const.tsx — ICONS map and DEFAULT_ICON
  SectionMessage.styles.tsx — styled-components
@@ -16,6 +18,21 @@ src/
  __specs__/
  SectionMessage.spec.tsx — Vitest tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `SectionMessage` renders `NucleonSectionMessage`: a Nucleon `Message` (`variant="strip"`, `size="md"`, a toned panel with a 40 px marker). Its module imports `@synerise/nucleon/Message/styles`, `/Button/styles`, `/Icon/styles` and `/Text/styles`. `LegacySectionMessage.tsx` is the legacy component, unchanged.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy message takes no ref and has no `ds-` class): the root is the Message `div`, with `data-testid="ds-section-message-<type>"` (a caller's `data-testid` still wins), the class `ds-section-message` plus the caller's `className`, `style` and rest props; `ref` → the root (`SectionMessage` is now a `forwardRef`). A `role` from the caller replaces the tone's role. The root is keyed on its tone: a `type` change that changes the tone mounts a new root (the ref follows it), so the new role is announced, as Nucleon's `tone` docs ask.
+- **Mapping** (`MAPPING` in `NucleonSectionMessage.map.ts`):
+  - `type` positive / notice / negative / neutral → `tone` success / warning / destructive / neutral (warning and destructive are `role="alert"`, the others `role="status"`). supply / service / entity → `neutral`, each with its own icon. An unknown type renders neutral, as before.
+  - `customIcon` > `icon` > the icon per type → Message's `icon` glyph through `toNucleonGlyph` (ds-core). A node that is not a glyph still shows, as it is; an `Icon`'s `color` / `size` are dropped. Both with a one-time `[nucleon-compat]` warning.
+  - `message` → `title`; `description` → the text. `withEmphasis` → Nucleon `Text weight="medium"` after it, still ignored when `withLink` is set.
+  - `moreButtons` → under the text (`div.ds-section-message-buttons`); `unorderedList` → under the text (`div.ds-section-message-list`) only without `moreButtons`.
+  - `actions`, in this order: `withLink`; `showMoreLabel` + `onShowMore` as a Nucleon `Button variant="link" size="sm"`; `suffixel`; and with `withClose`, a Nucleon `Button variant="ghost" size="icon"` with the `CloseM` glyph, named by `DS.SECTION-MESSAGE.DISMISS` (default "Dismiss"), calling `onClose`. Message itself closes only banners.
+  - `customColor` / `customColorIcon` are dropped with a warning: the tone colours the fill, the edge and the marker. `color` (deprecated) is ignored and kept off the DOM.
+- The exported styled parts (`Wrapper`, `OrderWrapper`, `NumberWrapper`, `IconOrderWrapper`) are list content helpers and stay as they are. The inner styled parts (`AlertMessage`, `IconCloseWrapper`…) do not exist under Nucleon; selectors that reach into the message match nothing there.
+- Needs `react-intl` (peer) for the close button's name.
 
 ## Public exports
 

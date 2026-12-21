@@ -499,6 +499,9 @@
     },
     "PROGRESS-BAR": {
       "LABEL": "Postęp"
+    },
+    "SECTION-MESSAGE": {
+      "DISMISS": "Zamknij"
     }
   }
 }
