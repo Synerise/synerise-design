@@ -10,12 +10,17 @@
 
 ```
 src/
-  Badge.tsx                — public entry: `text` → BadgeWithLabel, otherwise BadgeCore
+  Badge.tsx                — public entry: `useDesign()` switch → LegacyBadge or NucleonBadge (forwardRef)
+  LegacyBadge.tsx          — the legacy entry: `text` → BadgeWithLabel, otherwise BadgeCore
   BadgeCore.tsx            — dot/count renderer (derives dot/count mode, renders the styled-components tree)
   Badge.styles.tsx         — styled-components (Wrapper, CountSup, ScrollNumberOnly, Current, DotSup, CustomCountSup) + colour helpers
   Badge.types.ts           — BadgeProps, Color, ColorHue, Status
-  BadgeWithLabel.tsx       — status dot aligned next to a text label (powers the `text` prop; also exported)
+  BadgeWithLabel.tsx       — `useDesign()` switch → LegacyBadgeWithLabel or NucleonBadgeWithLabel (forwardRef)
+  LegacyBadgeWithLabel.tsx — status dot aligned next to a text label (powers the `text` prop); BadgeWithLabelProps
   BadgeWithLabel.styles.ts — inline-flex alignment for dot↔label
+  NucleonBadge/            — the Nucleon adapter: NucleonBadge.tsx (text switch), NucleonBadgeCore.tsx (dot/count),
+                             NucleonBadgeWithLabel.tsx, .map.ts (mapBadgeLook, mapBadgeTone, MAPPING), .styles.ts,
+                             useCompatNotes.ts, __specs__/
   Badge.figma.tsx          — Code Connect mappings (status-driven)
   index.ts                 — public exports
 ```
@@ -23,6 +28,38 @@ src/
 > No `style/` LESS folder — the antd badge LESS base was inlined into `Badge.styles.tsx`. Styling uses
 > first-class styled-components with transient `$`-props; the elements carry `ds-badge-*` class names
 > (for DS consumers / ui-tests / external CSS) but they are not used as styling selectors.
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Badge` and `BadgeWithLabel` render the adapter in `NucleonBadge/`: a Nucleon
+`Badge` (`@synerise/nucleon/Badge/styles` is imported by the module). `LegacyBadge.tsx` and `LegacyBadgeWithLabel.tsx`
+are the legacy components, unchanged.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy badge has no ref): the
+  `span.ds-badge` wrapper (`ds-badge-not-a-wrapper` when it wraps nothing) takes `className`, `data-*` / `aria-*` and
+  the `ref` (`Badge` is now a `forwardRef`). As in the legacy badge, `style` goes to the dot or count element (call
+  sites hide or recolour it that way), and to the label row in `text` mode. The dot keeps `ds-badge-dot` and, with a
+  status, `ds-badge-status-dot ds-badge-status-<status>`; a count keeps `ds-badge-scroll-number ds-badge-count`. The
+  dot stays the children's next sibling, so ds-avatar's `& ~ .ds-badge-dot` still reaches it. The legacy inner
+  `ds-badge-scroll-number-only` / `.current` spans have no Nucleon part.
+- **Mapping** (`MAPPING` in `NucleonBadge.map.ts`):
+  - `status` → `tone`: active → success, inactive → neutral, blocked → destructive, processing → info, warning →
+    warning; cast values `'success'` / `'error'` / `'info'` are read the same way, other unknown values are neutral.
+    No status keeps the legacy red default as `tone="destructive"`.
+  - dot / count as in the legacy badge (a present count wins over the status dot, `dot` wins over both, 0 hides it):
+    `kind="dot"` or `kind="count"` with `count` and `max` (= `overflowCount`), always `size="md"`.
+  - With children the wrapper is the positioned parent and the badge gets `isOverlay` (Nucleon's corner and ring);
+    `offset` becomes `translate(x, y)` on the badge, only around children.
+  - A count is read inline (`aria-hidden="false"`, `title` with the number), not as a live region; dots stay
+    decorative.
+  - `text` / `BadgeWithLabel` → the Nucleon dot and Nucleon `Text size="sm"` in an inline-flex row (`--nucleon-space-2`
+    gap).
+  - Dropped with a one-time `[nucleon-compat]` warning: `flag` (no halo rings), `pulsing` (a still dot until Nucleon has
+    a live state), `variant="outline"` (renders solid). `solid`, `solid-ring` and `outlined` map to the one count.
+  - **Legacy fallback** (the legacy badge renders, with a warning): `customColor` (Nucleon has tones, not free
+    colours), and a `count` that is not a number or a string of digits (an element, a word). The legacy badge takes
+    no ref, so **the ref stays null** when it renders (also for `BadgeWithLabel` with a `customColor`); wrapping it
+    would add a second `span.ds-badge`, which selectors count.
 
 ## Public exports
 
