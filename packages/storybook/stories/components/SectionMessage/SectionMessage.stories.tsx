@@ -26,6 +26,7 @@ import {
   REACT_NODE_AS_STRING,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import { TYPE_MAPPING } from './SectionMessage.data';
 import { ButtonsWrapper, FirstButtonWrapper } from './stories.styles';
 
@@ -36,7 +37,10 @@ type StoryProps = SectionMessageProps & {
 export default {
   component: SectionMessage,
   title: 'Components/Alert/SectionMessage',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story but the modal one is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   decorators: [gappedColumnDecorator, fixedWrapper800],
   argTypes: {
     type: { ...controlFromOptionsArray('select', TYPE_MAPPING) },
@@ -168,12 +172,28 @@ export const WithList: Story = {
   },
 };
 
+export const WithShowMore: Story = {
+  args: {
+    showMoreLabel: 'Read more',
+    onShowMore: action('onShowMore'),
+  },
+};
+
+export const CustomIconAndColor: Story = {
+  args: {
+    type: 'neutral',
+    customIcon: <Icon component={<UserAddM />} />,
+    customColorIcon: 'blue',
+  },
+};
+
 export const AllTypes: Story = {
   render: (args) => {
     return (
       <>
         {TYPE_MAPPING.map((type: string) => (
           <SectionMessage
+            key={type}
             {...args}
             type={type}
             description={`This is a "${type}" type section message`}
@@ -209,6 +229,8 @@ export const CardWithSectionMessage: Story = {
 };
 
 export const ModalWithSectionMessage: Story = {
+  // A modal does not fit a matrix cell: it keeps its own snapshot.
+  parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => {
     return (
       <Modal size="medium" open title="Modal header">
