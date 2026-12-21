@@ -8,8 +8,8 @@ The Storybook for `@synerise/ds-*`. Every story is also a test in two places:
 
 ## Nucleon adapters
 
-A component with a Nucleon adapter (`DSProvider design="nucleon"`; today `ds-button`) is checked in
-both designs:
+A component with a Nucleon adapter (`DSProvider design="nucleon"`; its stories carry the
+`nucleon-adapted` tag, so `grep -rl nucleon-adapted stories` lists them) is checked in both designs:
 
 - Its stories carry the `nucleon-adapted` tag. The `storybook-nucleon` Vitest project runs those
   stories again with the `dsDesign` global pinned to `nucleon` (`initialGlobals` in

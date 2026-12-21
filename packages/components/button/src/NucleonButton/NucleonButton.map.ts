@@ -1,3 +1,4 @@
+import { tooltipTitle } from '@synerise/ds-core';
 import type { ButtonProps as NucleonButtonProps } from '@synerise/nucleon/Button';
 
 import type { ButtonProps } from '../Button.types';
@@ -156,12 +157,12 @@ export const mapButtonLook = ({
         'A button has no error look; the form field message carries the error.',
     });
   }
-  const { title, ...otherTooltipProps } = tooltipProps ?? {};
-  if (Object.keys(otherTooltipProps).length > 0) {
+  const { dropped: droppedTooltipProps } = tooltipTitle(tooltipProps);
+  if (droppedTooltipProps.length > 0) {
     notes.push({
       prop: 'tooltipProps',
       change: 'dropped',
-      message: `Only the title is shown; ${Object.keys(otherTooltipProps).join(', ')} are dropped.`,
+      message: `Only the title is shown; ${droppedTooltipProps.join(', ')} are dropped.`,
     });
   }
 

@@ -543,6 +543,12 @@
       "FULLSCREEN": "Pantalla completa",
       "FULLSCREEN-TITLE": "Texto enriquecido",
       "CLOSE-FULLSCREEN": "Cerrar pantalla completa"
+    },
+    "LOADER": {
+      "LOADING": "Cargando"
+    },
+    "BROADCAST-BAR": {
+      "DISMISS": "Cerrar"
     }
   }
 }
