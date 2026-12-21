@@ -9,12 +9,16 @@ import {
   controlFromOptionsArray,
   REACT_NODE_AS_STRING,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 const TYPES = ['success', 'warning', 'alert', 'info'] as const;
 
 export default {
   title: 'Components/Alert/InlineAlert',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   component: InlineAlert,
   decorators: [centeredPaddedWrapper],
   argTypes: {
@@ -56,12 +60,26 @@ export const withEmphasis: Story = {
   },
 };
 
+export const IconOnly: Story = {
+  args: {
+    type: 'alert',
+    message: '',
+  },
+};
+
+export const Disabled: Story = {
+  args: {
+    type: 'info',
+    disabled: true,
+  },
+};
+
 export const AllTypes: Story = {
   render: (args) => {
     return (
       <div>
         {TYPES.map((type) => (
-          <InlineAlert {...args} type={type} />
+          <InlineAlert key={type} {...args} type={type} />
         ))}
       </div>
     );

@@ -6,7 +6,9 @@
 
 ```
 src/
- InlineAlert.tsx — main component
+ InlineAlert.tsx — design switch (forwardRef): LegacyInlineAlert, or NucleonInlineAlert under DSProvider design="nucleon"
+ LegacyInlineAlert.tsx — the legacy component
+ NucleonInlineAlert/ — the Nucleon adapter: NucleonInlineAlert.tsx, .map.ts (mapInlineAlertTone, MAPPING), .styles.ts, useMarkerGlyph.tsx
  InlineAlert.types.ts — InlineAlertProps, InlineAlertType
  InlineAlert.styles.tsx — styled wrapper + message/emphasis/link subcomponents
  InlineAlert.const.tsx — ICONS map (type → icon element)
@@ -14,6 +16,21 @@ src/
  __specs__/
  InlineAlert.spec.tsx — Vitest tests (message render, withLink render)
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `InlineAlert` renders `NucleonInlineAlert`: a Nucleon `Message size="sm"` (a toned strip with a 24 px marker) inside the legacy root. Its module imports `@synerise/nucleon/Message/styles`, `/Icon/styles` and `/Text/styles`. `LegacyInlineAlert.tsx` is the legacy component, unchanged.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy alert takes no ref): root `span.ds-inline-alert` (`display: flex`) with the caller's `className`, `style`, `data-testid` and rest props; `ref` → the root (`InlineAlert` is now a `forwardRef`). The Message fills the root. A `role` from the caller goes to the Message, so live regions do not nest. The Message is keyed on its tone: a `type` change mounts a new Message (the root stays), so the new role is announced, as Nucleon's `tone` docs ask.
+- **Mapping** (`MAPPING` in `NucleonInlineAlert.map.ts`):
+  - `type` success / alert / warning / info → `tone` success / destructive / warning / info (warning and destructive are `role="alert"`; info turns from grey to the info tone).
+  - The icon per type and `customIcon` → Message's `icon` glyph through `toNucleonGlyph` (ds-core). A `customIcon` that is not a glyph still shows, as it is; an `Icon`'s `color` / `size` are dropped. Both with a one-time `[nucleon-compat]` warning.
+  - `message` → the text. No message (an icon on its own) → a Nucleon `Icon` in the tone, with no box.
+  - `withLink` → `actions`, at the end of the line. `withEmphasis` → Nucleon `Text weight="medium"` after the message, still ignored when `withLink` is set.
+  - `hoverButton` → `cursor: pointer` on the root; the hover recolour is dropped with a warning (Message has no hover state).
+  - `disabled` → `aria-disabled`, `--nucleon-opacity-disabled`, no pointer events.
+  - `iconAlert` (deprecated) is ignored and kept off the DOM.
+- Inner styled parts and the `.ds-icon` class do not exist under Nucleon; selectors that reach into the alert match nothing there.
 
 ## Public exports
 
@@ -35,7 +52,7 @@ src/
 | `iconAlert` | `boolean` | — | **`@deprecated`** — no effect in current implementation |
 | `className` | `string` | — | Appended after `ds-inline-alert` |
 
-No `forwardRef`.
+`forwardRef` to the root `span` (the legacy design ignores the ref).
 
 ### `InlineAlertType`
 
