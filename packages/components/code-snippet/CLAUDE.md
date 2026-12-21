@@ -6,7 +6,9 @@
 
 ```
 src/
-  CodeSnippet.tsx           — main component, switches between three variants
+  CodeSnippet.tsx           — design switch: LegacyCodeSnippet, or NucleonCodeSnippet under DSProvider design="nucleon"
+  LegacyCodeSnippet.tsx     — the legacy snippet, switches between three variants
+  NucleonCodeSnippet/       — the Nucleon adapter: NucleonCodeSnippet.tsx, .map.ts (mapCodeSnippet, MAPPING)
   CodeSnippet.types.ts      — CodeSnippetType enum, FontSize enum, CodeSnippetProps
   CodeSnippet.figma.tsx     — Figma Code Connect mappings
   index.ts                  — public exports
@@ -22,11 +24,43 @@ src/
     Highlight.styles.ts     — design token-mapped hljs colour classes
 ```
 
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `CodeSnippet` renders `NucleonCodeSnippet`: the legacy props in,
+`@synerise/nucleon/InlineCode` or `@synerise/nucleon/Code` out. Its module imports both packages' styles.
+`MAPPING` in `NucleonCodeSnippet.map.ts` lists every row; the decisions are on the batch-5 decision page.
+
+- **type**: `INLINE` (and any unknown type) → `InlineCode` (a `<code>`), `SINGLE_LINE` → `Code variant="line"` (the
+  code in a read-only `<input>`, always with copy), `MULTI_LINE` → `Code variant="block"` (`pre[data-slot=code-content]`
+  with one span per line). The legacy inline type took only the code and `className`, so it warns about nothing.
+- **Block**: `rows` → `rows` (a collapsed block shows `rows` lines, legacy `rows + 1`; Show more past `rows + 1`
+  newline-counted lines), `expanded` → `isDefaultExpanded`, `wrap` → `isWrapped`, `hideCopyButton` → `hasCopy={false}`,
+  `hideExpandButton` → `rows` = the line count (every line, no Show more: a Nucleon block never scrolls inside, so a
+  block past `rows + 1` lines warns), `onExpand` → `onExpandedChange` (called with no argument).
+- **Copy**: `tooltipTitleHover` / `tooltipTitleClick` → `labels.copy` / `labels.copied` (also the button's name), the
+  label props → `labels.showMore` / `labels.showLess`, all with the legacy defaults (`Copy`, `Copied!`, `Show more`,
+  `Show less`); `onCopy` is called with no argument. Nucleon copies with `navigator.clipboard`, which a plain-http page
+  does not have.
+- **colorSyntax** → `syntax` = the first of `languages` (`javascript` by default; several warn). Nucleon colours it with
+  Monaco's colorizer, loaded lazily through `@monaco-editor/react`'s `loader`, which the app configures once
+  (`loader.config({ monaco })`; unconfigured it fetches Monaco from a public CDN). Without Monaco the block stays plain.
+- **Monaco at bundle time**: `@synerise/nucleon/Code` lazily imports a module that imports `@monaco-editor/react`
+  (Nucleon's optional peer), so a bundler must resolve it even for a line or an uncoloured block, in either design.
+  pnpm workspaces that have it anywhere resolve it through the hoisted `node_modules/.pnpm/node_modules`.
+- **Dropped** with a `[nucleon-compat]` warning: `fontSize` other than `SMALL` (13/20 px everywhere),
+  `customTriggerComponent` (Nucleon's copy button stays), `overscrollBehavior` `contain` / `none` (`auto` is Nucleon's own).
+- **Root**: `className`, `style` (legacy ignored it), `styled()` overrides and `data-*` / `aria-*` go to the Nucleon root,
+  which carries `ds-code-snippet` and `ds-code-snippet-{inline|single-line|multi-line}`; only the adapter takes a ref.
+  The legacy files stay where they are, so a deep `dist/CodeTypes/...` import still resolves (its parts never render
+  under Nucleon).
+- Stories: the coloured block stories stay legacy-only (Storybook configures no Monaco); the matrix shows the others
+  in both designs.
+
 ## Public exports
 
 ### `CodeSnippet` (default export)
 
-No `forwardRef`. Routes to `InlineCode`, `SingleCode`, or `MultiCode` based on `type`.
+Routes to `InlineCode`, `SingleCode`, or `MultiCode` based on `type`. A `forwardRef`, but only the Nucleon adapter attaches the ref (to its root).
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -105,7 +139,7 @@ import { FontSize } from '@synerise/ds-code-snippet';
 
 - Styles split across `InlineCode.styles.ts`, `SingleCode.styles.ts`, `MultiCode.styles.ts`, `Highlight.styles.ts`.
 - Colours come from the `--ds-code-snippet-*` module tokens (e.g. `var(--ds-code-snippet-surface-bg)`, `--ds-code-snippet-syntax-*` for highlighting).
-- Font loaded via `src/style/index.less` — imports IBM Plex Mono WOFF files. The Less file is compiled separately (`build:css` script) and must be imported as a side effect: `import './style/index.less'` (already done in `CodeSnippet.tsx`).
+- Font loaded via `src/style/index.less` — imports IBM Plex Mono WOFF files. The Less file is compiled separately (`build:css` script) and must be imported as a side effect: `import './style/index.less'` (already done in `LegacyCodeSnippet.tsx`).
 - Inline variant code text uses `--ds-code-snippet-inlinecode-text` on `--ds-code-snippet-inlinecode-bg`.
 
 ## Key dependencies
