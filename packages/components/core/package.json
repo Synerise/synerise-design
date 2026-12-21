@@ -57,7 +57,7 @@
   "dependencies": {
     "@date-fns/tz": "^1.4.1",
     "@synerise/ds-tokens": "workspace:^",
-    "@synerise/nucleon": "^0.8.0",
+    "@synerise/nucleon": "^0.9.0",
     "@synerise/nucleon-tokens": "^0.3.0",
     "dayjs": "^1.8.36",
     "deepmerge": "^4.2.2",
