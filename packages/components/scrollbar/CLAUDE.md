@@ -6,7 +6,10 @@
 
 ```
 src/
- Scrollbar.tsx — main component (forwardRef, delegates to DnDScrollbar or VirtualScrollbar)
+ Scrollbar.tsx — design switch: LegacyScrollbar or NucleonScrollbar
+ LegacyScrollbar.tsx — the legacy component (forwardRef, delegates to DnDScrollbar or VirtualScrollbar)
+ NucleonScrollbar/ — the Nucleon adapter: NucleonScrollbar.tsx, .map.ts (scrollbarAxes, toCssLength,
+                     isAtYEnd, MAPPING), .styles.ts, __specs__/
  Scrollbar.types.ts — ScrollbarAdditionalProps, ScrollbarProps, VirtualScrollbarProps
  Scrollbar.styles.tsx — ScrollbarContainer, LoaderWrapper, Loader
  DnDScrollbar/
@@ -25,6 +28,40 @@ src/
  modules.d.ts — imports @testing-library/jest-dom
  index.ts — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Scrollbar` renders `NucleonScrollbar`, a Nucleon `ScrollArea`.
+`LegacyScrollbar.tsx` is the legacy component, unchanged, and both `withDnd` modes render the same
+ScrollArea. There is no legacy fallback. Decisions: the batch-4 decision page, rows `scrollbar-01` to
+`scrollbar-17`.
+
+- **Kept contract**: the root is the ScrollArea box, `.ds-scrollbar` + `className`, `height: 100%`;
+  `data-*` / `aria-*` attributes go on it. The **ref is the viewport**, the element that scrolls, as it
+  was the perfect-scrollbar container, and it is set in the commit (a child's effect can read it). The
+  viewport keeps `scrollbar-container perfect-scrollbar-wrapper` (plus `ds-scrollbar-viewport`), but
+  not `.ps`. Inside it, one div carries `data-testid="virtual-scrollbar"` (`dnd-scrollbar` with
+  `withDnd`), `classes` and `style`.
+- **maxHeight**: on the box and on the viewport (numbers are px), so the box scrolls past it whether
+  the parent's height is definite or auto.
+- **Bars**: `bars="both"`; Base UI renders a bar only for an axis that overflows. The bars are 8 px
+  overlays shown on hover and while scrolling, so there is no gutter and `absolute` has no effect.
+  Content keeps Base UI's `min-width: fit-content` and still wraps to the box width.
+  `scrollbarOptions.suppressScrollX` / `suppressScrollY` pick `bars="vertical"` / `"horizontal"`;
+  `wheelPropagation: false` is already the behaviour; any other option warns once and is ignored.
+- **onScroll** fires from the viewport. **onYReachEnd / fetchData / hasMore** are detected in the
+  viewport's scroll handler, with the legacy rules: once per end position, `fetchData` only with
+  `hasMore` and not `loading`; with `withDnd`, both on every scroll at the end, only with `hasMore`.
+- **loading**: a Nucleon `Spinner` (`aria-hidden`) centred over the box, put on the root through
+  Base UI's `render` prop so it does not scroll; the root is `aria-busy`. No mask, no dimming.
+- **overscrollBehavior** sets the viewport's `overscroll-behavior` (default `contain`);
+  **confineScroll** forces `contain` and stops wheel events at the root instead of cancelling them.
+- Dropped: `largeSize` (one bar size, warns once). Overrides of `.ps__rail-*` / `.ps__thumb-*` no
+  longer match; the bars are `[data-slot=scroll-area-scrollbar]` / `[data-slot=scroll-area-thumb]`.
+  The deep `dist/{VirtualScrollbar,DnDScrollbar}/*.styles` exports still exist but match nothing under
+  Nucleon.
+- An overflowing viewport is a tab stop with a focus ring (Nucleon behaviour), so the keyboard can
+  scroll a box with no focusable content.
 
 ## Public exports
 
@@ -120,7 +157,9 @@ The track in `DnDScrollbar` is hidden (`opacity: 0`) and revealed on parent hove
 - `@ofsajd/react-perfect-scrollbar` `1.0.0` — used only by `VirtualScrollbar`; this is a fork/mirror of `react-perfect-scrollbar`
 - `@synerise/ds-utils` — `useCombinedRefs`, `useResizeObserver` (used in `VirtualScrollbar`)
 - `@synerise/ds-icon` + `SpinnerM` — loading spinner icon
-- `@synerise/ds-core` — peer dependency; `DSProvider` injects the `--ds-*` token custom properties
+- `@synerise/ds-core` — peer dependency; `DSProvider` injects the `--ds-*` token custom properties;
+  `useDesign` and `designCompatWarning` for the adapter
+- `@synerise/nucleon` — `ScrollArea` and `Spinner`, for the Nucleon adapter
 - `classnames` — conditional class composition in `VirtualScrollbar`
 
 ## Implementation notes
@@ -131,5 +170,5 @@ The track in `DnDScrollbar` is hidden (`opacity: 0`) and revealed on parent hove
 - `overscrollBehavior` is forwarded from the top-level `Scrollbar` down to whichever inner component is active. Virtual picks it up via the outer wrapper's `.ps` nested rule; DnD applies it on its own `ScrollbarContainer` directly.
 - `confineScroll` behaviour differs between modes: `VirtualScrollbar` calls `event.preventDefault()` on `wheel` (blocks scroll propagation); `DnDScrollbar` calls `event.stopPropagation()` only.
 - The `forwardRef` type is `HTMLElement` (broad); callers may need to cast to `HTMLDivElement` for precise access.
-- The test runner is **Jest** (not Vitest) — `package.json` uses `"test": "jest"` and `jest.config.js` is present.
+- Tests: Vitest (`src/__specs__/Scrollbar.spec.tsx`, `src/NucleonScrollbar/__specs__/NucleonScrollbar.spec.tsx`).
 - `modules.d.ts` is named misleadingly — it only augments the test environment with `@testing-library/jest-dom` typings.

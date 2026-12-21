@@ -7,6 +7,7 @@ import Scrollbar, { ScrollbarProps } from '@synerise/ds-scrollbar';
 import Sortable from '@synerise/ds-sortable';
 
 import { fixedWrapper300 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import {
   getContent,
   getData,
@@ -20,7 +21,9 @@ type Story = StoryObj<ScrollbarProps>;
 export default {
   component: Scrollbar,
   title: 'Components/Scrollbar',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  parameters: { ...NO_SNAPSHOT },
 
   decorators: [fixedWrapper300],
   render: (args) => {
@@ -48,6 +51,12 @@ export const LargeSize: Story = {
 export const Absolute: Story = {
   args: {
     absolute: true,
+  },
+};
+
+export const Loading: Story = {
+  args: {
+    loading: true,
   },
 };
 
