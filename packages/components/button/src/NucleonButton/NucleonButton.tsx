@@ -17,6 +17,7 @@ import {
   tooltipTitle,
 } from '@synerise/ds-core';
 import { TagShape } from '@synerise/ds-tag';
+import { Icon } from '@synerise/nucleon/Icon';
 import { Separator } from '@synerise/nucleon/Separator';
 
 import { getButtonClassHooks, useDelayedLoading } from '../BaseButton.utils';
@@ -34,6 +35,46 @@ const flattenFragments = (children: ReactNode): ReactNode[] =>
 
 const isBlank = (node: ReactNode): boolean =>
   typeof node === 'string' && node.trim() === '';
+
+// toNucleonIcon gives a Nucleon Icon, or a box that already carries data-slot="icon".
+const isSlotted = (node: ReactNode): boolean =>
+  isValidElement<{ 'data-slot'?: string }>(node) &&
+  (node.type === Icon ||
+    node.type === Separator ||
+    node.props['data-slot'] === 'icon');
+
+/**
+ * Wraps each run of text and other non-icon nodes in a `button-label` span, as Nucleon's own Button
+ * does. A bare text node is no element, so without it an icon next to text would match both
+ * `:first-child` and `:last-child` and get the icon-side padding on both sides.
+ */
+const wrapLabelRuns = (nodes: ReactNode[]): ReactNode[] => {
+  const wrapped: ReactNode[] = [];
+  let run: ReactNode[] = [];
+  const closeRun = () => {
+    if (run.length > 0) {
+      wrapped.push(
+        <span key={`label-${wrapped.length}`} data-slot="button-label">
+          {run}
+        </span>,
+      );
+      run = [];
+    }
+  };
+  for (const node of nodes) {
+    if (node === null || node === undefined || typeof node === 'boolean') {
+      continue;
+    }
+    if (isSlotted(node)) {
+      closeRun();
+      wrapped.push(node);
+    } else {
+      run.push(node);
+    }
+  }
+  closeRun();
+  return wrapped;
+};
 
 const NucleonButton = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -106,20 +147,28 @@ const NucleonButton = forwardRef<HTMLButtonElement, ButtonProps>(
       .filter(Boolean)
       .join(' ');
 
+    const hasTag = Boolean(tagProps) && mode !== ButtonMode.SINGLE_ICON;
+    const hasTrail = hasTag || isLoading;
     const label = (
       <S.Label className="ds-button-label" data-testid="ds-button-label">
-        {mode !== ButtonMode.LABEL_ICON && iconNode}
-        {content}
-        {mode === ButtonMode.LABEL_ICON && iconNode}
-        {tagProps && mode !== ButtonMode.SINGLE_ICON && (
-          <LegacyStyles.Tag
-            {...tagProps}
-            shape={TagShape.MEDIUM_ROUND}
-            asPill
-          />
+        {wrapLabelRuns([
+          mode !== ButtonMode.LABEL_ICON && iconNode,
+          ...content,
+          mode === ButtonMode.LABEL_ICON && iconNode,
+        ])}
+        {hasTrail && (
+          <S.Label data-slot="button-trail">
+            {hasTag && (
+              <LegacyStyles.Tag
+                {...tagProps}
+                shape={TagShape.MEDIUM_ROUND}
+                asPill
+              />
+            )}
+            {/* The legacy spinner's test id, which the E2E suites wait on. */}
+            {isLoading && <S.Label data-testid="button-spinner" />}
+          </S.Label>
         )}
-        {/* The legacy spinner's test id, which the E2E suites wait on. */}
-        {isLoading && <S.Label data-testid="button-spinner" />}
       </S.Label>
     );
 

@@ -111,6 +111,81 @@ describe('Button under design="nucleon"', () => {
     expect(container.querySelector('.ds-icon')).not.toBeInTheDocument();
   });
 
+  // jsdom cannot match :has(), so the specs check the element order the padding rules read.
+  describe('icon-side padding hooks', () => {
+    const slotted = (container: HTMLElement) =>
+      Array.from(
+        container.querySelectorAll('.ds-button-label > [data-slot]'),
+      ).map((node) => node.getAttribute('data-slot'));
+
+    it('puts the icon first and the text in a label span for icon-label', () => {
+      const { container } = renderNucleon(
+        <Button mode="icon-label" icon={<AddM />}>
+          Label
+        </Button>,
+      );
+      const label = container.querySelector('.ds-button-label');
+
+      expect(slotted(container)).toEqual(['icon', 'button-label']);
+      expect(label?.firstElementChild).toHaveAttribute('data-slot', 'icon');
+      expect(label?.lastElementChild).toHaveAttribute(
+        'data-slot',
+        'button-label',
+      );
+      expect(label?.lastElementChild).toHaveTextContent('Label');
+    });
+
+    it('puts the text first and the icon last for label-icon', () => {
+      const { container } = renderNucleon(
+        <Button mode="label-icon" icon={<AddM />}>
+          Label
+        </Button>,
+      );
+      const label = container.querySelector('.ds-button-label');
+
+      expect(slotted(container)).toEqual(['button-label', 'icon']);
+      expect(label?.firstElementChild).toHaveAttribute(
+        'data-slot',
+        'button-label',
+      );
+      expect(label?.lastElementChild).toHaveAttribute('data-slot', 'icon');
+    });
+
+    it('puts the tag and the loading marker in one trail after the icon', () => {
+      const { container } = renderNucleon(
+        <Button
+          mode="label-icon"
+          icon={<AddM />}
+          loading
+          tagProps={{ name: '3' }}
+        >
+          Label
+        </Button>,
+      );
+
+      expect(slotted(container)).toEqual([
+        'button-label',
+        'icon',
+        'button-trail',
+      ]);
+      const trail = container.querySelector('[data-slot="button-trail"]');
+      expect(trail).toContainElement(screen.getByTestId('button-spinner'));
+      expect(trail).toHaveTextContent('3');
+    });
+
+    it('groups text and elements between icons into one run each', () => {
+      const { container } = renderNucleon(
+        <Button>
+          <Icon component={<AddM />} />
+          One <b>two</b>
+          <Icon component={<AddM />} />
+        </Button>,
+      );
+
+      expect(slotted(container)).toEqual(['icon', 'button-label', 'icon']);
+    });
+  });
+
   it('reads icons and the split point through a Fragment', () => {
     const { container } = renderNucleon(
       <Button mode="split">
