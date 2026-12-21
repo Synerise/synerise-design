@@ -127,4 +127,24 @@ describe('Status under design="nucleon"', () => {
     expect(container.querySelector('[data-slot="tag"]')).toBeNull();
     expect(container.querySelector('.ds-status')).toHaveTextContent('Custom');
   });
+
+  it('renders the whole legacy status in the fallback, its ds-tag included', () => {
+    const { container } = renderNucleon(
+      <Status label="Custom" type="custom" color="#ff5733" />,
+    );
+
+    // The legacy status is a ds-tag Tag: outside the legacy scope it would be Nucleon's.
+    const root = container.querySelector('.ds-status');
+    expect(root?.tagName).toBe('DIV');
+    expect(root).toHaveClass('ds-tag');
+    expect(container.querySelector('[data-slot]')).toBeNull();
+  });
+
+  it('keeps type off the DOM in the fallback', () => {
+    const { container } = renderNucleon(
+      <Status label="Custom" type="custom" color="#ff5733" />,
+    );
+
+    expect(container.querySelector('.ds-status')).not.toHaveAttribute('type');
+  });
 });

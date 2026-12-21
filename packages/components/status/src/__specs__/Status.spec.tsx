@@ -36,6 +36,14 @@ describe('Status', () => {
     // ASSERT
     expect(onClick).toHaveBeenCalled();
   });
+
+  it('keeps type off the DOM', () => {
+    const { container } = renderWithProvider(
+      <Status type="success" label={STATUS_LABEL} />,
+    );
+
+    expect(container.querySelector('.ds-status')).not.toHaveAttribute('type');
+  });
 });
 
 describe('Status tokens', () => {

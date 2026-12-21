@@ -7,6 +7,8 @@ import {
   renderWithProvider,
 } from '@synerise/ds-core/testing';
 
+import Button from '@synerise/ds-button';
+
 import Badge, { BadgeWithLabel } from '../../index';
 import { mapBadgeLook, mapBadgeTone, toCountNumber } from '../NucleonBadge.map';
 
@@ -233,6 +235,52 @@ describe('Badge under design="nucleon"', () => {
       'customColor',
       expect.any(String),
     );
+  });
+
+  // A ds-button shows which design a part of the fallback renders in.
+  describe('legacy fallback', () => {
+    const nucleonButton = () => screen.getByRole('button', { name: 'Go' });
+
+    it('renders the badge itself legacy and its children in the outer design', () => {
+      const { container } = renderNucleon(
+        <Badge customColor="blue" status="active">
+          <Button>Go</Button>
+        </Badge>,
+      );
+      const root = container.firstElementChild;
+
+      expect(root?.querySelector(':scope > sup.ds-badge-dot')).toBeInTheDocument();
+      expect(nucleonBadge(container)).toBeNull();
+      expect(nucleonButton()).toHaveAttribute('data-slot', 'button');
+    });
+
+    it('renders a node count in the outer design', () => {
+      const { container } = renderNucleon(<Badge count={<Button>Go</Button>} />);
+
+      expect(
+        container.querySelector('.ds-badge-scroll-number-custom-component'),
+      ).toContainElement(nucleonButton());
+      expect(nucleonButton()).toHaveAttribute('data-slot', 'button');
+    });
+
+    it('renders a BadgeWithLabel label in the outer design', () => {
+      const { container } = renderNucleon(
+        <BadgeWithLabel customColor="green" status="active">
+          <Button>Go</Button>
+        </BadgeWithLabel>,
+      );
+
+      expect(container.querySelector('sup.ds-badge-dot')).toBeInTheDocument();
+      expect(nucleonBadge(container)).toBeNull();
+      expect(nucleonButton()).toHaveAttribute('data-slot', 'button');
+    });
+
+    it('keeps the legacy look for a plain word count', () => {
+      const { container } = renderNucleon(<Badge count="new" />);
+
+      expect(nucleonBadge(container)).toBeNull();
+      expect(container.querySelector('.ds-badge-count')).toHaveTextContent('new');
+    });
   });
 
   it('leaves the ref null when the legacy badge renders', () => {

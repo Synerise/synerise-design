@@ -2,6 +2,7 @@ import '@synerise/nucleon/Text/styles';
 
 import React, { forwardRef } from 'react';
 
+import { LegacyDesignScope, withOuterDesign } from '@synerise/ds-core';
 import { Text } from '@synerise/nucleon/Text';
 
 import LegacyBadgeWithLabel, {
@@ -22,13 +23,15 @@ const NucleonBadgeWithLabel = forwardRef<HTMLSpanElement, BadgeWithLabelProps>(
 
     if (useLegacy) {
       return (
-        <LegacyBadgeWithLabel
-          {...badgeProps}
-          className={className}
-          style={style}
-        >
-          {children}
-        </LegacyBadgeWithLabel>
+        <LegacyDesignScope>
+          <LegacyBadgeWithLabel
+            {...badgeProps}
+            className={className}
+            style={style}
+          >
+            {withOuterDesign(children)}
+          </LegacyBadgeWithLabel>
+        </LegacyDesignScope>
       );
     }
     return (

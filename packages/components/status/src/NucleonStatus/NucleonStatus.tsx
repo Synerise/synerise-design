@@ -7,7 +7,7 @@ import React, {
   useEffect,
 } from 'react';
 
-import { designCompatWarning } from '@synerise/ds-core';
+import { designCompatWarning, LegacyDesignScope } from '@synerise/ds-core';
 import { Tag } from '@synerise/nucleon/Tag';
 
 import LegacyStatus from '../LegacyStatus';
@@ -27,7 +27,11 @@ const NucleonStatus = forwardRef<HTMLDivElement, StatusProps>((props, ref) => {
   }, [notesKey]);
 
   if (look.useLegacy) {
-    return <LegacyStatus {...props} ref={ref} />;
+    return (
+      <LegacyDesignScope>
+        <LegacyStatus {...props} ref={ref} />
+      </LegacyDesignScope>
+    );
   }
   const tagProps = {
     // The legacy root is a ds-tag, whose test id E2E suites query; a caller's own id still wins.

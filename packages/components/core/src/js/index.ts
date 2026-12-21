@@ -10,6 +10,13 @@ export {
   DESIGN_BRIDGE,
   type DsColorToken,
 } from './DSProvider/ThemeProvider/designBridge';
+export {
+  LegacyDesignScope,
+  type LegacyDesignScopeProps,
+  OuterDesignScope,
+  type OuterDesignScopeProps,
+  withOuterDesign,
+} from './DSProvider/ThemeProvider/LegacyDesignScope';
 export type { ThemeMode } from './DSProvider/ThemeProvider/ThemeProvider';
 export {
   type DefaultColor,
