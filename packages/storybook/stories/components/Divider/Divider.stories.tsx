@@ -9,11 +9,15 @@ import {
   NUMBER_CONTROL,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   title: 'Components/Divider',
   component: Divider,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   argTypes: {
     style: STYLE_ARG_CONTROL,
     className: CLASSNAME_ARG_CONTROL,
@@ -88,4 +92,22 @@ export const WithBothLabels: StoryObj<typeof Divider> = {
     labelAbove: 'Label Above',
     labelBelow: 'Label Below',
   },
+};
+
+export const Dashed: StoryObj<typeof Divider> = {
+  args: { dashed: true, withSideMargin: true },
+};
+
+export const LabelOnly: StoryObj<typeof Divider> = {
+  args: { hiddenLine: true, labelAbove: 'Section' },
+};
+
+export const Vertical: StoryObj<typeof Divider> = {
+  render: (args) => (
+    <div style={{ display: 'flex', alignItems: 'center', height: '24px' }}>
+      <span>Left</span>
+      <Divider {...args} type="vertical" />
+      <span>Right</span>
+    </div>
+  ),
 };
