@@ -1,87 +1,26 @@
-import classnames from 'classnames';
-import React, { forwardRef, useId, useRef } from 'react';
+import React, { forwardRef } from 'react';
 
+import { useDesign } from '@synerise/ds-core';
+
+import LegacySwitch from './LegacySwitch';
+import NucleonSwitch from './NucleonSwitch/NucleonSwitch';
 import RawSwitch from './RawSwitch';
-import * as S from './Switch.styles';
 import type { Props } from './Switch.types';
 
 export { RawSwitch };
 
-export const Switch = forwardRef<HTMLDivElement, Props>(
-  (
-    {
-      errorText,
-      label,
-      description,
-      onChange,
-      withFormElementMargin,
-      tooltipIcon,
-      tooltip,
-      className,
-      tooltipConfig,
-      ...rawSwitchProps
-    },
-    ref,
-  ) => {
-    const id = useId();
-    const switchElement = useRef<HTMLButtonElement>(null);
-
-    return (
-      <S.SwitchWrapper
-        ref={ref}
-        className={classnames(['ds-switch', className])}
-        formElementMargin={Boolean(withFormElementMargin)}
-      >
-        <S.LabelSwitchWrapper>
-          <RawSwitch
-            {...rawSwitchProps}
-            size="small"
-            className={errorText ? 'error' : ''}
-            id={id}
-            ref={switchElement}
-            onChange={(checked, event): void => {
-              setTimeout(() => {
-                if (switchElement !== null && switchElement.current !== null) {
-                  switchElement.current.blur();
-                }
-              }, 300);
-              onChange && onChange(checked, event);
-            }}
-          />
-
-          <S.Texts className="switch-texts">
-            <S.Label
-              id={id}
-              className="switch-label"
-              label={label}
-              tooltip={tooltip}
-              tooltipConfig={tooltipConfig}
-            />
-          </S.Texts>
-        </S.LabelSwitchWrapper>
-
-        {(errorText || description) && (
-          <S.DescriptionWrapper>
-            <S.Texts className="switch-texts">
-              <S.BelowLabel>
-                {errorText && <S.Error>{errorText}</S.Error>}
-                {description && (
-                  <S.Description
-                    className="switch-description"
-                    $disabled={Boolean(
-                      rawSwitchProps.disabled || rawSwitchProps.loading,
-                    )}
-                  >
-                    {description}
-                  </S.Description>
-                )}
-              </S.BelowLabel>
-            </S.Texts>
-          </S.DescriptionWrapper>
-        )}
-      </S.SwitchWrapper>
-    );
-  },
+/**
+ * Renders the legacy switch, or its Nucleon adapter under `DSProvider design="nucleon"`. The ref
+ * is the `div.ds-switch` root in both.
+ */
+export const Switch = forwardRef<HTMLDivElement, Props>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonSwitch {...props} ref={ref} />
+  ) : (
+    <LegacySwitch {...props} ref={ref} />
+  ),
 );
+
+Switch.displayName = 'Switch';
 
 export default Switch;

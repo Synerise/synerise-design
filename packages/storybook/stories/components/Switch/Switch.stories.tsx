@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import React from 'react';
-import { useArgs } from 'storybook/preview-api';
+import React, { useEffect, useState } from 'react';
 
 import type { SwitchProps } from '@synerise/ds-switch';
 import Switch from '@synerise/ds-switch';
@@ -13,13 +12,16 @@ import {
   REACT_NODE_AS_STRING,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   title: 'Components/Switch',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   component: Switch,
   decorators: [fixedWrapper400],
   parameters: {
+    ...NO_SNAPSHOT,
     controls: {
       exclude: [
         'tooltipIcon',
@@ -53,16 +55,15 @@ export default {
   },
 } as Meta<SwitchProps>;
 
+// Local state (not useArgs) so the stories also render as cells of SwitchMatrix.
+const StatefulSwitch = ({ checked: initial, ...args }: SwitchProps) => {
+  const [checked, setChecked] = useState(Boolean(initial));
+  useEffect(() => setChecked(Boolean(initial)), [initial]);
+  return <Switch {...args} checked={checked} onChange={setChecked} />;
+};
+
 export const Default: StoryObj<SwitchProps> = {
-  render: (args: SwitchProps) => {
-    const [{ checked }, updateArgs] = useArgs();
-
-    function onChange() {
-      updateArgs({ checked: !checked });
-    }
-
-    return <Switch {...args} checked={checked} onChange={onChange} />;
-  },
+  render: (args: SwitchProps) => <StatefulSwitch {...args} />,
 };
 
 export const SwitchWithLabel: StoryObj<SwitchProps> = {
@@ -97,5 +98,55 @@ export const SwitchWithBottomMargin: StoryObj<SwitchProps> = {
   args: {
     ...SwitchWithDescription.args,
     withFormElementMargin: true,
+  },
+};
+
+export const SwitchChecked: StoryObj<SwitchProps> = {
+  ...SwitchWithDescription,
+  args: {
+    ...SwitchWithDescription.args,
+    checked: true,
+  },
+};
+
+export const SwitchDisabled: StoryObj<SwitchProps> = {
+  ...SwitchWithDescription,
+  args: {
+    ...SwitchWithDescription.args,
+    disabled: true,
+  },
+};
+
+export const SwitchDisabledChecked: StoryObj<SwitchProps> = {
+  ...SwitchDisabled,
+  args: {
+    ...SwitchDisabled.args,
+    checked: true,
+  },
+};
+
+export const SwitchLoading: StoryObj<SwitchProps> = {
+  ...SwitchWithDescription,
+  args: {
+    ...SwitchWithDescription.args,
+    checked: true,
+    loading: true,
+  },
+};
+
+export const SwitchWithTooltip: StoryObj<SwitchProps> = {
+  ...SwitchWithDescription,
+  args: {
+    ...SwitchWithDescription.args,
+    tooltip: 'What this option changes',
+  },
+};
+
+export const SwitchWithoutLabel: StoryObj<SwitchProps> = {
+  ...Default,
+  args: {
+    ...Default.args,
+    label: '',
+    'aria-label': 'Option',
   },
 };
