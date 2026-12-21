@@ -8,13 +8,17 @@ import Radio, {
 } from '@synerise/ds-radio';
 
 import { BOOLEAN_CONTROL, fixedWrapper300 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 type StoryProps = RadioGroupProps & RadioProps;
 
 export default {
   component: Radio,
   title: 'Components/Radio',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   decorators: [fixedWrapper300],
   render: ({ defaultValue, onChange, children, ...args }) => {
     const handleChange = (event: RadioChangeEvent) => {
@@ -124,5 +128,26 @@ export const RadioWithChildren: StoryObj<StoryProps> = {
     description: 'Description',
     label: undefined,
     children: 'Label',
+  },
+};
+
+export const Standalone: StoryObj<StoryProps> = {
+  render: ({ defaultValue, onChange, children, ...args }) => (
+    <Radio {...args} value="A" checked />
+  ),
+  args: {
+    description: 'Outside a group, controlled by checked',
+  },
+};
+
+export const FullWidthGroup: StoryObj<StoryProps> = {
+  render: ({ defaultValue, onChange, children, ...args }) => (
+    <Radio.Group defaultValue={defaultValue} fullWidth>
+      <Radio {...args} value="A" label="Label A" />
+      <Radio {...args} value="B" label="Label B" />
+    </Radio.Group>
+  ),
+  args: {
+    description: undefined,
   },
 };

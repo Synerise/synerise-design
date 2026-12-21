@@ -43,15 +43,17 @@
   "types": "dist/index.d.ts",
   "dependencies": {
     "@synerise/ds-form-field": "workspace:^",
+    "@synerise/ds-icon": "workspace:^",
     "@synerise/ds-typography": "workspace:^",
-    "@synerise/ds-utils": "workspace:^"
+    "@synerise/ds-utils": "workspace:^",
+    "@synerise/nucleon": "^0.9.0"
   },
   "devDependencies": {
     "vitest": "4"
   },
   "peerDependencies": {
     "@synerise/ds-core": "*",
-    "react": ">=16.9.0 <= 18.3.1",
+    "react": ">=18.3.0 <= 18.3.1",
     "styled-components": "^5.3.3"
   }
 }

@@ -1,2 +1,2 @@
-export { RadioBase } from './RadioBase';
+export { RadioBase } from './LegacyRadioBase';
 export { RadioButton } from './RadioButton';
