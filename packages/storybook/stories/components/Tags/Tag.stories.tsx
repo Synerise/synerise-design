@@ -25,10 +25,23 @@ import { getTagNameForShape } from './Tags.utils';
 
 type Story = StoryObj<TagProps>;
 
+const COLORS = [
+  undefined,
+  'var(--ds-tag-variant-gray-bg-default)',
+  'var(--ds-color-background-neutral-solid)',
+  'var(--ds-color-background-success-solid)',
+  'var(--ds-color-background-warning-solid)',
+  'var(--ds-color-custom-violet-600)',
+  'var(--ds-color-custom-fern-600)',
+  'var(--ds-color-custom-blue-600)',
+  '#ffd6e7',
+];
+
 const TagMeta = {
   title: 'Components/Tags/Tag',
   component: Tag,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
   },
@@ -65,6 +78,7 @@ export const SingleTag: Story = {
   parameters: { ...NO_SNAPSHOT },
 };
 export const AllTagShapes: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: ({ name, ...args }) => {
     return (
       <>
@@ -107,6 +121,7 @@ export const WithInformationCard: Story = {
 
 export const WithPrefixAndSuffix: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     controls: {
       include: ['name', 'disabled', 'asPill'],
     },
@@ -147,6 +162,7 @@ export const WithPrefixAndSuffix: Story = {
 
 export const WithIconPrefix: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     controls: {
       include: ['name', 'disabled', 'asPill'],
     },
@@ -162,6 +178,7 @@ export const WithIconPrefix: Story = {
 
 export const WithImagePrefix: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     controls: {
       include: ['name', 'disabled', 'asPill', 'removable'],
     },
@@ -170,6 +187,33 @@ export const WithImagePrefix: Story = {
     shape: TagShape.DEFAULT_ROUND,
     prefixel: <img src={avatar1} alt="" />,
   },
+};
+
+export const Removable: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  args: {
+    id: 'removable',
+    shape: TagShape.DEFAULT_ROUND,
+    removable: true,
+  },
+};
+
+/** Legacy fills as call sites pass them; under Nucleon each becomes a tone. */
+export const Colors: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  render: ({ name, ...args }) => (
+    <>
+      {COLORS.map((color) => (
+        <Tag
+          key={color ?? 'none'}
+          {...args}
+          name={name}
+          color={color}
+          shape={TagShape.DEFAULT_SQUARE}
+        />
+      ))}
+    </>
+  ),
 };
 
 export const RemovableOnHover: Story = {
