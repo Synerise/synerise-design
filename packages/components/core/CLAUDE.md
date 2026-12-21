@@ -65,6 +65,7 @@ src/js/
  toNucleonIcon.tsx — isLegacyIcon, toNucleonIcon, toNucleonGlyph: a legacy icon node → Nucleon Icon, for adapters
  tooltipTitle.ts — legacy tooltipProps → the title Nucleon controls take, plus the dropped keys
  nucleonPosition.ts — toNucleonPosition, triggerSet, usePopupContainer: legacy overlay placement → Nucleon positioning
+ nucleonLayer.ts — useLayerContainer: a portal host carrying a legacy zIndex as --nc-<layer>-z-index
 src/i18n/
  en.json, es.json, pl.json, pt.json — bundled translation strings
 ```
@@ -126,6 +127,18 @@ Monaco theming) that can't resolve `var()`. It is the resolved map of the active
 
 - `useDesign(): 'legacy' | 'nucleon'` — the document design. A ds-* package with a Nucleon adapter switches on it in its main component (see `ds-button`'s `Button.tsx`).
 - Under `design="nucleon"` the outermost provider sets `data-ds-design="nucleon"` and `data-nucleon-theme` (mirroring the resolved mode) on `<html>`, and injects `GlobalDesignBridgeStyles`: `:root[data-ds-design='nucleon'] { --ds-color-…: var(--nucleon-…) }` for every entry of `DESIGN_BRIDGE`. That selector outranks `:root` and `[data-ds-theme='dark']`; no dark copy is needed because the Nucleon variables switch with `data-nucleon-theme`. Module tokens follow through their var() chain.
+- **Layer stacking during the migration.** Nucleon layers stack at `--nucleon-layer-floating` (50), under a legacy
+  ds-modal or drawer (991000). The same bridge rule sets Nucleon's per-layer properties on `:root`
+  (`NUCLEON_LAYER_Z_INDEX` in `designBridge.utils.ts`): `--nc-popup-z-index`, `--nc-dropdown-menu-z-index`,
+  `--nc-select-z-index` and `--nc-combobox-z-index` take `zindex-dropdown`, `--nc-tooltip-z-index` takes
+  `zindex-tooltip`, and `--nc-dialog-z-index` takes `zindex-modal`. A Nucleon popup, menu or tooltip opened inside a
+  legacy modal then stays on top. Drop the lift once the legacy modal and drawer are gone.
+- **Per-instance stacking.** `useLayerContainer({ layer, zIndex, getPopupContainer, anchorRef })`
+  (`design/nucleonLayer.ts`) is the portal `container` for an adapter whose legacy component takes `zIndex`: with
+  `zIndex` set, a `display: contents` host (`data-ds-layer-host`) in the resolved container, or the body, that sets
+  `--nc-<layer>-z-index` (layer `popup` for Popup and Popover, `tooltip`, `dropdown-menu`, `select`, `combobox`,
+  `dialog`). Nucleon's positioner inherits it from there. Without `zIndex` it gives what `usePopupContainer` gives,
+  and `undefined` when neither prop is set. The `zIndex` prop is then honoured, not dropped.
 - `DESIGN_BRIDGE` maps DS **semantic** colour tokens only: `@synerise/nucleon-tokens` publishes no primitive ramps as variables. Each entry is `[nucleonToken, 'role' | 'nearest']`; `nearest` rows wait on UX. A token left out keeps its legacy value. The Storybook page *Introduction / DSProvider / Design bridge* is the review sheet.
 - `theme.tokens` is re-resolved through the bridge (`getBridgedTokens`, walking the ds-tokens var() chain) with Nucleon values from `nucleonColors.ts`; `colorsOrder` follows. **`theme.palette` and `theme.variable()` stay legacy in both designs** (decided).
 - `nucleonColors.ts` is generated: run `node scripts/generate-nucleon-colors.mjs` after bumping `@synerise/nucleon-tokens`. `designBridge.spec.ts` fails until you do, and fails on any bridge key missing from ds-tokens or value missing from Nucleon's `variables.json`.

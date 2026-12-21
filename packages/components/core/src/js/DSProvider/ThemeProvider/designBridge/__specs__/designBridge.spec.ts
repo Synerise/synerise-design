@@ -7,8 +7,11 @@ import { DESIGN_BRIDGE, type DsColorToken } from '../designBridge';
 import {
   getBridgeCssText,
   getBridgedTokens,
+  getLayerCssText,
+  NUCLEON_LAYER_Z_INDEX,
   parseTokenReferences,
 } from '../designBridge.utils';
+import vars from '../../variables';
 import { NUCLEON_COLORS } from '../nucleonColors';
 
 type NucleonTokenFile = {
@@ -49,6 +52,27 @@ describe('getBridgeCssText', () => {
     } as Record<DsColorToken, readonly ['foreground', 'role']>);
 
     expect(cssText).toBe('--ds-color-text-base-default: var(--nucleon-foreground);');
+  });
+});
+
+describe('getLayerCssText', () => {
+  it('sets each Nucleon layer property to its value', () => {
+    expect(getLayerCssText({ '--nc-popup-z-index': '10' })).toBe(
+      '--nc-popup-z-index: 10;',
+    );
+  });
+
+  it('lifts every Nucleon layer over the legacy modal, tooltips over menus', () => {
+    const modal = Number(vars.variables['zindex-modal']);
+    const { '--nc-dialog-z-index': dialog, ...floating } = NUCLEON_LAYER_Z_INDEX;
+
+    expect(Number(dialog)).toBe(modal);
+    for (const zIndex of Object.values(floating)) {
+      expect(Number(zIndex)).toBeGreaterThan(modal);
+    }
+    expect(Number(NUCLEON_LAYER_Z_INDEX['--nc-tooltip-z-index'])).toBeGreaterThan(
+      Number(NUCLEON_LAYER_Z_INDEX['--nc-popup-z-index']),
+    );
   });
 });
 
