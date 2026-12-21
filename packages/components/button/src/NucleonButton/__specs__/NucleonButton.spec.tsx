@@ -7,6 +7,11 @@ import {
 } from '@synerise/ds-core/testing';
 import Icon, { AddM } from '@synerise/ds-icon';
 import Tag from '@synerise/ds-tag';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@synerise/nucleon/Popover';
 
 import Button from '../../index';
 
@@ -241,5 +246,41 @@ describe('Button under design="nucleon"', () => {
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('[nucleon-compat] ds-button error'));
     warn.mockRestore();
+  });
+
+  // nwsapi unescapes the element's id inside :has(), so a Base UI id (`base-ui-:r1:`) broke every
+  // jsdom style check (toBeVisible, getComputedStyle) on an icon button.
+  describe('as an overlay trigger in jsdom', () => {
+    const iconButton = (
+      <Button mode="icon-label" icon={<AddM />}>
+        Add
+      </Button>
+    );
+
+    it('survives style checks with its own tooltip', () => {
+      renderNucleon(
+        <Button mode="icon-label" icon={<AddM />} tooltipProps={{ title: 'Hint' }}>
+          Add
+        </Button>,
+      );
+      const button = screen.getByRole('button', { name: 'Add' });
+
+      expect(button.id).toContain(':');
+      expect(button).toBeVisible();
+      expect(() => window.getComputedStyle(button)).not.toThrow();
+    });
+
+    it('survives style checks as a Nucleon Popover trigger', () => {
+      renderNucleon(
+        <Popover>
+          <PopoverTrigger render={iconButton} />
+          <PopoverContent>Content</PopoverContent>
+        </Popover>,
+      );
+      const button = screen.getByRole('button', { name: 'Add' });
+
+      expect(button.id).toContain(':');
+      expect(button).toBeVisible();
+    });
   });
 });
