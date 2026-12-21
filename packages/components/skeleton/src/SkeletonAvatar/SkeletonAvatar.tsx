@@ -1,9 +1,12 @@
 import React from 'react';
 
+import { useDesign } from '@synerise/ds-core';
+
+import { NucleonSkeletonAvatar } from '../NucleonSkeleton/NucleonSkeleton';
 import * as S from './SkeletonAvatar.styles';
 import type { SkeletonAvatarProps } from './SkeletonAvatar.types';
 
-const SkeletonAvatar = ({
+const LegacySkeletonAvatar = ({
   size = 'M',
   shape,
   className,
@@ -16,4 +19,13 @@ const SkeletonAvatar = ({
     </S.Container>
   );
 };
+
+/** Renders the legacy SkeletonAvatar, or its Nucleon adapter under `DSProvider design="nucleon"`. */
+const SkeletonAvatar = (props: SkeletonAvatarProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonSkeletonAvatar {...props} />
+  ) : (
+    <LegacySkeletonAvatar {...props} />
+  );
+
 export default SkeletonAvatar;

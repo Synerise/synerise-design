@@ -6,14 +6,17 @@ import React, {
   Fragment,
   forwardRef,
   isValidElement,
-  type ReactElement,
   type ReactNode,
   useEffect,
 } from 'react';
 
-import { designCompatWarning } from '@synerise/ds-core';
+import {
+  designCompatWarning,
+  isLegacyIcon,
+  toNucleonIcon,
+  tooltipTitle,
+} from '@synerise/ds-core';
 import { TagShape } from '@synerise/ds-tag';
-import { Icon, type IconGlyph } from '@synerise/nucleon/Icon';
 import { Separator } from '@synerise/nucleon/Separator';
 
 import { getButtonClassHooks, useDelayedLoading } from '../BaseButton.utils';
@@ -21,21 +24,6 @@ import * as LegacyStyles from '../Button.styles';
 import { ButtonMode, type ButtonProps } from '../Button.types';
 import { mapButtonLook } from './NucleonButton.map';
 import * as S from './NucleonButton.styles';
-
-type LegacyIconElement = ReactElement<{ component: ReactElement }>;
-
-// The legacy Icon is `<Icon component={<AddM />} />`; Nucleon's is `<Icon glyph={AddM} />`.
-const isLegacyIcon = (node: ReactNode): node is LegacyIconElement =>
-  isValidElement<{ component?: unknown }>(node) &&
-  isValidElement(node.props.component) &&
-  typeof node.props.component.type !== 'string';
-
-const toNucleonIcon = (node: ReactNode): ReactNode =>
-  isLegacyIcon(node) ? (
-    <Icon key={node.key} glyph={node.props.component.type as IconGlyph} />
-  ) : (
-    node
-  );
 
 const flattenFragments = (children: ReactNode): ReactNode[] =>
   Children.toArray(children).flatMap((child) =>
@@ -94,10 +82,12 @@ const NucleonButton = forwardRef<HTMLButtonElement, ButtonProps>(
       }
     }, [droppedKey]);
 
-    const iconNode = toNucleonIcon(icon);
+    const iconNode = toNucleonIcon(icon, 'ds-button');
     const content = flattenFragments(children)
       .filter((node) => !isBlank(node))
-      .map(toNucleonIcon);
+      .map((node) =>
+        isLegacyIcon(node) ? toNucleonIcon(node, 'ds-button') : node,
+      );
     if (mode === 'split' && content.length > 1) {
       content.splice(
         content.length - 1,
@@ -141,7 +131,7 @@ const NucleonButton = forwardRef<HTMLButtonElement, ButtonProps>(
       size: look.size,
       isDisabled: disabled,
       isLoading,
-      tooltip: tooltipProps?.title ?? undefined,
+      tooltip: tooltipTitle(tooltipProps).title,
       $fluidMinWidth: fluidMinWidth,
       'data-group-variant': groupVariant,
     };

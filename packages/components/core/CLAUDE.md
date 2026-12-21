@@ -60,6 +60,8 @@ src/js/
  sleep.ts — Promise-based sleep utility
  design/
  designCompatWarning.ts — once-per-prop `[nucleon-compat]` warning for adapters
+ toNucleonIcon.tsx — isLegacyIcon, toNucleonIcon, toNucleonGlyph: a legacy icon node → Nucleon Icon, for adapters
+ tooltipTitle.ts — legacy tooltipProps → the title Nucleon controls take, plus the dropped keys
 src/i18n/
  en.json, es.json, pl.json, pt.json — bundled translation strings
 ```
@@ -126,6 +128,8 @@ Monaco theming) that can't resolve `var()`. It is the resolved map of the active
 - `nucleonColors.ts` is generated: run `node scripts/generate-nucleon-colors.mjs` after bumping `@synerise/nucleon-tokens`. `designBridge.spec.ts` fails until you do, and fails on any bridge key missing from ds-tokens or value missing from Nucleon's `variables.json`.
 - The Nucleon theme CSS is loaded by importing `@synerise/nucleon/Icon/styles` in `ThemeProvider.tsx`: a bare `tokens.css` import needs the `exports` map, which some consumers' bundlers ignore, and every styles entry carries the theme.
 - `designCompatWarning(component, prop, message)` warns once per component and prop, in every build (the library build inlines `NODE_ENV`).
+- `toNucleonIcon(node, owner)` converts what a legacy package took as an icon: `<Icon component={<Glyph />} />` and a bare `<Glyph />` become `<Icon glyph={Glyph} />` (Nucleon `Icon`, styles imported). Anything else still shows, unchanged, in a `span[data-slot=icon]` sized `var(--nc-icon-size)`, with a one-time `icon` warning; a legacy Icon's `color` / `size` are dropped with an `icon color / size` warning. `owner` (e.g. `'ds-button'`) prefixes the warnings. `isLegacyIcon(node)` tells a legacy Icon apart, for adapters that convert icons among other children. `toNucleonGlyph(node)` returns the glyph component itself (or `undefined`), for Nucleon props that take a glyph, such as Message's `icon`.
+- `tooltipTitle(tooltipProps)` returns `{ title, dropped }`: the words Nucleon controls show as a tooltip, and the names of the other set props, which they drop.
 - Test runners that externalise `node_modules` must inline `@synerise/nucleon` (its styles entries import CSS): the DS does it in `vite.config.base.ts`.
 
 ### `useTheme`
