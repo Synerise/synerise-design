@@ -257,6 +257,20 @@ overlay's resize through a firing `ResizeObserver` stub and size the overlay thr
 `offsetWidth`/`offsetHeight` (what floating-ui reads for it) — see
 `src/__specs__/PopoverStickyPlacement.spec.tsx`.
 
+## Nucleon design
+
+Not adapted: ds-popover keeps this legacy engine under `design="nucleon"` too, by decision (batch-4 rows
+`popover-01`…`06` on the decision page). It is a headless engine, not a look. Every caller draws its own box inside a
+bare `PopoverContent`, and Nucleon's `PopupContent` always renders a Surface, so mapping it would double-frame them.
+Popup also opens on click only and has no arrow, list navigation or the `[data-popover-content]` /
+`[data-floating-ui-portal]` hooks apps query.
+
+- Each composite moves to its own Nucleon part in its own batch, built from `@synerise/nucleon` directly (tooltip →
+  Tooltip, popconfirm → Popover, dropdown / select / list-item later), not through this package.
+- It renders no ds-* component of its own, so it needs no `LegacyDesignScope`: caller content keeps the outer design
+  (`src/__specs__/PopoverDesign.spec.tsx`).
+- No story carries the `nucleon-adapted` tag for it: a nucleon run would render the same thing.
+
 ## Implementation notes
 
 - **FloatingTree nesting:** `Popover` checks `useFloatingParentNodeId()`. If `null` → wraps in `<FloatingTree>`. If non-null (nested) → renders `<PopoverContent>` directly inside the existing tree. This is required for nested popovers (e.g. dropdown inside tooltip) to dismiss independently.
