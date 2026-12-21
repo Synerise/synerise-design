@@ -1,12 +1,14 @@
 import React, { memo, useMemo } from 'react';
 
 import Checkbox from '@synerise/ds-checkbox';
+import { useDesign } from '@synerise/ds-core';
 import { generateUuid } from '@synerise/ds-utils';
 
+import { NucleonCheckboxSkeleton } from '../NucleonSkeleton/NucleonSkeleton';
 import * as S from './CheckboxSkeleton.styles';
 import type { CheckboxSkeletonProps } from './CheckboxSkeleton.types';
 
-const CheckboxSkeleton = ({
+const LegacyCheckboxSkeleton = ({
   size = 'M',
   numberOfSkeletons = 2,
   className,
@@ -31,4 +33,13 @@ const CheckboxSkeleton = ({
     </S.Container>
   );
 };
+
+/** Renders the legacy CheckboxSkeleton, or its Nucleon adapter under `DSProvider design="nucleon"`. */
+const CheckboxSkeleton = (props: CheckboxSkeletonProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonCheckboxSkeleton {...props} />
+  ) : (
+    <LegacyCheckboxSkeleton {...props} />
+  );
+
 export default memo(CheckboxSkeleton);

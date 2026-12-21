@@ -6,7 +6,8 @@
 
 ```
 src/
- Skeleton.tsx — default text skeleton; configurable count, size, width
+ Skeleton.tsx — default text skeleton; configurable count, size, width (each component file switches between Legacy<Name> and its Nucleon adapter)
+ NucleonSkeleton/ — the Nucleon adapters: NucleonSkeleton.tsx, NucleonBars.tsx, .map.ts (mapBar, MAPPING), .styles.ts
  Skeleton.types.ts — SkeletonProps + SkeletonSize/WidthSize/StartOffsetSize enums
  Skeleton.styles.ts — shared BackgroundGradient + bar/wrapper styled-components
  CheckboxSkeleton/ — skeleton with a real Checkbox + skeleton bars beside it
@@ -28,6 +29,20 @@ src/
  Skeleton.spec.tsx — Vitest tests
  index.ts — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` every export renders its Nucleon adapter (`NucleonSkeleton/`), built from the Nucleon `Skeleton`; its module imports `@synerise/nucleon/Skeleton/styles`. Each component file keeps the legacy implementation as `Legacy<Name>` and switches on `useDesign()`.
+
+- **Kept DOM contract**: `Skeleton`'s container keeps `data-testid="ds-skeleton"` and the caller's `className` (plus `ds-skeleton-container`), and every bar keeps the `ds-skeleton` class, because code counts and polls them. The legacy components take no ref or rest props, and neither do the adapters, so there is no `checkDesignContract` spec.
+- **Mapping** (`MAPPING` in `NucleonSkeleton.map.ts`):
+  - `size` S / M → `shape="text"` (14 px); L → `shape="rect"` at 32 px; `height` → a rect at that height.
+  - `numberOfSkeletons` (default 2) → one single-line Skeleton per bar, 8 px apart, the last text line 60 % wide (Nucleon's `lines` look, kept as separate elements). No container padding.
+  - `SkeletonAvatar` → `shape="circle"` (or `rect` for `square`) at 24 / 40 / 84 / 120 px.
+  - `OrderedListSkeleton` (default 4) and `DropdownSkeleton` (default 3) → full-width text lines; `CheckboxSkeleton` → its `ds-checkbox`, then text lines.
+  - The sweep animation becomes Nucleon's opacity pulse, which stops under `prefers-reduced-motion`. Bars are `aria-hidden`.
+- **Dropped** with a `[nucleon-compat]` warning: `width` (it tuned the sweep).
+- The legacy styles under `dist/` (`Skeleton.styles`, `SkeletonAvatar/…`) stay legacy in both designs.
 
 ## Public exports
 

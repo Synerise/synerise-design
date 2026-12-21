@@ -1,11 +1,13 @@
 import React, { useMemo } from 'react';
 
+import { useDesign } from '@synerise/ds-core';
 import { generateUuid } from '@synerise/ds-utils';
 
+import { NucleonSkeleton } from './NucleonSkeleton/NucleonSkeleton';
 import * as S from './Skeleton.styles';
 import type { SkeletonProps } from './Skeleton.types';
 
-const Skeleton = ({
+const LegacySkeleton = ({
   size = 'M',
   numberOfSkeletons = 2,
   width,
@@ -37,4 +39,13 @@ const Skeleton = ({
     </S.Container>
   );
 };
+
+/** Renders the legacy Skeleton, or its Nucleon adapter under `DSProvider design="nucleon"`. */
+const Skeleton = (props: SkeletonProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonSkeleton {...props} />
+  ) : (
+    <LegacySkeleton {...props} />
+  );
+
 export default Skeleton;
