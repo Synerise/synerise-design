@@ -6,13 +6,22 @@
 
 ```
 src/
- ShortCuts.tsx — main component
+ ShortCuts.tsx — design switch (forwardRef): LegacyShortCuts, or NucleonShortCuts under DSProvider design="nucleon"
+ LegacyShortCuts.tsx — the legacy key cap
+ NucleonShortCuts/ — the Nucleon adapter: NucleonShortCuts.tsx, .map.ts (mapKbdTone, MAPPING)
  ShortCuts.types.ts — ShortCutsProps (ExactlyOne<icon, children> + WithHTMLAttributes)
  ShortCuts.style.ts — Wrapper styled component with size/color/autoWidth logic
  index.ts — default export only
  __specs__/
  ShortCuts.spec.tsx — Vitest tests (2 cases: text render, icon render)
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `ShortCuts` renders `NucleonShortCuts`: a Nucleon `Kbd`. Its module imports `@synerise/nucleon/Kbd/styles`. `LegacyShortCuts.tsx` is the legacy component, unchanged.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy cap has no ref and no root class): root `<kbd class="ds-short-cuts">` with the caller's `className`; `style`, `data-testid` and rest props on it; `ref` → the `<kbd>` (`ShortCuts` is now a `forwardRef`).
+- **Mapping** (`MAPPING` in `NucleonShortCuts.map.ts`): `size` S / L → the one 20 px cap; `color` light → `tone="default"`, dark → `tone="inherit"`; `icon` → `toNucleonIcon` (ds-core) at 16 px through `--nc-icon-size`; `autoWidth` is always on (a cap grows from a 20 px square).
 
 ## Public exports
 
