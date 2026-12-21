@@ -6,7 +6,9 @@
 
 ```
 src/
-  Divider.tsx           — main component (renders labels + Line)
+  Divider.tsx           — design switch: LegacyDivider, or NucleonDivider under DSProvider design="nucleon"
+  LegacyDivider.tsx     — the legacy divider (renders labels + Line)
+  NucleonDivider/       — the Nucleon adapter: NucleonDivider.tsx, .map.ts (mapDividerLook, MAPPING)
   Divider.types.ts      — DividerProps interface, DividerType union
   Divider.styles.ts     — Label styled component (Title from ds-typography)
   index.ts              — public exports
@@ -17,6 +19,18 @@ src/
   __specs__/
     Divider.spec.tsx    — render, label, and margin tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Divider` renders `NucleonDivider`: a Nucleon `Separator` for a line, a Nucleon `GroupLabel` for a label. Its module imports `@synerise/nucleon/Separator/styles` and `/GroupLabel/styles`. `LegacyDivider.tsx` is the legacy component, unchanged; `src/Divider.tsx` stays the default export (deep `dist/Divider` imports keep working).
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy divider has no ref and no root class): root classes `ds-divider`, `ds-divider-line`, `ds-divider-{horizontal|vertical}`, `ds-divider-{solid|dashed}` and the caller's `className`; `style`, `data-testid` and rest props on the root; `ref` → the root (`Divider` is now a `forwardRef`; the ref is the `<h6>` of a labelled divider).
+- **Mapping** (`MAPPING` in `NucleonDivider.map.ts`):
+  - no label → `<Separator orientation={type} tone="default">`; `withSideMargin` → `inset="sm"` (8 px) on a horizontal line; `marginTop` / `marginBottom` → style margins on the root.
+  - `labelAbove` / `labelBelow` → `<GroupLabel inset="section" render={<h6 />}>`: the label and Nucleon's dotted rule share one row, so a labelled dashed divider keeps a dotted look. Both labels → a second `GroupLabel` without a rule. A blank string is no label.
+  - `hiddenLine` with a label → `GroupLabel hasRule={false}`, root classes `ds-divider ds-divider-label`; without a label → nothing, as before.
+  - `type="vertical"` → a vertical Separator that stretches to its flex row, with no side margins (put it in a row with a gap).
+- **Dropped** with a `[nucleon-compat]` warning: `dashed` on a line without a label (drawn solid), `color`. Recolouring overrides on `.ds-divider-line` (`color:`) stop working: the line is a background.
 
 ## Public exports
 
@@ -37,7 +51,7 @@ Primary component. Accepts all native `HTMLDivElement` attributes via `WithHTMLA
 | `className` | `string` | — | Forwarded to the inner `Line` wrapper element |
 | `style` | `React.CSSProperties` | — | Forwarded to the inner `Line` wrapper element |
 
-No `forwardRef` — the component does not expose a DOM ref.
+A `forwardRef`: the ref reaches the root under `design="nucleon"` only; the legacy divider exposes none.
 
 ### `DividerProps`
 
