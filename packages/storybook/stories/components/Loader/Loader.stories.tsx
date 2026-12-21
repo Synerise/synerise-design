@@ -9,11 +9,15 @@ import {
   controlFromOptionsArray,
   REACT_NODE_AS_STRING,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import { COLOR_OPTIONS, fontSizes, formatter, iconSizes } from './Loader.data';
 
 export default {
   title: 'Components/Loader',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   component: Loader,
   decorators: [centeredPaddedWrapper],
   argTypes: {
