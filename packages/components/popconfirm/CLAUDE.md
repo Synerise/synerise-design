@@ -6,7 +6,13 @@
 
 ```
 src/
- Popconfirm.tsx — main component (forwardRef, wraps @synerise/ds-popover)
+ Popconfirm.tsx — the design switch (useDesign): LegacyPopconfirm, or NucleonPopconfirm under design="nucleon"; attaches .ConfirmMessage
+ LegacyPopconfirm.tsx — the legacy component (forwardRef, wraps @synerise/ds-popover)
+ NucleonPopconfirm/
+ NucleonPopconfirm.tsx — the Nucleon adapter (Nucleon Popover)
+ NucleonPopconfirm.map.ts — MAPPING (legacy API → Nucleon) and the adapter's pure helpers
+ NucleonPopconfirm.styles.ts — the trigger span and the carousel image
+ __specs__/ — mapping helpers, DOM contract parity, open/close paths, trigger, fallback
  Popconfirm.types.ts — PopconfirmProps, PopconfirmType, PopconfirmTexts
  Popconfirm.styles.tsx — all styled-components for Popconfirm
  Popconfirm.const.ts — POPOVER_OFFSET_CONFIG (mainAxis: 16)
@@ -87,6 +93,36 @@ A lightweight confirmation feedback component: clicking the child triggers `onCl
 | `displayDuration` | `number` | `5000` | How long (ms) the message stays visible |
 | `placement` | `'top' \| 'left' \| 'right' \| 'bottom' \| 'topLeft' \| 'topRight' \| 'bottomLeft' \| 'bottomRight'` | `'topLeft'` | Tooltip placement |
 
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` `Popconfirm` renders a Nucleon `Popover` (`@synerise/nucleon/Popover`):
+`PopoverTrigger` on the child, `PopoverContent` with `PopoverHeader` (`title`, `icon` in the muted 40 px box,
+`closeIcon` as a labelled `PopoverClose`), `PopoverBody` (`description`, `withLink`, `images`) and
+`PopoverFooter` (the same two ds-buttons, Cancel then OK, unless `hideButtons`). The full table is `MAPPING`
+in `NucleonPopconfirm/NucleonPopconfirm.map.ts`; the decisions are rows `popconfirm-NN` of the batch-4
+decision page.
+
+- **Behaviour is the legacy one.** `open` still syncs false → true only; trigger press, outside press,
+  Escape and focus out call `onOpenChange`, OK / Cancel / the close icon close without it; `staticVisible`
+  ignores outside press and Escape; `disabled` renders the bare children; the popconfirm registers with
+  `closeAllOverlays` (kind `popconfirm`) while open.
+- **Trigger.** The child is the trigger (Base UI `render`), so its own props and ref stay and `ref` is the
+  trigger element; `asChild={false}` or a non-element child gets the legacy flex span. Whether the element is
+  a real `<button>` is checked after mount, so a `div` trigger gets `role="button"` and keyboard activation.
+  `trigger={[]}` opens only from `open`; `hover` / `focus` open on press and warn.
+- **Position.** `placement` (default `top`) and `offsetConfig` go through `toNucleonPosition`,
+  `getPopupContainer` and `zIndex` through `useLayerContainer` (ds-core): with `zIndex` the layer portals into a
+  host carrying `--nc-popup-z-index`; without, the design bridge stacks Nucleon popups above legacy modals. No arrow; unset, Nucleon's gap replaces the
+  16 px offset. `flipConfig` / `shiftConfig` warn (Base UI keeps the layer in view).
+- **Layer.** `overlayClassName` / `overlayStyle` reach the Nucleon layer, which also carries `ds-popconfirm`,
+  `data-testid="popover-popconfirm-content"` and `data-popover-content="true"`; `overlayStyle.width` in px
+  becomes Popover's `width` (default 320 px). The trigger keeps `data-testid="popover-popconfirm-trigger"`
+  (unless the child sets its own) and `data-popover-trigger`.
+- **Dropped:** `buttonsAlign` (the footer keeps its buttons at the end; `left` warns), `titlePadding`
+  (Popover owns its spacing), the legacy arrow.
+- **Legacy fallback:** `images` render ds-carousel inside `LegacyDesignScope` (Nucleon has no slideshow).
+- **`ConfirmMessage`** has no Nucleon branch: its bubble is ds-tooltip's and follows that adapter.
+
 ## Usage patterns
 
 ```tsx
@@ -153,4 +189,4 @@ import { ConfirmMessage } from '@synerise/ds-popconfirm';
 - **`hideButtons` type is `ReactNode`**, not `boolean`. Any truthy value hides buttons. This is a type inaccuracy in the source.
 - **`Popconfirm.ConfirmMessage`** is a deprecated access pattern — use the named export `ConfirmMessage` instead (JSDoc `@deprecated` comment in `Popconfirm.tsx`).
 - **`buttonsAlign`** default is effectively right-aligned (`flex-end`) when undefined, but the README says default is `'right'` — the prop simply being absent achieves the same visual result via a falsy branch.
-- Tests use **Jest** (not Vitest), consistent with `jest.config.js` present in package root.
+- Tests use **Vitest**, configured only in the root `vite.config.base.ts`.

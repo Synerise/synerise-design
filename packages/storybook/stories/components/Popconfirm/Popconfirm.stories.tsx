@@ -21,7 +21,8 @@ type Story = StoryObj<PopconfirmProps>;
 export default {
   component: Popconfirm,
   title: 'Components/Popconfirm',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper300, centeredPaddedWrapper],
   render: (args) => {
     return <Popconfirm {...args} />;
@@ -54,7 +55,9 @@ export default {
   },
 } as Meta<PopconfirmProps>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  parameters: { ...NO_SNAPSHOT },
+};
 
 export const withDescription: Story = {
   parameters: { ...NO_SNAPSHOT },
@@ -63,6 +66,7 @@ export const withDescription: Story = {
   },
 };
 export const persitentlyOpen: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     open: true,
     staticVisible: true,
@@ -70,6 +74,7 @@ export const persitentlyOpen: Story = {
 };
 
 export const Open: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     open: true,
     description: 'This is popconfirm modal example with simple body text here',

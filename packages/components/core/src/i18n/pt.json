@@ -557,6 +557,9 @@
     },
     "SECTION-MESSAGE": {
       "DISMISS": "Fechar"
+    },
+    "POPCONFIRM": {
+      "CLOSE": "Fechar"
     }
   }
 }

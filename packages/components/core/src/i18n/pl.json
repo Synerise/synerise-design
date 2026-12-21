@@ -502,6 +502,9 @@
     },
     "SECTION-MESSAGE": {
       "DISMISS": "Zamknij"
+    },
+    "POPCONFIRM": {
+      "CLOSE": "Zamknij"
     }
   }
 }
