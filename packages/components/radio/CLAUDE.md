@@ -6,19 +6,66 @@
 
 ```
 src/
- Radio.tsx — assembles Radio (= RadioBase) + .Group + .Button
+ Radio.tsx — assembles Radio + .Group + .Button as useDesign() switches (legacy or Nucleon)
+ RadioButtonSwitch.tsx — the Radio.Button switch (legacy in both designs)
  Radio.types.ts — RadioProps, RadioGroupProps, RadioButtonProps, RadioChangeEvent, RadioValueType
- Radio.styles.tsx — styled-components (RadioLabel = radio-dot visual; RadioGroupWrapper = layout + segmented buttons)
- RadioGroup.tsx — DS-native Radio.Group (single-select context provider)
- RadioContext.ts — group context (value + onChange)
+ Radio.styles.tsx — legacy styled-components (RadioLabel = radio-dot visual; RadioGroupWrapper = layout + segmented buttons)
+ LegacyRadioGroup.tsx — the legacy DS-native Radio.Group (single-select context provider)
+ RadioContext.ts — group context (value + onChange), shared by both designs
  components/
-   RadioBase.tsx — the radio input (DOM + group consumption + event synthesis)
+   LegacyRadioBase.tsx — the legacy radio input (exports RadioBase: DOM + group consumption + event synthesis)
    RadioButton.tsx — segmented button-style radio
+ NucleonRadio/ — the Nucleon adapter (see "Nucleon adapter" below)
+   NucleonRadio.tsx — a Radio as Nucleon Choice + Radio
+   NucleonRadioGroup.tsx — Radio.Group as Nucleon RadioGroup, or the legacy group for segmented buttons
+   NucleonRadioButton.tsx — Radio.Button: the legacy button in LegacyDesignScope
+   NucleonRadioContext.ts — the radios' registry inside a Nucleon group
+   NucleonRadio.map.ts — MAPPING, value keys, button detection, group layout
+   NucleonRadio.styles.ts — the fullWidth row, the ds-radio-box hook wrapper, the info glyph size
  index.ts — public exports
- __specs__/Radio.spec.tsx — Vitest tests
+ __specs__/ — Vitest tests (NucleonRadio/__specs__ for the adapter)
 ```
-
 No LESS, no antd — antd's base + `radio.mixin.less` were inlined into `Radio.styles.tsx`.
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Radio` and `Radio.Group` render Nucleon; `Radio.Button` stays legacy until
+Nucleon's toggle group lands. The legacy files are unchanged (`LegacyRadioGroup.tsx`, `components/LegacyRadioBase.tsx`,
+`components/RadioButton.tsx`, `Radio.styles.tsx`, which stays so a deep `dist/Radio.styles` import still resolves).
+Nucleon's Choice, Radio, Icon and Tooltip styles are imported by the module.
+
+- **Radio** → Nucleon `Choice` (a `<label>` row) around a Nucleon `Radio`. `label` (or the deprecated `children`) is
+  the Choice title (one line, truncated), `description` its description, `disabled` (or the group's) its
+  `isDisabled`. `tooltip` / `tooltipConfig` → an info glyph in `labelTrailing` with a Nucleon `Tooltip`
+  (`tooltipConfig.title` wins; its other props are dropped with a `[nucleon-compat]` warning); the trigger is a
+  `span[data-testid="label-tooltip-trigger"]`, since a button inside the row's `<label>` would take its clicks.
+- **Radio.Group** → Nucleon `RadioGroup` (the atom), not `ChoiceGroup`: ChoiceGroup takes `options` only, inside a
+  fieldset with a legend and a panel, while DS groups take children. `options` render the same rows. `fullWidth`
+  lays the options out in one full-width row, equal widths, 16 px apart; `big` is dropped with a warning; `size`
+  and `buttonStyle` only ever styled buttons.
+- **Values** are keyed as `String(value)` for Nucleon (the hidden input's `value` stays `String(value)`), but
+  `onChange`'s `target.value` is the radio's own value, booleans and numbers included. Two values with the same
+  string in one group (`1` and `'1'`) would clash.
+- **onChange**: the event is synthesised as before from Nucleon's change (click, row click, arrow keys). Inside a
+  group each radio registers how it selects itself (`NucleonRadioContext`), so its own `onChange` still fires
+  before the group's.
+- **Stand-alone radios** (`checked` / `defaultChecked`, no group) get a Nucleon `RadioGroup` of one, rendered as a
+  span in the row's control slot: a Base UI radio is only checkable inside a group.
+- **Legacy fallback** — `Radio.Button` renders the legacy button inside `LegacyDesignScope`, its children in the
+  outer design (`withOuterDesign`). A `Radio.Group` with `optionType="button"` or a `Radio.Button` among its children
+  (looked for through fragments, not inside other components) renders `LegacyRadioGroup` in `LegacyDesignScope`,
+  with its children back in the outer design, so a `<Radio>` among them still renders Nucleon.
+- **Kept DOM contract** (no `checkDesignContract`: Radio has no ref, and its `data-*` / `aria-*` / `id` went to the
+  input, not the root, so the spec checks this instead): the row root carries `ds-radio-field ds-radio
+  ant-radio-wrapper` plus `ds-radio-checked` / `ds-radio-disabled`, the caller's `className`, `style`, `onClick`
+  and `styled()` overrides; a `display: contents` `span.ds-radio-box.ant-radio` (with its state classes) wraps the
+  circle (`ds-radio-inner ant-radio-inner`) and Base UI's hidden `<input type="radio">`; `data-*`, `aria-*` and
+  `tabIndex` go to the Nucleon radio, `id` to the hidden input (Base UI's choice; the legacy input had it too), and
+  `autoFocus` focuses the radio on mount. Unset `id` / `tabIndex` are not passed at all: an explicit `undefined`
+  overrides Base UI's roving tab stop and leaves the group with none. The group root keeps `ds-radio-group`
+  (`ant-radio-group`, `ds-radio-group-{outline|solid}`) and forwards `id`, `style`, focus / blur / mouse handlers
+  and `data-*` / `aria-*` / `role` only.
+- `MAPPING` in `NucleonRadio.map.ts` lists every row; the decisions are on the batch-3 decision page.
 
 ## Public exports
 
@@ -126,4 +173,4 @@ All styling is in `Radio.styles.tsx` (no LESS).
 - **`onChange` order (antd parity)**: a child's own `onChange` fires *before* the group's, for both `Radio` and `Radio.Button`. Consumers let both handlers write the same state and rely on the group's write landing last — reversing the order silently flips last-writer-wins. Covered by tests in `__specs__`.
 - **`RadioChangeEvent`** is synthesised from the native input change. The child builds `target` from its own props (`value`, `checked`, `name`, `disabled`, `type: 'radio'`, `id`/`autoFocus`/`tabIndex` on `Radio`, plus any `data-*`/`aria-*` it was given) and hands it to the group, as antd's rc-checkbox did — so consumers can read more than the value. `target.value` is `RadioValueType` (consumers needing a narrower type cast it — antd typed it `any`).
 - **`AdditionalData` styled-component** is marked `@deprecated` in its source comment but is still the live wrapper div for `Description` — the comment is misleading.
-- **Uses Vitest** for testing.
+- **Uses Vitest** for testing. The adapter spec stubs `PointerEvent` (missing in jsdom), which Base UI's radio dispatches on click.
