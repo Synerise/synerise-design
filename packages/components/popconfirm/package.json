@@ -47,7 +47,8 @@
     "@synerise/ds-carousel": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
     "@synerise/ds-popover": "workspace:^",
-    "@synerise/ds-tooltip": "workspace:^"
+    "@synerise/ds-tooltip": "workspace:^",
+    "@synerise/nucleon": "^0.9.0"
   },
   "devDependencies": {
     "@testing-library/user-event": "^14",
@@ -55,7 +56,8 @@
   },
   "peerDependencies": {
     "@synerise/ds-core": "*",
-    "react": ">=16.9.0 <= 18.3.1",
+    "react": ">=18.3.0 <= 18.3.1",
+    "react-intl": ">=3.12.0 <= 6.8",
     "styled-components": "^5.3.3"
   }
 }

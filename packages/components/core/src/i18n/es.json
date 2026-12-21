@@ -555,6 +555,9 @@
     },
     "SECTION-MESSAGE": {
       "DISMISS": "Cerrar"
+    },
+    "POPCONFIRM": {
+      "CLOSE": "Cerrar"
     }
   }
 }
