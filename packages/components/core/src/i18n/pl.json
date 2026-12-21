@@ -490,6 +490,12 @@
       "FULLSCREEN": "Pełny ekran",
       "FULLSCREEN-TITLE": "Tekst sformatowany",
       "CLOSE-FULLSCREEN": "Zamknij pełny ekran"
+    },
+    "LOADER": {
+      "LOADING": "Ładowanie"
+    },
+    "BROADCAST-BAR": {
+      "DISMISS": "Zamknij"
     }
   }
 }

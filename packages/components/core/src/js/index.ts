@@ -23,6 +23,12 @@ export {
 } from './DSProvider/ThemeProvider/theme';
 export * from './data-format';
 export { designCompatWarning } from './design/designCompatWarning';
+export {
+  isLegacyIcon,
+  toNucleonGlyph,
+  toNucleonIcon,
+} from './design/toNucleonIcon';
+export { type TooltipTitle, tooltipTitle } from './design/tooltipTitle';
 export { default as mediaQuery } from './mediaQuery/mediaQuery';
 export {
   type CloseAllOverlaysOptions,

@@ -545,6 +545,12 @@
       "FULLSCREEN": "Tela cheia",
       "FULLSCREEN-TITLE": "Texto formatado",
       "CLOSE-FULLSCREEN": "Fechar tela cheia"
+    },
+    "LOADER": {
+      "LOADING": "Carregando"
+    },
+    "BROADCAST-BAR": {
+      "DISMISS": "Fechar"
     }
   }
 }

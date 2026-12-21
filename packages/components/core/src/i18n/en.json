@@ -548,6 +548,12 @@
       "FULLSCREEN": "Fullscreen",
       "FULLSCREEN-TITLE": "Rich text",
       "CLOSE-FULLSCREEN": "Close fullscreen"
+    },
+    "LOADER": {
+      "LOADING": "Loading"
+    },
+    "BROADCAST-BAR": {
+      "DISMISS": "Dismiss"
     }
   }
 }
