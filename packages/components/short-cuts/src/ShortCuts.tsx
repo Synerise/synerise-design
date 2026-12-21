@@ -1,41 +1,23 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 
-import Icon from '@synerise/ds-icon';
-import { Text } from '@synerise/ds-typography';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from './ShortCuts.style';
+import LegacyShortCuts from './LegacyShortCuts';
+import NucleonShortCuts from './NucleonShortCuts/NucleonShortCuts';
 import type { ShortCutsProps } from './ShortCuts.types';
 
-const ShortCuts = ({
-  size = 'L',
-  children,
-  color,
-  icon,
-  autoWidth,
-  ...htmlAttributes
-}: ShortCutsProps) => {
-  return (
-    <S.Wrapper
-      color={color}
-      size={size}
-      autoWidth={autoWidth}
-      isIcon={Boolean(icon)}
-      {...htmlAttributes}
-    >
-      {icon ? (
-        <Icon
-          color={
-            color === 'dark'
-              ? 'var(--ds-color-icon-base-onsolid)'
-              : 'var(--ds-color-icon-base-default)'
-          }
-          component={icon}
-          size={12}
-        />
-      ) : (
-        <Text size="xsmall">{children}</Text>
-      )}
-    </S.Wrapper>
-  );
-};
+/**
+ * Renders the legacy key cap, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref: the legacy cap never had one.
+ */
+const ShortCuts = forwardRef<HTMLElement, ShortCutsProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonShortCuts {...props} ref={ref} />
+  ) : (
+    <LegacyShortCuts {...props} />
+  ),
+);
+
+ShortCuts.displayName = 'ShortCuts';
+
 export default ShortCuts;

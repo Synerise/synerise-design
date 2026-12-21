@@ -10,6 +10,7 @@ import {
   controlFromOptionsArray,
   REACT_NODE_AS_STRING,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 const COLOR_OPTIONS = {
   Dark: 'dark',
@@ -18,7 +19,10 @@ const COLOR_OPTIONS = {
 
 export default {
   title: 'Components/ShortCuts',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   component: ShortCuts,
   decorators: [centeredPaddedWrapper],
   argTypes: {
