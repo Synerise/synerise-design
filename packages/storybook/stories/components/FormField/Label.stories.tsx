@@ -7,13 +7,16 @@ import {
   REACT_NODE_AS_STRING,
   STRING_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   component: FormFieldLabel,
   title: 'Components/FormField/Subcomponents',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
+    // FormFieldMatrix snapshots these in both designs.
+    ...NO_SNAPSHOT,
   },
   args: {
     label: 'Label',

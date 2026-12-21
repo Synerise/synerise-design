@@ -1,27 +1,15 @@
 import React from 'react';
 
-import * as S from '../FormField.styles';
-import type { ContentAboveProps } from '../FormField.types';
-import { FormFieldLabel } from './FormFieldLabel';
+import { useDesign } from '@synerise/ds-core';
 
-export const ContentAboveElement = ({
-  label,
-  id,
-  tooltip,
-  tooltipConfig,
-  rightSide,
-}: ContentAboveProps) => {
-  return label || rightSide ? (
-    <S.ContentAbove>
-      <FormFieldLabel
-        label={label}
-        id={id}
-        tooltip={tooltip}
-        tooltipConfig={tooltipConfig}
-      />
-      <S.RightSide>{rightSide}</S.RightSide>
-    </S.ContentAbove>
+import type { ContentAboveProps } from '../FormField.types';
+import { NucleonContentAbove } from '../NucleonFormField/NucleonContentAbove';
+import { ContentAboveElement as LegacyContentAboveElement } from './LegacyContentAboveElement';
+
+/** The legacy label row, or its Nucleon adapter under `DSProvider design="nucleon"`. */
+export const ContentAboveElement = (props: ContentAboveProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonContentAbove {...props} />
   ) : (
-    <></>
+    <LegacyContentAboveElement {...props} />
   );
-};

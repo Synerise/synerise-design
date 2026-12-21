@@ -6,13 +6,16 @@ import {
 } from '@synerise/ds-form-field';
 
 import { fixedWrapper400, REACT_NODE_AS_STRING } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   component: ContentBelowElement,
   title: 'Components/FormField/Subcomponents',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
+    // FormFieldMatrix snapshots these in both designs.
+    ...NO_SNAPSHOT,
   },
   args: {
     description: 'Description',
