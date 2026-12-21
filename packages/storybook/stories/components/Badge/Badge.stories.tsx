@@ -23,7 +23,10 @@ import { AVATAR_ARG_TYPES, STATUSES, VARIANTS } from './constants';
 export default {
   title: 'Components/Badge',
   component: Badge,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   decorators: [fixedWrapper400],
   argTypes: {
     count: { ...NUMBER_CONTROL },
@@ -269,6 +272,51 @@ export const Count: StoryObj<BadgeProps> = {
 
 export const StatusDot: StoryObj<BadgeProps> = {
   render: ({ status }) => <BadgeWithLabel status={status}>test</BadgeWithLabel>,
+  args: {
+    status: 'active',
+  },
+};
+
+/**
+ * The legacy `status` + `text` API: a dot with its label, one per status.
+ */
+export const WithText: StoryObj<BadgeProps> = {
+  parameters: {
+    controls: {
+      include: [],
+    },
+  },
+  render: () => (
+    <div style={{ display: 'grid', gap: '8px' }}>
+      {STATUSES.map((status) => (
+        <Badge key={status} status={status} text={`Status ${status}`} />
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * `offset` moves an overlay badge from its corner, as call sites hand-tune it per anchor.
+ */
+export const Offset: StoryObj<BadgeProps> = {
+  parameters: {
+    controls: {
+      include: ['status'],
+    },
+  },
+  render: (args) => (
+    <div style={ROW}>
+      <Badge {...args}>
+        <div style={CONTENT_BOX} />
+      </Badge>
+      <Badge {...args} offset={[-5, 5]}>
+        <div style={CONTENT_BOX} />
+      </Badge>
+      <Badge {...args} offset={[-8, 8]}>
+        <div style={CONTENT_BOX} />
+      </Badge>
+    </div>
+  ),
   args: {
     status: 'active',
   },

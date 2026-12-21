@@ -1,38 +1,23 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
+
+import { useDesign } from '@synerise/ds-core';
 
 import type { BadgeProps } from './Badge.types';
-import BadgeCore from './BadgeCore';
-import BadgeWithLabel from './BadgeWithLabel';
+import LegacyBadge from './LegacyBadge';
+import NucleonBadge from './NucleonBadge/NucleonBadge';
 
 /**
- * Public Badge.
- *
- * When `text` is provided the badge renders as a status/dot badge aligned next to that label —
- * delegating to `BadgeWithLabel` (this restores the legacy antd `status` + `text` API so consumers
- * don't have to switch to `BadgeWithLabel` by hand). Otherwise it renders the dot/count badge
- * (`BadgeCore`).
+ * Renders the legacy badge, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref: the legacy badge never had one.
  */
-const Badge = ({ text, ...props }: BadgeProps) => {
-  const hasText =
-    text !== undefined && text !== null && text !== false && text !== '';
+const Badge = forwardRef<HTMLSpanElement, BadgeProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonBadge {...props} ref={ref} />
+  ) : (
+    <LegacyBadge {...props} />
+  ),
+);
 
-  if (hasText) {
-    return (
-      <BadgeWithLabel
-        status={props.status}
-        customColor={props.customColor}
-        flag={props.flag}
-        pulsing={props.pulsing}
-        dot={props.dot}
-        className={props.className}
-        style={props.style}
-      >
-        {text}
-      </BadgeWithLabel>
-    );
-  }
-
-  return <BadgeCore {...props} />;
-};
+Badge.displayName = 'Badge';
 
 export default Badge;

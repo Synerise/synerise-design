@@ -1,33 +1,27 @@
-import React, { type CSSProperties, type ReactNode } from 'react';
+import React, { forwardRef } from 'react';
 
-import type { BadgeProps } from './Badge.types';
-import BadgeCore from './BadgeCore';
-import * as S from './BadgeWithLabel.styles';
+import { useDesign } from '@synerise/ds-core';
 
-export type BadgeWithLabelProps = Pick<
-  BadgeProps,
-  'status' | 'customColor' | 'flag' | 'pulsing' | 'dot'
-> & {
-  /** Label rendered next to the badge dot. */
-  children?: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-};
+import LegacyBadgeWithLabel, {
+  type BadgeWithLabelProps,
+} from './LegacyBadgeWithLabel';
+import NucleonBadgeWithLabel from './NucleonBadge/NucleonBadgeWithLabel';
+
+export type { BadgeWithLabelProps };
 
 /**
- * A status/dot `Badge` aligned next to a text label — the antd-free replacement for the old
- * `Badge` `text` prop. Owns the dot↔label alignment so consumers don't have to.
+ * Renders the legacy dot + label, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref.
  */
-const BadgeWithLabel = ({
-  children,
-  className,
-  style,
-  ...badgeProps
-}: BadgeWithLabelProps) => (
-  <S.Wrapper className={className} style={style}>
-    <BadgeCore {...badgeProps} />
-    <S.Label>{children}</S.Label>
-  </S.Wrapper>
+const BadgeWithLabel = forwardRef<HTMLSpanElement, BadgeWithLabelProps>(
+  (props, ref) =>
+    useDesign() === 'nucleon' ? (
+      <NucleonBadgeWithLabel {...props} ref={ref} />
+    ) : (
+      <LegacyBadgeWithLabel {...props} />
+    ),
 );
+
+BadgeWithLabel.displayName = 'BadgeWithLabel';
 
 export default BadgeWithLabel;
