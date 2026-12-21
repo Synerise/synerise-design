@@ -39,11 +39,16 @@ export const Button = styled(NucleonButtonBase)<AdapterStyleProps>`
     display: contents;
   }
 
+  /* Icon-side padding on the side where an icon is the edge item. The tag and the loading marker
+     sit in a trailing button-trail span, so an icon just before it still counts as the end edge. */
   &&:where([data-size='sm'], [data-size='md'], [data-size='lg']) {
     &:has(.ds-button-label > [data-slot='icon']:first-child) {
       padding-inline-start: var(--nucleon-space-2);
     }
-    &:has(.ds-button-label > [data-slot='icon']:last-child) {
+    &:has(
+        .ds-button-label > [data-slot='icon']:last-child,
+        .ds-button-label > [data-slot='icon'] + [data-slot='button-trail']
+      ) {
       padding-inline-end: var(--nucleon-space-2);
     }
   }
