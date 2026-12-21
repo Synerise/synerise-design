@@ -409,6 +409,12 @@ export const createViteConfig = (
       environment: 'jsdom',
       setupFiles: [resolve(__dirname, './config/vitest/setup.ts')],
       include: ['src/**/*.{spec,test}.{ts,tsx}'],
+      server: {
+        deps: {
+          // Its styles entries import CSS, which Node cannot load; inlined, Vite handles it.
+          inline: [/@synerise\/nucleon/],
+        },
+      },
     },
     // Spread remaining config overrides (except build which we handle above)
     ...Object.fromEntries(

@@ -1,12 +1,8 @@
-import React, { forwardRef, type ReactNode, useEffect, useState } from 'react';
+import React, { forwardRef, type ReactNode } from 'react';
 
 import * as S from './BaseButton.styles';
 import type { BaseButtonProps } from './BaseButton.types';
-
-const sizeModifierMap: Record<string, string> = {
-  large: 'lg',
-  small: 'sm',
-};
+import { getButtonClassHooks, useDelayedLoading } from './BaseButton.utils';
 
 function isFragment(child: ReactNode): boolean {
   return React.isValidElement(child) && child.type === React.Fragment;
@@ -57,27 +53,7 @@ const BaseButton = forwardRef<
     },
     ref,
   ) => {
-    const [innerLoading, setInnerLoading] = useState(false);
-
-    useEffect(() => {
-      let delayTimer: ReturnType<typeof setTimeout> | null = null;
-
-      if (typeof loading === 'object' && loading.delay) {
-        delayTimer = setTimeout(() => {
-          delayTimer = null;
-          setInnerLoading(true);
-        }, loading.delay);
-      } else {
-        setInnerLoading(!!loading);
-      }
-
-      return () => {
-        if (delayTimer) {
-          clearTimeout(delayTimer);
-          delayTimer = null;
-        }
-      };
-    }, [loading]);
+    const innerLoading = useDelayedLoading(loading);
 
     const handleClick = (e: React.MouseEvent<HTMLElement>): void => {
       if (innerLoading || disabled) {
@@ -87,18 +63,8 @@ const BaseButton = forwardRef<
       onClick?.(e);
     };
 
-    const modifiers = [
-      type,
-      size && sizeModifierMap[size],
-      block && 'block',
-      innerLoading && 'loading',
-    ].filter(Boolean);
     const classes = [
-      'ant-btn',
-      ...modifiers.flatMap((modifier) => [
-        `ant-btn-${modifier}`,
-        `ds-button-${modifier}`,
-      ]),
+      ...getButtonClassHooks({ type, size, block, isLoading: innerLoading }),
       className,
     ]
       .filter(Boolean)

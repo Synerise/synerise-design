@@ -64,6 +64,20 @@ const preview: Preview = {
         ],
       },
     },
+    dsDesign: {
+      description: 'Which implementation the ds-* components render',
+      toolbar: {
+        title: 'Design',
+        icon: 'component',
+        items: [
+          { value: 'legacy', title: 'Legacy' },
+          { value: 'nucleon', title: 'Nucleon' },
+        ],
+      },
+    },
+  },
+  initialGlobals: {
+    dsDesign: 'legacy',
   },
   decorators: [
     (Story, storyContext) => {
@@ -82,6 +96,7 @@ const preview: Preview = {
         // DSProvider injects both themes and toggles data-ds-theme on <html> from `mode`,
         // keeping the CSS vars and useTheme().tokens in sync with the Theme toolbar.
         mode: selectedTheme,
+        design: storyContext.globals.dsDesign,
       };
       return <DSProvider {...DSProviderProps}>{Story()}</DSProvider>;
     },

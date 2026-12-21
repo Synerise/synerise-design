@@ -1,0 +1,54 @@
+import styled, { css } from 'styled-components';
+
+import { toCssSize } from '@synerise/ds-utils';
+import NucleonButtonBase from '@synerise/nucleon/Button';
+
+type AdapterStyleProps = {
+  $fluidMinWidth?: string | number;
+};
+
+// `&&` outranks Nucleon's one-class `.root:where(...)` rules whichever stylesheet loads last.
+export const Button = styled(NucleonButtonBase)<AdapterStyleProps>`
+  && {
+    &.ds-button-block {
+      width: 100%;
+    }
+    &[data-group-variant='left-rounded'] {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    &[data-group-variant='right-rounded'] {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    &[data-group-variant='squared'] {
+      border-radius: 0;
+    }
+    &.read-only {
+      pointer-events: none;
+    }
+    ${(props) =>
+      props.$fluidMinWidth !== undefined &&
+      css`
+        min-width: ${toCssSize(props.$fluidMinWidth)};
+      `}
+  }
+
+  /* The label wrapper and Nucleon's label run step aside, so icons and text stay flex items. */
+  && [data-slot='button-label'] {
+    display: contents;
+  }
+
+  &&:where([data-size='sm'], [data-size='md'], [data-size='lg']) {
+    &:has(.ds-button-label > [data-slot='icon']:first-child) {
+      padding-inline-start: var(--nucleon-space-2);
+    }
+    &:has(.ds-button-label > [data-slot='icon']:last-child) {
+      padding-inline-end: var(--nucleon-space-2);
+    }
+  }
+`;
+
+export const Label = styled.span`
+  display: contents;
+`;

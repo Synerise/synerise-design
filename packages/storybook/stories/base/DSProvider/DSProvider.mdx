@@ -73,6 +73,7 @@ export const App = () => (
     <tr><td><code>onErrorIntl</code></td><td><code>(error) =&gt; void</code></td><td>—</td><td>react-intl error handler — suppress or log missing translation keys.</td></tr>
     <tr><td><code>theme</code></td><td><code>ThemePropsVars</code></td><td><code>dsTheme</code></td><td>Override the styled-components theme; merged with the defaults.</td></tr>
     <tr><td><code>mode</code></td><td><code>'light' | 'dark' | 'system'</code></td><td><em>(omitted)</em></td><td>Colour scheme. Sets <code>data-ds-theme</code> on <code>&lt;html&gt;</code>. See <a href="#theming">Theming</a>.</td></tr>
+    <tr><td><code>design</code></td><td><code>'legacy' | 'nucleon'</code></td><td><code>'legacy'</code></td><td>Which implementation the ds-* components render. See <a href="#design">Design</a>.</td></tr>
     <tr><td><code>dataFormatConfig</code></td><td><code>DataFormatConfig</code></td><td>EU notation</td><td>Date / number format notation config.</td></tr>
     <tr><td><code>toasterProps</code></td><td><code>false | Partial&lt;ToasterProps&gt;</code></td><td><code>false</code></td><td>Enable / configure the toast container. <code>false</code> renders no <code>&lt;Toaster&gt;</code>.</td></tr>
     <tr><td><code>children</code></td><td><code>ReactNode</code></td><td>—</td><td>App content.</td></tr>
@@ -169,6 +170,19 @@ tokens.
 > Because theming is document-level, a nested/subtree theme (a dark card inside a light
 > page) is not supported out of the box. A nested `DSProvider` follows the outermost one:
 > it does not inject the tokens again and ignores its own `mode`.
+
+### Design
+
+`design="nucleon"` switches every component that has a Nucleon adapter (today: `Button`) to
+it, and redirects the DS semantic colour tokens to Nucleon's, so the components without an
+adapter, and app code that styles with the semantic colour tokens, take the Nucleon colours too. That
+redirect is the *design bridge*: see **Introduction / DSProvider / Design bridge** for the
+mapping. `theme.tokens` follows the bridge; `theme.palette` and `theme.variable()` keep their
+legacy values.
+
+Like `mode`, it is document-level: the outermost provider sets `data-ds-design` (and Nucleon's
+`data-nucleon-theme`) on `<html>`, and a nested provider follows it. Read it in a component with
+`useDesign()`.
 
 ### Avoiding a flash on load (FOUC)
 
@@ -339,6 +353,7 @@ setOptions({ position: 'top-right' }); // change position after mount
     <tr><td><code>mediaQuery</code></td><td><code>from</code> / <code>to</code> / <code>only</code> responsive tagged-template helpers.</td></tr>
     <tr><td><code>theme</code></td><td>The default theme object, for use outside styled-components (tests, inline styles).</td></tr>
     <tr><td><code>themeVariables</code></td><td>All CSS variable name → value pairs.</td></tr>
+    <tr><td><code>useDesign()</code></td><td>The document design: <code>'legacy' | 'nucleon'</code>.</td></tr>
     <tr><td><code>ThemeMode</code></td><td>Type alias: <code>'light' | 'dark' | 'system'</code>.</td></tr>
   </tbody>
 </table>

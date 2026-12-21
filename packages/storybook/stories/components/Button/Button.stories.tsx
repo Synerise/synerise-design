@@ -14,7 +14,7 @@ import {
   controlFromOptionsArray,
   reactNodeAsSelect,
 } from '../../utils';
-import { NO_SNAPSHOT } from '../../utils/chromatic';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 import {
   BUTTON_CUSTOM_COLORS,
   BUTTON_TYPES,
@@ -30,7 +30,8 @@ type Story = StoryObj<ButtonProps>;
 const meta: Meta<ButtonProps> = {
   title: 'Components/Button/Button',
   render: ({ children, ...args }) => <Button {...args}>{children}</Button>,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   component: Button,
   decorators: [buttonDecorator],
   parameters: {
@@ -466,6 +467,7 @@ const MODES = [
 ];
 
 export const ButtonMatrix: Story = {
+  parameters: { ...NUCLEON_MODE },
   render: (args) => {
     return (
       <Matrix>
@@ -503,16 +505,16 @@ export const ButtonMatrix: Story = {
 };
 
 export const ButtonMatrixHover: Story = {
+  ...ButtonMatrix,
   parameters: {
     pseudo: { hover: true },
   },
-  ...ButtonMatrix,
 };
 export const ButtonMatrixFocus: Story = {
+  ...ButtonMatrix,
   parameters: {
     pseudo: { focusVisible: true },
   },
-  ...ButtonMatrix,
 };
 
 /**
