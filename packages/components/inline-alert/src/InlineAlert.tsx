@@ -1,45 +1,24 @@
-import React, { useMemo } from 'react';
+import React, { forwardRef } from 'react';
 
-import Icon from '@synerise/ds-icon';
+import { useDesign } from '@synerise/ds-core';
 
-import { ICONS } from './InlineAlert.const';
-import * as S from './InlineAlert.styles';
 import type { InlineAlertProps } from './InlineAlert.types';
+import LegacyInlineAlert from './LegacyInlineAlert';
+import NucleonInlineAlert from './NucleonInlineAlert/NucleonInlineAlert';
 
-const InlineAlert = ({
-  className,
-  type = 'warning',
-  message,
-  withLink,
-  withEmphasis,
-  hoverButton,
-  disabled,
-  customIcon,
-  ...rest
-}: InlineAlertProps) => {
-  const icon = useMemo(() => {
-    return ICONS[type];
-  }, [type]);
-  return (
-    <S.InlineAlertWrapper
-      {...rest}
-      type={type}
-      disabled={disabled}
-      hoverButton={hoverButton}
-      className={`ds-inline-alert ${className || ''}`}
-    >
-      {customIcon || <Icon component={icon} />}
-      {message && (
-        <S.Message>
-          {message}
-          {withLink && <S.LinkWrapper>{withLink}</S.LinkWrapper>}
-          {withEmphasis && !withLink && (
-            <S.EmphasisWrapper>{withEmphasis}</S.EmphasisWrapper>
-          )}
-        </S.Message>
-      )}
-    </S.InlineAlertWrapper>
-  );
-};
+/**
+ * Renders the legacy inline alert, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref: the legacy alert never had one.
+ */
+const InlineAlert = forwardRef<HTMLSpanElement, InlineAlertProps>(
+  (props, ref) =>
+    useDesign() === 'nucleon' ? (
+      <NucleonInlineAlert {...props} ref={ref} />
+    ) : (
+      <LegacyInlineAlert {...props} />
+    ),
+);
+
+InlineAlert.displayName = 'InlineAlert';
 
 export default InlineAlert;
