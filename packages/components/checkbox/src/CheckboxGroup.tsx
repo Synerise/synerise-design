@@ -1,6 +1,8 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 
+import { useDesign } from '@synerise/ds-core';
+
 import type {
   CheckboxGroupProps,
   CheckboxOptionType,
@@ -11,6 +13,8 @@ import {
   type CheckboxGroupContextValue,
 } from './CheckboxContext';
 import { CheckboxBase } from './components/CheckboxBase';
+import { NucleonCheckboxBase } from './NucleonCheckbox/NucleonCheckbox';
+import * as NucleonS from './NucleonCheckbox/NucleonCheckbox.styles';
 import { cx } from './utils';
 
 const GroupWrapper = styled.div`
@@ -26,7 +30,9 @@ const GroupWrapper = styled.div`
 /**
  * DS-native replacement for antd's `Checkbox.Group`. Provides a context that child `Checkbox`es read
  * (checked state + toggle) and emits `onChange` with the checked values ordered by child mount order
- * (or `options` order). Controlled via `value`, uncontrolled via `defaultValue`.
+ * (or `options` order). Controlled via `value`, uncontrolled via `defaultValue`. Under
+ * `DSProvider design="nucleon"` the same context drives Nucleon rows, stacked as ChoiceGroup's
+ * plain variant stacks them.
  */
 const CheckboxGroup = ({
   value,
@@ -39,6 +45,9 @@ const CheckboxGroup = ({
   className,
   style,
 }: CheckboxGroupProps) => {
+  const isNucleon = useDesign() === 'nucleon';
+  const Wrapper = isNucleon ? NucleonS.Group : GroupWrapper;
+  const OptionCheckbox = isNucleon ? NucleonCheckboxBase : CheckboxBase;
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] =
     useState<CheckboxValueType[]>(defaultValue);
@@ -112,22 +121,22 @@ const CheckboxGroup = ({
 
   return (
     <CheckboxGroupContext.Provider value={contextValue}>
-      <GroupWrapper
+      <Wrapper
         className={cx('ant-checkbox-group', 'ds-checkbox-group', className)}
         style={style}
       >
         {normalizedOptions
           ? normalizedOptions.map((option) => (
-              <CheckboxBase
+              <OptionCheckbox
                 key={String(option.value)}
                 value={option.value}
                 disabled={option.disabled}
               >
                 {option.label}
-              </CheckboxBase>
+              </OptionCheckbox>
             ))
           : children}
-      </GroupWrapper>
+      </Wrapper>
     </CheckboxGroupContext.Provider>
   );
 };
