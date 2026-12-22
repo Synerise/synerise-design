@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.11](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-filter@2.1.10...@synerise/ds-item-filter@2.1.11) (2026-12-22)
+
+**Note:** Version bump only for package @synerise/ds-item-filter
+
+
+
+
+
 ## [2.1.10](https://github.com/Synerise/synerise-design/compare/@synerise/ds-item-filter@2.1.9...@synerise/ds-item-filter@2.1.10) (2026-12-10)
 
 **Note:** Version bump only for package @synerise/ds-item-filter
