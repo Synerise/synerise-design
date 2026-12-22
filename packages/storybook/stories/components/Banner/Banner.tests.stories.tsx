@@ -110,3 +110,32 @@ export const Dismiss: Story = {
     await expect(args.onClose).toHaveBeenCalledTimes(1);
   },
 };
+
+/**
+ * The illustration glyph fills the 30 px icon slot in both designs: under Nucleon, ds-icon puts
+ * Nucleon's own icon span between the `.ds-icon` root and the svg.
+ */
+export const IllustrationFillsIconSlot: Story = {
+  // nucleon-adapted: the Nucleon interaction-test project runs this story too.
+  tags: ['nucleon-adapted'],
+  args: { ...NEWS.feature, title: TITLE },
+  parameters: { ...NO_SNAPSHOT },
+  play: async ({ canvasElement }) => {
+    const slot = canvasElement.querySelector<HTMLElement>('.ds-banner-icon');
+    const svg = slot?.querySelector('svg');
+    await expect(svg).toBeTruthy();
+    const slotBox = slot?.getBoundingClientRect();
+    const svgBox = svg?.getBoundingClientRect();
+    await expect({
+      width: svgBox?.width,
+      height: svgBox?.height,
+      left: svgBox?.left,
+      top: svgBox?.top,
+    }).toEqual({
+      width: 30,
+      height: 30,
+      left: slotBox?.left,
+      top: slotBox?.top,
+    });
+  },
+};
