@@ -513,6 +513,13 @@
     "TOAST": {
       "NOTIFICATIONS": "Powiadomienia",
       "CLOSE": "Zamknij"
+    },
+    "STEPPER": {
+      "STEPS": "Kroki",
+      "STEP": "Krok",
+      "DONE": "Gotowe",
+      "WARNING": "Wymaga uwagi",
+      "INVALID": "Nieprawidłowe"
     }
   }
 }

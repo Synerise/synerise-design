@@ -568,6 +568,13 @@
     "TOAST": {
       "NOTIFICATIONS": "Notificações",
       "CLOSE": "Fechar"
+    },
+    "STEPPER": {
+      "STEPS": "Etapas",
+      "STEP": "Etapa",
+      "DONE": "Concluída",
+      "WARNING": "Requer atenção",
+      "INVALID": "Inválida"
     }
   }
 }
