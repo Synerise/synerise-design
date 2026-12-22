@@ -23,7 +23,7 @@ export default {
   component: Slider,
   title: 'Components/Slider/AllocationSlider',
   parameters: { ...NO_SNAPSHOT },
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper400],
   argTypes: {
     disabled: BOOLEAN_CONTROL,

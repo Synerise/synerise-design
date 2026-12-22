@@ -18,7 +18,7 @@ export default {
   component: Slider,
   title: 'Components/Slider/DefaultSlider',
   parameters: { ...NO_SNAPSHOT },
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper400],
 
   render: ({ onChange, ...args }) => {
@@ -115,5 +115,26 @@ export const CustomColor: StoryObj<DefaultSliderProps> = {
   args: {
     value: 50,
     tracksColorMap: TRACKS_COLOR_MAP,
+  },
+};
+
+export const Inverted: StoryObj<DefaultSliderProps> = {
+  args: {
+    value: 30,
+    inverted: true,
+  },
+};
+
+export const WordMarks: StoryObj<DefaultSliderProps> = {
+  args: {
+    value: 0.4,
+    min: 0,
+    max: 1,
+    step: 0.1,
+    tipFormatter: false,
+    marks: {
+      '0': 'Low',
+      '1': 'High',
+    },
   },
 };
