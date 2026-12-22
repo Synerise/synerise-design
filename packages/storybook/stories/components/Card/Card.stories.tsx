@@ -14,6 +14,7 @@ import {
   REACT_NODE_AS_STRING,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import * as S from '../Layout/components/Layout.styles';
 import {
   CARD_CONTENT,
@@ -30,7 +31,8 @@ type Story = StoryObj<CardProps>;
 const CardMeta = {
   component: Card,
   title: 'Components/Card',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'padded',
   },
@@ -64,6 +66,7 @@ const CardMeta = {
 export default CardMeta;
 
 export const Default: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     icon: <CardBadge icon={<CheckS />} />,
   },
@@ -106,6 +109,7 @@ export const withLayout: Story = {
 };
 
 export const Static: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => <Card {...args}>{CARD_CONTENT}</Card>,
   args: {
     icon: <CardBadge icon={<CheckS />} />,
@@ -116,6 +120,7 @@ export const Static: Story = {
 };
 
 export const WithGreyBackground: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     icon: <CardBadge icon={<CheckS />} />,
     background: 'grey-shadow',
@@ -124,6 +129,7 @@ export const WithGreyBackground: Story = {
 };
 
 export const WithStaticSummary: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     icon: <CardBadge icon={<CheckS />} />,
     staticContent: (
@@ -137,6 +143,7 @@ export const WithStaticSummary: Story = {
 };
 
 export const HeaderVariants: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => (
     <CardGroup columns={1}>
       {CARD_HEADER_VARIANTS.map((variantArgs: Partial<CardProps>) => (
@@ -162,6 +169,7 @@ export const HeaderVariants: Story = {
 };
 
 export const BadgeVariants: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => (
     <CardGroup columns={1}>
       {TYPES_OF_BADGES.map((badge, index) => (
@@ -179,6 +187,7 @@ export const CustomBadge: StoryObj<CardProps & { customBadgeType: string }> = {
     return defaultRender({ ...args, renderBadge });
   },
   parameters: {
+    ...NO_SNAPSHOT,
     controls: {
       include: ['customBadgeType'],
     },

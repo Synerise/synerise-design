@@ -12,7 +12,8 @@ type Story = StoryObj<CardGroupProps>;
 export default {
   component: CardGroup,
   title: 'Components/Card',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs this story too.
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'padded',
   },
