@@ -6,7 +6,10 @@
 
 ```
 src/
- SearchBar.tsx — main component (forwardRef to HTMLDivElement)
+ SearchBar.tsx — the design switch (useDesign): LegacySearchBar, or NucleonSearchBar under design="nucleon"
+ LegacySearchBar.tsx — the legacy component (forwardRef to HTMLDivElement)
+ NucleonSearchBar/ — the Nucleon adapter: NucleonSearchBar.tsx, .map.ts (MAPPING, hasClearButton),
+ .styles.ts (the root's classes, the node placeholder), __specs__/
  SearchBar.types.ts — SearchBarProps, StyledSearchBar types
  SearchBar.styles.tsx — all styled-components (SearchBarWrapper, SearchBar, etc.)
  SearchBar.constants.ts — pixel layout constants
@@ -16,6 +19,31 @@ src/
  __specs__/
  SearchBar.spec.tsx — Vitest tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` `SearchBar` renders Nucleon's `Field` parts (`@synerise/nucleon/Field`, size
+`md`), the parts Nucleon's `Search` is made of: `Search` itself has a fixed glyph, no prefix and a clear that only
+empties the value, so it cannot take this API. The public API is unchanged and `LegacySearchBar.tsx` is the legacy
+component, unchanged. The full table is `MAPPING` in `NucleonSearchBar/NucleonSearchBar.map.ts`; the decisions are
+rows `search-bar-NN` of the batch-7 decision page.
+
+- **Box**: a 32 px bordered, rounded field that fills its container, in place of the 52 px strip with a bottom
+  border. A caller's height or className still reaches the root. `borderRadius` is dropped with a warning.
+- **Leading addon**: `iconLeft` (a ds-icon becomes a Nucleon Icon; its `color` / `size` warn and are dropped), then
+  `valuePrefix` as text. Without either there is no addon.
+- **Placeholder**: a string is the input's own placeholder and its name. Any other node lies over the empty input
+  in the placeholder colour, at the text's place (measured), and names the input through `aria-labelledby`.
+- **Clear**: with `onClearInput` and a value or a prefix, a ghost icon button with a plain ✕ in a
+  `div[data-testid=clear-btn]`, inside `ds-tooltip` (`clearTooltip`, `clearTooltipProps`). The `clearTooltip` words
+  name it (a node through a hidden span; unset, `DS.SEARCH-BAR.CLEAR-TOOLTIP`). A click calls `onClearInput` and keeps
+  the focus in the input.
+- **Input**: `handleInputRef` gets a ref to the input, once per callback; `autofocus` / `autofocusDelay`,
+  `disabled` (`isDisabled`) and `is-focused` behave as before. Escape and Enter stay the caller's.
+- **Kept DOM contract**: the root carries `ds-search-bar`, `data-testid="input-wrapper"` (overridable), className,
+  style, the ref, the HTML attributes, and `SearchBarWrapper`'s static class (without its CSS); a node placeholder
+  carries `PlaceholderWrapper`'s, so selectors on the deep-imported styles still reach them. The legacy root never
+  had `ds-search-bar`.
 
 ## Public exports
 
@@ -107,6 +135,7 @@ const [query, setQuery] = React.useState('');
 - `@synerise/ds-utils` — `useResizeObserver` (measures `valuePrefix` width), `WithHTMLAttributes` type
 - `@synerise/ds-core` — `renderWithProvider` in tests, from its `/testing` subpath
 - `classnames` — merges `className` with `is-focused` state class
+- `@synerise/nucleon` — `Field`, `Button` for the Nucleon adapter
 - `react-intl` — default `clearTooltip` message (`DS.SEARCH-BAR.CLEAR-TOOLTIP`)
 
 ## Implementation notes
@@ -117,4 +146,4 @@ const [query, setQuery] = React.useState('');
 - `autofocusDelay` only takes effect when `autofocus` is also `true`; the timeout is cleaned up on unmount/dependency change.
 - The `forwardedRef` is attached to the outer `SearchBarWrapper` div, not the `<input>`. Use `handleInputRef` to get the inner `<input>` element.
 - `VALUE_PREFIX_WRAPPER_LEFT_VALUE` is fixed at `16 + 24 + 12 = 52 px` — this always reserves space for a left icon, even when no `iconLeft` is provided. This means the prefix will appear offset from the left edge even without an icon.
-- Tests use Jest (not Vitest) — `jest.config.js` present; the package has not been migrated to Vitest.
+- Uses Vitest.
