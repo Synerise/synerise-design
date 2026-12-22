@@ -27,9 +27,11 @@ src/
  stickyPlacement.ts — `autoUpdate` wrapper + middleware behind `stickyPlacement`
  getDefaultTransitionConfig.ts — default opacity fade transition config
  getPlacement.ts — converts LegacyPlacement → floating-ui Placement
+ mergeTriggerProps.ts — merges an `asChild` element's props over the trigger's (handlers chained)
  __specs__/Popover.spec.tsx — render, click-open, hover-open, focus-open
  __specs__/PopoverHide.spec.tsx — the `hide` middleware's two readings, with stubbed rects
  __specs__/PopoverStickyPlacement.spec.tsx — side kept on overlay resize, released on everything else
+ __specs__/mergeTriggerProps.spec.ts — undefined child props, handler chaining, child-wins props
 ```
 
 ## Public exports
@@ -83,6 +85,8 @@ Wraps the trigger element. Sets floating-ui reference and attaches interaction e
 | + all `HTMLElement` attributes | | | |
 
 **`asChild` mode:** Renders a hidden `display: contents` `TriggerAnchor` span as the floating-ui reference anchor, then clones the child with interaction props. Use when you need the trigger to receive props directly (e.g. a custom button component that forwards its ref).
+
+The child's own props are merged over the trigger's by `mergeTriggerProps`: the child wins for plain props (`className`, `aria-*`, …), an `undefined` child value never removes a trigger prop, and when both define the same `on*` handler the two are chained, child first. Consumers such as `DropdownMenu`, `Popconfirm` and `Tooltip` toggle through the trigger's `onClick` once they are controlled (floating-ui's `useClick` is off then), so a child handler that replaced it, even `onClick={undefined}`, left the overlay unable to close or reopen from the trigger.
 
 ---
 

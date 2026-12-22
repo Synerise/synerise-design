@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 
 import { usePopoverContext } from '../hooks/usePopoverContext';
+import { mergeTriggerProps } from '../utils/mergeTriggerProps';
 import * as S from './PopoverTrigger.styles';
 
 export type PopoverTriggerProps = {
@@ -33,14 +34,19 @@ export const PopoverTrigger = forwardRef<
   // if the child is a component it needs to forward the ref to a html element
   // so that the Popover can position itself correctly.
   if (renderAsChild) {
-    const referenceProps = context.getReferenceProps({
-      ref,
-      'data-popover-trigger': true,
-      'data-testid': `popover-${context.testId}-trigger`,
-      ...props,
-      ...children.props,
+    const triggerProps = {
+      ...mergeTriggerProps(
+        {
+          ref,
+          'data-popover-trigger': true,
+          'data-testid': `popover-${context.testId}-trigger`,
+          ...props,
+        },
+        children.props as Record<string, unknown>,
+      ),
       'data-state': context.open ? 'open' : 'closed',
-    });
+    };
+    const referenceProps = context.getReferenceProps(triggerProps);
 
     return (
       <>
