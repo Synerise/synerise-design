@@ -358,6 +358,10 @@
     "ICON-PICKER": {
       "NO-RESULTS": "Brak wyników"
     },
+    "PAGE-HEADER": {
+      "BACK": "Wstecz",
+      "CLOSE": "Zamknij"
+    },
     "SEARCH-BAR": {
       "CLEAR-TOOLTIP": "Wyczyść"
     },

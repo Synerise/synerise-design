@@ -261,6 +261,10 @@
     "ICON-PICKER": {
       "NO-RESULTS": "Sin resultados"
     },
+    "PAGE-HEADER": {
+      "BACK": "Atrás",
+      "CLOSE": "Cerrar"
+    },
     "SEARCH-BAR": {
       "CLEAR-TOOLTIP": "Borrar"
     },
