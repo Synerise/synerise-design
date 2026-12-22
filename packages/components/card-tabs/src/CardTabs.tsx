@@ -1,91 +1,27 @@
-import React, { Children, cloneElement, isValidElement } from 'react';
+import React, { type ForwardedRef, forwardRef } from 'react';
 
-import Button from '@synerise/ds-button';
-import Sortable from '@synerise/ds-sortable';
-import { orderedBase } from '@synerise/ds-tokens/names';
+import { useDesign } from '@synerise/ds-core';
 
-import CardTab from './CardTab/CardTab';
-import type { CardTabProps } from './CardTab/CardTab.types';
-import * as S from './CardTabs.styles';
 import type { CardTabsProps } from './CardTabs.types';
+import LegacyCardTabs from './LegacyCardTabs';
+import { NucleonCardTabs } from './NucleonCardTabs/NucleonCardTabs';
 
-const CardTabs = <IdType extends string | number>({
-  className,
-  onChangeOrder,
-  onAddTab,
-  maxTabsCount,
-  children = [],
-  addTabLabel,
-  ...htmlAttributes
-}: CardTabsProps<IdType>) => {
-  const handleChangeOrder = (newOrder: CardTabProps<IdType>[]): void => {
-    onChangeOrder && onChangeOrder(newOrder);
-  };
-  const addTab = onAddTab && (
-    <S.CardTabsAddButton
-      className="ds-card-tabs-nodrag"
-      data-testid="card-tabs-add-button"
-    >
-      <Button.Creator
-        disabled={
-          !!maxTabsCount && Children.toArray(children).length >= maxTabsCount
-        }
-        label={addTabLabel ?? ''}
-        onClick={onAddTab}
-      />
-    </S.CardTabsAddButton>
+const CardTabsSwitch = <IdType extends string | number>(
+  props: CardTabsProps<IdType>,
+  ref: ForwardedRef<HTMLDivElement>,
+) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonCardTabs {...props} ref={ref} />
+  ) : (
+    <LegacyCardTabs {...props} />
   );
 
-  const childrenCount = Children.count(children);
-  const childrenData: CardTabProps<IdType>[] = Children.map(
-    children,
-    (child, i) => ({
-      ...child.props,
-      orderIndex: i % orderedBase.length,
-      draggable:
-        childrenCount > 1 && (Boolean(onChangeOrder) || child.props.draggable),
-      ...(child.props.keyId ? { key: child.props.keyId } : {}),
-    }),
-  );
+const ForwardedCardTabs = forwardRef(CardTabsSwitch);
+ForwardedCardTabs.displayName = 'CardTabs';
 
-  const renderChildren = () => (
-    <>
-      {Children.map(children, (child, i) => {
-        const { props } = child;
-        return (
-          isValidElement(child) &&
-          cloneElement(child as React.ReactElement<CardTabProps>, {
-            ...(props.color ? {} : { orderIndex: i % orderedBase.length }),
-            draggable:
-              childrenCount > 1 && (Boolean(onChangeOrder) || props.draggable),
-          })
-        );
-      })}
-    </>
-  );
-  return (
-    <S.CardTabsContainer
-      data-testid="card-tabs-container"
-      {...htmlAttributes}
-      className={`ds-card-tabs ${className || ''}`}
-    >
-      {onChangeOrder && childrenCount > 1 ? (
-        <>
-          <Sortable
-            items={childrenData}
-            ItemComponent={CardTab}
-            onOrderChange={handleChangeOrder}
-          />
-          {addTab}
-        </>
-      ) : (
-        <>
-          {renderChildren()}
-          {addTab}
-        </>
-      )}
-    </S.CardTabsContainer>
-  );
-};
+// The ref reaches the row under design="nucleon" only: the legacy row exposes none.
+const CardTabs = ForwardedCardTabs as <IdType extends string | number>(
+  props: CardTabsProps<IdType> & { ref?: ForwardedRef<HTMLDivElement> },
+) => ReturnType<typeof CardTabsSwitch>;
 
 export default CardTabs;

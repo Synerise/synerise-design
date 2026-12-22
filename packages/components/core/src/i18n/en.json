@@ -411,7 +411,11 @@
     "CARD-TAB": {
       "REMOVE": "Remove",
       "RENAME": "Rename",
-      "DUPLICATE": "Duplicate"
+      "DUPLICATE": "Duplicate",
+      "ADD": "Add tab",
+      "ACTIONS": "Actions for {label}",
+      "PREVIEW": "Preview",
+      "INVALID": "has errors"
     },
     "FORMAT-PICKER": {
       "HEADER": "Number format",
