@@ -12,14 +12,18 @@ import {
   STRING_CONTROL,
   STYLE_ARG_CONTROL,
 } from '../../utils';
-import { DATA_SOURCE } from './InlineSelect.data';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
+import { DATA_SOURCE, RICH_DATA_SOURCE } from './InlineSelect.data';
 
 export default {
   title: 'Components/InlineEdit',
   component: InlineSelect,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'fullscreen',
+    // InlineEditMatrix shows every story in both designs.
+    ...NO_SNAPSHOT,
   },
   decorators: [centeredPaddedWrapper],
   render: (args) => {
@@ -53,4 +57,21 @@ type Story = StoryObj<InlineSelectProps>;
 
 export const DefaultInlineSelect: Story = {
   name: 'InlineSelect',
+};
+
+export const SmallInlineSelect: Story = {
+  args: { size: 'small', initialValue: 'Option two' },
+};
+
+export const ErrorInlineSelect: Story = {
+  args: { error: true },
+};
+
+export const DisabledInlineSelect: Story = {
+  args: { disabled: true },
+};
+
+/** Items with icons: Nucleon options show a label only, so this one stays legacy under Nucleon. */
+export const RichItemsInlineSelect: Story = {
+  args: { dataSource: RICH_DATA_SOURCE },
 };
