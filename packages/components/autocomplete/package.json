@@ -46,6 +46,7 @@
     "@synerise/ds-form-field": "workspace:^",
     "@synerise/ds-input": "workspace:^",
     "@synerise/ds-list-item": "workspace:^",
+    "@synerise/ds-popover": "workspace:^",
     "@synerise/ds-scrollbar": "workspace:^",
     "@synerise/ds-tooltip": "workspace:^"
   },

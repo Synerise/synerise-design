@@ -1,3 +1,9 @@
+export type {
+  ContentAboveProps,
+  ContentBelowProps,
+} from '@synerise/ds-form-field';
+export type { LegacyDropdownPlacement } from '@synerise/ds-popover';
+
 export { Option, type OptionProps } from './Option';
 export { default } from './Select';
 export * as SelectStyles from './Select.styles';

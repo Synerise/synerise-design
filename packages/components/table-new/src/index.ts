@@ -5,6 +5,8 @@ export type {
   Row,
 } from '@tanstack/react-table';
 
+export type { DataAttributes } from '@synerise/ds-utils';
+
 /** @deprecated  */
 export * as TableCell from './components/Cell';
 export * from './components/Cell';

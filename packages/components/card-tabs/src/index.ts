@@ -11,6 +11,8 @@ export const CardTabsStyles = {
   CardTab: CardTabStyles,
 };
 
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export type {
   CardTabsItem,
   CardTabsProps,

@@ -21,3 +21,4 @@ export const FileUploaderStyles = {
   ItemUploader: ItemUploaderStyles,
   AvatarUploader: AvatarUploaderStyles,
 };
+export type { DataAttributes } from '@synerise/ds-utils';

@@ -1,3 +1,7 @@
+export type { DropdownSharedProps } from '@synerise/ds-dropdown';
+export type { InputProps } from '@synerise/ds-input';
+export type { PopoverTriggerType } from '@synerise/ds-popover';
+
 export {
   AM,
   CLOCK_MODES,

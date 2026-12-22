@@ -147,6 +147,9 @@ Star favourite toggle. Uses `Button`.
 | Export | Description |
 |--------|-------------|
 | `ButtonProps` | Main button props interface |
+| `BaseButtonProps` | Props shared by every button variant (extends `ButtonHTMLAttributes`) |
+| `ButtonType` | Union of the `type` values |
+| `ButtonMode` | Union of the `mode` values |
 | `StyledButton<T>` | Utility type for styled extensions |
 | `ButtonToggleProps` | Props for ButtonToggle |
 | `CreatorProps` | Props for Creator |

@@ -1,3 +1,5 @@
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export { ConditionAddButton } from './components/ConditionAddButton/ConditionAddButton';
 export type { ConditionAddButtonProps } from './components/ConditionAddButton/ConditionAddButton.types';
 export { ConditionConnector } from './components/ConditionConnector/ConditionConnector';

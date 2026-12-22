@@ -1,3 +1,5 @@
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export * from './components';
 export { default } from './FormField';
 export type {

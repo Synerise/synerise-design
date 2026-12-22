@@ -1,3 +1,8 @@
+export type { InputProps } from '@synerise/ds-input';
+export type { ListItemProps } from '@synerise/ds-list-item';
+export type { TooltipProps } from '@synerise/ds-tooltip';
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export { BackAction } from './components/BackAction/BackAction';
 export { BottomAction } from './components/BottomAction/BottomAction';
 export { DropdownMenu } from './components/DropdownMenu/DropdownMenu';

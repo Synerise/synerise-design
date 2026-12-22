@@ -220,6 +220,9 @@ importers:
       '@synerise/ds-list-item':
         specifier: workspace:^
         version: link:../list-item
+      '@synerise/ds-popover':
+        specifier: workspace:^
+        version: link:../popover
       '@synerise/ds-scrollbar':
         specifier: workspace:^
         version: link:../scrollbar
@@ -635,6 +638,9 @@ importers:
       '@synerise/ds-list-item':
         specifier: workspace:^
         version: link:../list-item
+      '@synerise/ds-popover':
+        specifier: workspace:^
+        version: link:../popover
       '@synerise/ds-scrollbar':
         specifier: workspace:^
         version: link:../scrollbar
@@ -644,6 +650,9 @@ importers:
       '@synerise/ds-search-bar':
         specifier: workspace:^
         version: link:../search-bar
+      '@synerise/ds-tooltip':
+        specifier: workspace:^
+        version: link:../tooltip
       '@synerise/ds-utils':
         specifier: workspace:^
         version: link:../utils
@@ -1188,6 +1197,9 @@ importers:
       '@synerise/ds-icon':
         specifier: workspace:^
         version: link:../icon
+      '@synerise/ds-popover':
+        specifier: workspace:^
+        version: link:../popover
       '@synerise/ds-tooltip':
         specifier: workspace:^
         version: link:../tooltip
@@ -1976,6 +1988,9 @@ importers:
       '@synerise/ds-icon':
         specifier: workspace:^
         version: link:../icon
+      '@synerise/ds-input':
+        specifier: workspace:^
+        version: link:../input
       '@synerise/ds-list-item':
         specifier: workspace:^
         version: link:../list-item
@@ -4139,6 +4154,9 @@ importers:
       '@synerise/ds-form-field':
         specifier: workspace:^
         version: link:../form-field
+      '@synerise/ds-tooltip':
+        specifier: workspace:^
+        version: link:../tooltip
       '@synerise/ds-typography':
         specifier: workspace:^
         version: link:../typography
@@ -4444,6 +4462,9 @@ importers:
       '@synerise/ds-loader':
         specifier: workspace:^
         version: link:../loader
+      '@synerise/ds-popover':
+        specifier: workspace:^
+        version: link:../popover
       '@synerise/ds-scrollbar':
         specifier: workspace:^
         version: link:../scrollbar

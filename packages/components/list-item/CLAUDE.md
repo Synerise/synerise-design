@@ -124,6 +124,7 @@ Provides `ListContext` + `FloatingDelayGroup`. Use when building custom list con
 - `itemSizes` — `{ DEFAULT, LARGE, AUTO }`
 - `LIST_ITEM_SIZE_MAPPING` — `Record<ItemSize, number>`
 - `type ListItemProps`, `type BasicItemProps`, `type ItemSize`, `type ItemType`, `type ItemData`, `type StyledListItem`, `type ListItemEventHandler`, `type ListWrapperProps`
+- `type AddonRenderer` (`prefixel`/`suffixel` render function), `type Copyable`, `type ListItemDividerProps` (`{ level?, higher? }`)
 
 ## Usage patterns
 
