@@ -8,12 +8,13 @@ import Icon, { RefreshM, ShowM } from '@synerise/ds-icon';
 import { customColors } from '@synerise/ds-tokens/names';
 
 import { BOOLEAN_CONTROL } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import { Bold } from './Estimation.styles';
 
 export default {
   component: Estimation,
   title: 'Components/Estimation',
-  tags: ['autodocs', 'new'],
+  tags: ['autodocs', 'new', 'nucleon-adapted'],
   parameters: {
     layout: 'padded',
   },
@@ -35,6 +36,7 @@ export default {
 
 export const Default: StoryObj<EstimationProps> = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Estimation
@@ -55,6 +57,7 @@ export const Default: StoryObj<EstimationProps> = {
 
 export const Loading: StoryObj<EstimationProps> = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Estimation
@@ -85,6 +88,7 @@ export const Loading: StoryObj<EstimationProps> = {
 
 export const WithTotal: StoryObj<EstimationProps> = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Estimation
@@ -122,6 +126,7 @@ export const WithTotal: StoryObj<EstimationProps> = {
 
 export const WithError: StoryObj<EstimationProps> = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Estimation
@@ -147,6 +152,7 @@ export const WithError: StoryObj<EstimationProps> = {
 
 export const WithProgressBar: StoryObj<EstimationProps> = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Estimation
@@ -207,6 +213,7 @@ export const WithProgressBar: StoryObj<EstimationProps> = {
 
 export const CompleteExample: StoryObj<EstimationProps> = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Estimation
@@ -309,6 +316,7 @@ export const CompleteExample: StoryObj<EstimationProps> = {
 
 export const CompleteExampleLoading: StoryObj<EstimationProps> = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Estimation

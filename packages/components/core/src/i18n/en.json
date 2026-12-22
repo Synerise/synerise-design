@@ -563,6 +563,10 @@
     },
     "POPCONFIRM": {
       "CLOSE": "Close"
+    },
+    "ESTIMATION": {
+      "MORE-INFO": "More information",
+      "SPLIT": "Estimation split"
     }
   }
 }

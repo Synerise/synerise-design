@@ -505,6 +505,10 @@
     },
     "POPCONFIRM": {
       "CLOSE": "Zamknij"
+    },
+    "ESTIMATION": {
+      "MORE-INFO": "Więcej informacji",
+      "SPLIT": "Podział szacunku"
     }
   }
 }

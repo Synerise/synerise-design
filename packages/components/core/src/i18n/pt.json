@@ -560,6 +560,10 @@
     },
     "POPCONFIRM": {
       "CLOSE": "Fechar"
+    },
+    "ESTIMATION": {
+      "MORE-INFO": "Mais informações",
+      "SPLIT": "Divisão da estimativa"
     }
   }
 }

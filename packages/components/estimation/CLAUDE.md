@@ -6,7 +6,10 @@
 
 ```
 src/
- Estimation.tsx — main component
+ Estimation.tsx — main component (forwardRef): useDesign() switch, LegacyEstimation or NucleonEstimation
+ LegacyEstimation.tsx — the legacy estimation, unchanged
+ NucleonEstimation/ — the Nucleon adapter: NucleonEstimation.tsx, .map.ts (MAPPING, toSegments, toLoading,
+ toneFromColor), .styles.ts (legacy class hooks, the actions host), __specs__/
  Estimation.types.ts — EstimationProps and supporting types
  Estimation.styles.ts — styled-components (shared with sub-components)
  Estimation.spec.tsx — Vitest tests
@@ -19,6 +22,35 @@ src/
  hooks/
  useDefaultTexts.tsx — merges i18n defaults with user overrides
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Estimation` renders Nucleon's `Estimation` (`@synerise/nucleon/Estimation`,
+styles imported by the module): a label (with the info glyph and tooltip), a panel card with the figure, the total and
+the split bar, and a footer with the status text and the actions. `LegacyEstimation.tsx` is the legacy component,
+unchanged.
+
+- **Root**: Nucleon's root, with `ds-estimation` and the legacy `EstimationWrapper` / `EstimationInner`
+  styled-components classes (no CSS), so `styled(Estimation)` overrides and locators on those classes still match.
+  `className`, `style`, `data-testid` and other attributes land on it. `Estimation` is a `forwardRef`: the ref reaches
+  the root under nucleon only (the legacy estimation exposes none).
+- **value** shows as given, in a span with the legacy `EstimationTitle` class. **label**, **tooltip** and **total** map
+  1:1. `tooltipConfig` is dropped with a `[nucleon-compat]` warning.
+- **isLoading**: `true` → Nucleon's loading (figure and bar skeletons; a known total stays). The object form's
+  `total: true` also shows the total as a skeleton (`isTotalLoading`).
+- **progressBarValues** → `progress`: a status colour (success / warning / danger / info token, or a DS custom colour
+  such as `yellow-600`) becomes that tone, any other colour primary with a warning. Neutral segments at the end (the
+  track token or a DS grey) are the empty remainder and are left out; a neutral one mid-bar stays, primary. An empty
+  list draws no bar. Each labelled segment gets a legend dot in its tone. Segment `onClick` / `tooltip` /
+  `tooltipProps` are dropped with a warning.
+- **errorMessage** → Nucleon's error line in the footer (warning glyph, destructive text).
+- **calculatedDate**: a `Date` is written by the DS relative date (`FormattedRelativeDateTimeTo`, the app's locale) in a
+  `<time dateTime title>`; any other node as given; both in a span with the legacy `EstimationCalculatedDate` class.
+- **texts** → `calculatedLabel` / `loadingLabel` (the DS translations by default). The info glyph's and the bar's
+  accessible names are `DS.ESTIMATION.MORE-INFO` and `DS.ESTIMATION.SPLIT`.
+- **footerButtons** → `actions`, in a `display: contents` host carrying the legacy `data-testid="estimation-footer"`.
+  In a narrow card with several buttons Nucleon truncates the status text, where legacy wrapped it.
+- The card, sections and spacing are Nucleon's: no dashed divider, pixel shifts expected.
 
 ## Public exports
 
@@ -40,7 +72,7 @@ All native `HTMLDivElement` attributes are accepted via `WithHTMLAttributes` fro
 | `calculatedDate` | `Date \| ReactNode` | — | `Date` → rendered as relative time via `FormattedRelativeDateTimeTo`; any other `ReactNode` → rendered as-is |
 | `progressBarValues` | `EstimationProgressValue[]` | — | Multivalue progress bar data; if any entry has `label`, a colour-dot legend is rendered below the bar |
 
-No `forwardRef`.
+A `forwardRef`: the ref reaches the root under `design="nucleon"` only; the legacy estimation exposes none.
 
 ### `EstimationProps`
 
