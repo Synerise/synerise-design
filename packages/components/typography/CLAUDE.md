@@ -6,10 +6,13 @@
 
 ```
 src/
- Title.tsx — DS Title component (h1–h7 levels, ellipsis support)
+ Title.tsx — design switch: LegacyTitle, or NucleonTitle under DSProvider design="nucleon"
  Title.types.ts — Title Props interface
- Text.tsx — DS Text component (medium/small/xsmall spans) + Ellipsis
- Paragraph.tsx — DS Paragraph component (medium/small/xsmall spans)
+ Text.tsx — design switch: LegacyText, or NucleonText (re-exports TextSize)
+ Paragraph.tsx — design switch: LegacyParagraph, or NucleonParagraph
+ LegacyTitle.tsx / LegacyText.tsx / LegacyParagraph.tsx — the legacy components, unchanged
+ NucleonTypography/ — the Nucleon adapter: NucleonText, NucleonTitle, NucleonParagraph, NucleonTruncation (the
+ cut-off check and tooltip), .map.ts (TEXT_SIZES, TITLE_LEVELS, MAPPING), .styles.ts, __specs__/
  Ellipsis.tsx — Overflow-detection wrapper that shows a tooltip when truncated
  CommonElements.ts — All styled-component primitives (H1–H7, Text variants, Description, ErrorText, Label, EllipsisText)
  Typography.ts — DS-composed default export: `{ Title, Text, Paragraph }` (antd-free)
@@ -17,6 +20,31 @@ src/
  style/
  macro-utils.ts — CSS snippet exports for use in consumer styled-components
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Title`, `Text` and `Paragraph` (and the `Typography` namespace, which holds
+them) render Nucleon `Text` (`@synerise/nucleon/Text/styles` is imported by the modules). The legacy components are
+unchanged in `Legacy*.tsx`. The decisions are rows `typography-01`…`08` on the batch-5 decision page.
+
+- **Kept DOM contract** (`checkDesignContract` in the spec, Nucleon design only: the legacy components take no ref):
+  `span.ds-text`, `h1`–`h6.ds-title` (level 7 on an `h6`) and the block `span.ds-paragraph` take `className`,
+  `style`, `data-*` (Title also its heading HTML attributes) and the `ref` (all three are `forwardRef` now);
+  `styled()` overrides reach the root.
+- **Mapping** (`MAPPING` in `NucleonTypography.map.ts`):
+  - Text and Paragraph `size` medium / small / xsmall → `base` / `sm` / `xs` (the same 14 / 13 / 11 px), weight
+    `regular`, `strong` → `medium`, and `tone="inherit"`: the legacy components set no colour of their own.
+  - Title `level` → the level's heading through Text's `render`, weight `medium`, `tone="default"`, and the nearest
+    Nucleon step: 1 → `2xl`, 2 and 3 → `xl`, 4 → `lg`, 5 → `base`, 6 → `sm`, 7 → `xs`. An out-of-range level renders
+    as level 1. Its `margin-bottom: 0.5em` stays unless `withoutMargin` (the gap is part of the Title API).
+  - `ellipsis` → `isTruncated` on the root itself, plus the cut-off check and the ds-tooltip with `ellipsis.tooltip`
+    / `tooltipProps` while the text is cut off, as legacy. The tooltip stays mounted (while the text fits it takes no
+    trigger and is forced shut), so the text element never remounts as it starts or stops being cut off, and the check follows the node. `ellipsis.className`, `style` and data attributes go on
+    the root: there is no wrapper `div` around the text any more.
+  - A call site's `style` (colours, weights) passes through unchanged.
+- **Legacy in both designs**: `Description`, `ErrorText`, `Label` (styled components: callers interpolate them as
+  selectors, pass `as`, and form-field reads their class hooks) and the `macro` CSS snippets. Their colours are
+  `--ds-*` tokens, which the design bridge points at Nucleon roles. They render no DS package.
 
 ## Public exports
 

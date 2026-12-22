@@ -1,42 +1,23 @@
-import classNames from 'classnames';
-import React, { type CSSProperties, type ReactNode } from 'react';
+import React, { type ComponentProps, forwardRef } from 'react';
 
-import type { DataAttributes } from '@synerise/ds-utils';
+import { useDesign } from '@synerise/ds-core';
 
-import {
-  MediumParagraph,
-  SmallParagraph,
-  XSmallParagraph,
-} from './CommonElements';
+import { Paragraph as LegacyParagraph } from './LegacyParagraph';
+import { NucleonParagraph } from './NucleonTypography/NucleonParagraph';
 
-type ParagraphProps = DataAttributes & {
-  size?: 'medium' | 'small' | 'xsmall';
-  children?: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-};
+/**
+ * Renders the legacy paragraph, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref: the legacy paragraph never had one.
+ */
+export const Paragraph = forwardRef<
+  HTMLSpanElement,
+  ComponentProps<typeof LegacyParagraph>
+>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonParagraph {...props} ref={ref} />
+  ) : (
+    <LegacyParagraph {...props} />
+  ),
+);
 
-const MapSizeToComponent = {
-  medium: MediumParagraph,
-  small: SmallParagraph,
-  xsmall: XSmallParagraph,
-};
-
-export const Paragraph = ({
-  size = 'medium',
-  children,
-  className,
-  style,
-  ...dataAttributes
-}: ParagraphProps) => {
-  const Component = MapSizeToComponent[size];
-  return (
-    <Component
-      {...dataAttributes}
-      className={classNames('ds-paragraph', className)}
-      style={style}
-    >
-      {children}
-    </Component>
-  );
-};
+Paragraph.displayName = 'Paragraph';
