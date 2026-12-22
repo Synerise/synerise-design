@@ -4,7 +4,10 @@
 ## Package structure
 ```
 src/
- PageHeader.tsx — root component, composes all sub-components
+ PageHeader.tsx — the design switch (useDesign): LegacyPageHeader, or NucleonPageHeader under design="nucleon"
+ LegacyPageHeader.tsx — the legacy component, composes all sub-components
+ NucleonPageHeader/ — the Nucleon adapter: NucleonPageHeader.tsx, .map.ts (MAPPING, titleText, hasHelpButton),
+ .styles.ts (the legacy class hooks, the root line, the tabs and bar bands), __specs__/
  PageHeader.types.ts — PageHeaderProps type definition
  PageHeader.styles.ts — MainContainer, PageHeaderContainer, and other styled primitives; re-exports sub-component styles for backwards compatibility
  PageHeaderBack/
@@ -28,6 +31,29 @@ src/
  modules.d.ts — module declaration shim
  index.ts — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` `PageHeader` renders Nucleon's `Header` (`@synerise/nucleon/Header`,
+`level="page"`, `isBar`) inside a root `div`. The public API is unchanged and `LegacyPageHeader.tsx` is the legacy
+component, unchanged. The full table is `MAPPING` in `NucleonPageHeader/NucleonPageHeader.map.ts`; the decisions are
+rows `page-header-NN` of the batch-8 decision page.
+
+- **Box**: Nucleon's page bar (16 px above and below, 24 px at the sides) with one bottom line under the row, the
+  tabs and the bar, in place of the 80 px row with its background and shadow. `isolated` changes nothing.
+- **Title**: `children` over `title`, one truncated line. With `inlineEdit` the ds-inline-edit field is the title.
+- **Leading**: the back button (a ghost icon button named `DS.PAGE-HEADER.BACK`, `goBackIcon` or the arrow inside),
+  then `avatar` as given: an ObjectAvatar stays. No separator line.
+- **Under the title**: `description` as Header's muted line, then `more`.
+- **Actions**: the help button (`tooltipIcon` in a ghost icon button inside ds-tooltip with `tooltip`, named by the
+  tooltip's title, `handleTooltipClick` on click; only with both `tooltip` and `tooltipIcon`), `rightSide`, then the
+  close button (named `DS.PAGE-HEADER.CLOSE`; the whole button calls `onClose`).
+- **Tabs and bar**: the caller's nodes under the row, `tabs` over the bottom line, `bar` in a band with a line above.
+- **Kept DOM contract**: the root carries `ds-page-header`, className (so `styled(PageHeader)` works) and
+  `MainContainer`'s static class; the parts carry the static classes of `PageHeaderContainer`, `PageHeaderBack`,
+  `PageHeaderTitle`, `PageHeaderInlineEdit`, `PageHeaderDescription`, `PageHeaderMore`, `PageHeaderRightSide`,
+  `PageHeaderTabsWrapper` and `PageHeaderBar` (without their CSS), and the icons keep `page-header__back` /
+  `page-header__close`, so selectors on the deep-imported styles still reach them.
 
 ## Public exports
 `index.ts` exports:
@@ -129,6 +155,8 @@ import PageHeader from '@synerise/ds-page-header';
 - `@synerise/ds-inline-edit` — inline editable title field
 - `@synerise/ds-tooltip` — tooltip wrapping the tooltipIcon
 - `@synerise/ds-typography` — `macro.h600` applied to the title clamp area
+- `@synerise/nucleon` — `Header`, `Button` for the Nucleon adapter
+- `react-intl` (peer) — the back and close button names in the Nucleon adapter
 - `@synerise/ds-core` (peer) — `DSProvider` injects the `--ds-*` token custom properties used by the styles
 
 ## Implementation notes
@@ -137,4 +165,4 @@ import PageHeader from '@synerise/ds-page-header';
 - The tooltip is **only rendered** when both `tooltip !== undefined` AND `tooltipIcon` is provided — passing only one has no visual effect
 - `PageHeaderRightSide` picks `title`, `tooltipIcon`, and `handleTooltipClick` from `PageHeaderProps` in its type but does not actually use them in the render — they are vestigial in the type
 - `isolated` affects a `::before` pseudo-element on `MainContainer`; it does not change the existing `border-bottom` or `box-shadow`
-- Tests use Jest (not Vitest) — see `jest.config.js`
+- Uses Vitest.

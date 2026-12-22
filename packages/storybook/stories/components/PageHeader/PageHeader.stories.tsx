@@ -25,11 +25,12 @@ import {
   REACT_NODE_AS_STRING,
   reactNodeAsSelect,
 } from '../../utils';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 import { StepData, steps, tabs, tabsSkeleton } from './PageHeader.data';
 
 export default {
   title: 'Components/PageHeader',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   component: PageHeader,
   decorators: [headerWrapper],
   argTypes: {
@@ -75,6 +76,7 @@ export const Default: Story = {
     onClose: false,
     onGoBack: false,
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const withTooltip: Story = {
@@ -88,6 +90,7 @@ export const withTooltip: Story = {
     },
     tooltipIcon: <HelpM />,
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const withDescription: Story = {
@@ -97,6 +100,7 @@ export const withDescription: Story = {
     title: 'Default Main page header',
     description: 'Description',
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const withButton: Story = {
@@ -106,6 +110,7 @@ export const withButton: Story = {
     title: 'Default Main page header',
     bar: 'Button',
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const isolated: Story = {
@@ -115,6 +120,7 @@ export const isolated: Story = {
     title: 'Default Main page header',
     isolated: true,
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const withBack: Story = {
@@ -123,6 +129,7 @@ export const withBack: Story = {
     onClose: false,
     onGoBack: true,
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const withClose: Story = {
@@ -131,6 +138,7 @@ export const withClose: Story = {
     onClose: true,
     onGoBack: false,
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 
 export const withDropdown: Story = {
@@ -324,4 +332,66 @@ export const withSkeleton: Story = {
     />
   ),
   args: {},
+};
+
+const noop = () => {};
+
+const MATRIX_ROWS = [
+  { name: 'Title', props: { title: 'Campaigns' } },
+  {
+    name: 'Back, avatar, description, actions, close',
+    props: {
+      title: 'Spring newsletter',
+      description: 'Last edited 2 days ago',
+      onGoBack: noop,
+      onClose: noop,
+      avatar: (
+        <ObjectAvatar iconComponent={<Icon component={<ObjectEmailM />} />} />
+      ),
+      rightSide: <Button type="primary">Save</Button>,
+    },
+  },
+  {
+    name: 'Inline edit, more, help',
+    props: {
+      onGoBack: noop,
+      avatar: (
+        <ObjectAvatar iconComponent={<Icon component={<ObjectEmailM />} />} />
+      ),
+      inlineEdit: {
+        value: 'Spring newsletter',
+        size: 'normal' as const,
+        handleOnChange: noop,
+      },
+      more: <Button type="ghost">Draft</Button>,
+      tooltip: { title: 'Help' },
+      tooltipIcon: <HelpM />,
+      rightSide: <Button type="secondary">Preview</Button>,
+    },
+  },
+  {
+    name: 'Tabs and bar',
+    props: {
+      title: 'Reports',
+      tabs: <Tabs tabs={tabs} activeTab={0} handleTabClick={noop} />,
+      bar: <Button type="tertiary">Function</Button>,
+    },
+  },
+];
+
+/** Every slot in one snapshot, in both designs. */
+export const PageHeaderMatrix: Story = {
+  render: () => (
+    <div
+      style={{ display: 'grid', gap: 24, width: '100%', alignSelf: 'start' }}
+    >
+      {MATRIX_ROWS.map(({ name, props }) => (
+        <div key={name}>
+          <div style={{ marginBottom: 4 }}>{name}</div>
+          <PageHeader {...props} />
+        </div>
+      ))}
+    </div>
+  ),
+  parameters: { ...NUCLEON_MODE },
 };
