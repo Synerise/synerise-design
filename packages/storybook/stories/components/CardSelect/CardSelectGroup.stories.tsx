@@ -5,6 +5,7 @@ import type { CardSelectGroupProps } from '@synerise/ds-card-select';
 import CardSelect, { CardSelectGroup } from '@synerise/ds-card-select';
 
 import { CLASSNAME_ARG_CONTROL, controlFromOptionsArray } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import { generateItems } from './CardSelect.data';
 import CardSelectMeta, { WithIcon } from './CardSelect.stories';
 
@@ -16,10 +17,11 @@ const cardProps = {
 export default {
   component: CardSelectGroup,
   title: 'Components/CardSelect',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   subcomponents: { CardSelect },
   parameters: {
     layout: 'centered',
+    ...NO_SNAPSHOT,
   },
   render: (args) => {
     const [selected, setSelected] = useState<number | undefined>();

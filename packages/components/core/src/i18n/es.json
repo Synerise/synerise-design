@@ -416,6 +416,9 @@
       "PREVIEW": "Vista previa",
       "INVALID": "tiene errores"
     },
+    "CARD-SELECT": {
+      "INFO": "Más información"
+    },
     "FORMAT-PICKER": {
       "HEADER": "Formato numérico",
       "FORMAT": "Formato",

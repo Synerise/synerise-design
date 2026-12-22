@@ -6,16 +6,46 @@
 
 ```
 src/
-  CardSelect.tsx          — main component (wrapped in styled-components withTheme)
+  CardSelect.tsx          — the design switch (useDesign): LegacyCardSelect, or NucleonCardSelect under design="nucleon"
+  LegacyCardSelect.tsx    — the legacy component (wrapped in styled-components withTheme)
+  NucleonCardSelect/      — the Nucleon adapter: NucleonCardSelect.tsx, NucleonCardSelectGroup.tsx,
+                            .map.ts (MAPPING, size/align maps), .styles.ts (legacy class hooks, the wrappers, the grid), __specs__/
   CardSelect.types.ts     — CardSelectProps, CardSelectAlignType, CardSelectSizeType
   CardSelect.styles.ts    — all styled-components; uses styled-is for conditional styles
   CardSelectGroup/
-    CardSelectGroup.tsx        — grid wrapper; renders from items array or children
+    CardSelectGroup.tsx        — the design switch: LegacyCardSelectGroup, or NucleonCardSelectGroup
+    LegacyCardSelectGroup.tsx  — grid wrapper; renders from items array or children
     CardSelectGroup.types.ts   — CardSelectGroupProps
     CardSelectGroup.styles.ts  — CSS grid; deprecated CardGroup alias
   constants.ts            — default icon/tick sizes per size variant
   index.ts                — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` `CardSelect` renders Nucleon's `CardSelect` (`@synerise/nucleon/CardSelect`, a
+label around a checkbox) inside the two legacy divs, and `CardSelectGroup` lays the cards in a plain grid. The public
+API is unchanged; `LegacyCardSelect.tsx` and `LegacyCardSelectGroup.tsx` are the legacy components, unchanged. The full
+table is `MAPPING` in `NucleonCardSelect/NucleonCardSelect.map.ts`; the decisions are rows `card-select-NN` of the
+batch-10 decision page.
+
+- **State**: `value` → `isChecked`; a pick calls `onClick()` when given, otherwise `onChange(!value)`. The card is a
+  checkbox named by its title, in the tab order unless disabled.
+- **Content**: `title`, `description` (medium cards only, as before), `icon` as the illustration glyph (a ds-icon
+  glyph or `<Icon component>`; any other icon renders the legacy card in a `LegacyDesignScope`).
+- **Props**: `size` small/medium → `sm`/`md`; `elementsPosition` left/center/right → `align` start/center/end;
+  `tickVisible` → `hasIndicator`; `customTickVisibleComponent` (with `customTickVisible`) → `aside`; `disabled` →
+  `isDisabled`; `error` → `isInvalid`; `infoTooltipProps` → `info` (its title, behind an info button named
+  `DS.CARD-SELECT.INFO`); `tagProps` → `tag` (a small ds-tag inside the card, in ds-tooltip with `tagTooltipProps`).
+- **Dropped with a one-time warning**: `iconSize`, `tickSize`, `raised`, and tooltip props other than the title in
+  `infoTooltipProps`.
+- **Group**: independent cards in `columns` equal columns (`null` = one row), Nucleon's gaps (24 px, 16 px in small),
+  no padding. It is not Nucleon's `CardSelectGroup`, which owns one selection.
+- **Kept DOM contract**: `div.ds-card-select-wrapper` > `div.ds-card-select` with `className` and the `value`
+  attribute, carrying `CardWrapper`'s and `Container`'s static classes; Nucleon's parts take the static classes of
+  `Aside`/`TickIcon` (plus `ds-card-select-tick`), `IconWrapper`, `Main`, `Title` and `Description` without their
+  CSS, and the group root `CardSelectGroupWrapper`'s, so selectors on the deep-imported styles still reach them.
+  `stretchToFit` makes both divs and the card fill the height. The title and description are spans.
 
 ## Public exports
 
@@ -113,4 +143,4 @@ Styles are in `CardSelect.styles.ts` using `styled-is` for `is(prop)` / `isNot(p
 - **Tag ribbon offset**: the `TagRibbonAnchor` padding is calculated from constants (`TAG_LEFT_OFFSET*`) to align the ribbon with or without a tick. Position (`left`/`right`) is mirrored based on `elementsPosition`.
 - **`CardSelectGroup` columns fallback**: when `columns` is `null`, the grid uses `itemsCount` columns (i.e. all items in one row). When both `items` and `children` are provided, `items` takes precedence.
 - **`width` prop is deprecated**: it maps to the same styled `size` prop on the wrapper and only affects gap, not card size. Use `size` for both.
-- **`withTheme` wrapper**: `CardSelect` is exported as `withTheme(CardSelect)` so the component receives `theme` as a prop, but nothing reads it any more (no `useTheme()` call). The `theme` prop type is marked `@deprecated`.
+- **`withTheme` wrapper**: `LegacyCardSelect` is exported as `withTheme(CardSelect)` so the component receives `theme` as a prop, but nothing reads it any more (no `useTheme()` call). The `theme` prop type is marked `@deprecated`.

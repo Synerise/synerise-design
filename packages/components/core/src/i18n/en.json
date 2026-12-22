@@ -421,6 +421,9 @@
       "PREVIEW": "Preview",
       "INVALID": "has errors"
     },
+    "CARD-SELECT": {
+      "INFO": "More information"
+    },
     "FORMAT-PICKER": {
       "HEADER": "Number format",
       "FORMAT": "Format",

@@ -52,7 +52,7 @@ export default {
   component: CardSelect,
   title: 'Components/CardSelect',
   parameters: { ...NO_SNAPSHOT },
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [cardSelectWrapper],
   render: (args) => {
     const [value, setValue] = useState(args.value);
