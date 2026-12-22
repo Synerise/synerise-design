@@ -347,6 +347,9 @@
       "PREVIEW": "Podgląd",
       "INVALID": "zawiera błędy"
     },
+    "CARD-SELECT": {
+      "INFO": "Więcej informacji"
+    },
     "FORMAT-PICKER": {
       "FORMAT": "Format",
       "NUMERIC": "Numeryczny",

@@ -569,9 +569,15 @@ importers:
       '@synerise/ds-utils':
         specifier: workspace:^
         version: link:../utils
+      '@synerise/nucleon':
+        specifier: ^0.9.0
+        version: 0.9.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.1)(@types/react-dom@18.3.5(@types/react@18.3.17))(@types/react@18.3.17)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react:
         specifier: 18.3.1
         version: 18.3.1
+      react-intl:
+        specifier: '>=3.12.0 <= 6.8'
+        version: 6.8.9(react@18.3.1)(typescript@5.9.3)
       styled-components:
         specifier: ^5.3.3
         version: 5.3.11(@babel/core@7.29.0(supports-color@5.5.0))(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1)

@@ -418,6 +418,9 @@
       "PREVIEW": "Pré-visualizar",
       "INVALID": "contém erros"
     },
+    "CARD-SELECT": {
+      "INFO": "Mais informações"
+    },
     "FORMAT-PICKER": {
       "HEADER": "Formato dos numéros",
       "FORMAT": "Formato",
