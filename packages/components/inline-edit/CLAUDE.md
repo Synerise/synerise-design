@@ -6,14 +6,17 @@
 
 ```
 src/
- InlineEdit.tsx — main text-input component
+ InlineEdit.tsx — design switch: LegacyInlineEdit, or NucleonInlineEdit under DSProvider design="nucleon"
+ LegacyInlineEdit.tsx — the legacy text-input component
  InlineEdit.types.ts — InlineEditProps, InputProps
- InlineEdit.styles.ts — styled-components for InlineEdit
+ InlineEdit.styles.ts — styled-components for LegacyInlineEdit
  index.ts — public exports
+ NucleonInlineEdit/ — the Nucleon adapters: NucleonInlineEdit.tsx, NucleonInlineSelect.tsx, .map.ts (MAPPING)
  InlineSelect/
- InlineSelect.tsx — select-trigger component
+ InlineSelect.tsx — design switch: LegacyInlineSelect, or NucleonInlineSelect under design="nucleon"
+ LegacyInlineSelect.tsx — the legacy select-trigger component
  InlineSelect.types.ts — InlineSelectProps
- InlineSelect.style.ts — styled-components for InlineSelect
+ InlineSelect.style.ts — styled-components for LegacyInlineSelect
  SelectDropdown/
  SelectDropdown.tsx — virtualised dropdown menu (internal)
  SelectDropdown.types.ts — SelectDropdownProps
@@ -22,11 +25,43 @@ src/
  InlineEdit.spec.tsx — Vitest tests
 ```
 
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `InlineEdit` renders `@synerise/nucleon/InlineEdit` and `InlineSelect` renders
+`@synerise/nucleon/InlineSelect`, each inside a root `div.ds-inline-edit` that keeps the legacy root's box
+(`display: flex; max-width: 100%`) and takes `className`, `style`, `data-*` and the ref (only the adapters take a
+ref). `MAPPING` in `NucleonInlineEdit/NucleonInlineEdit.map.ts` lists every row; the decisions are on the batch-7
+decision page.
+
+- **InlineEdit**: `size` `small` / `normal` / `large` → `sm` / `md` / `lg`, `error` → `isInvalid`, `disabled` →
+  `isDisabled` (the pencil stays, greyed), `input.readOnly` → `isReadOnly`, `hideIcon` → `hasIcon={false}`. The input
+  keeps `data-testid="inline-edit-autosize-input"`, the class `autosize-input`, the id derived from `input.name`
+  (`toCamelCase(name)`, else `"id"`), `name`, `placeholder`, `maxLength` and `autoComplete` (`off` unless set).
+  `input.disabled` stays ignored, as legacy's own `disabled` always replaced it.
+- **Events**: `input.onChange` gets the input's change event (`onChangeCapture`); Nucleon's Escape puts back the text
+  the field had on focus, and the adapter raises a real change event for it so a controlled value follows.
+  `input.onEnterPress` gets the Enter key event, then Nucleon leaves the field; `input.onBlur` is the input's blur.
+- **tooltipTitle** → a ds-tooltip on the root: it shows over the whole field, since Nucleon's pencil is not an
+  element of its own. **customIcon** is dropped with a `[nucleon-compat]` warning: Nucleon's pencil stays. The
+  `inline-edit-icon` test id has no element under Nucleon.
+- **InlineSelect**: when every `dataSource` item is a plain text (no `prefixel`, `suffixel`, `description`,
+  `children`, `subMenu`, `renderHoverTooltip`, `copyable`, and a string or number `text`), Nucleon's select with
+  options `{ value: index, label: text }`; `onValueChange` still gets the dataSource item and its `onClick` still runs.
+  The shown text follows legacy (`input.value`, else the last pick, else `initialValue`, `placeholder` or `"option"`);
+  a text no item matches shows in the placeholder colour. `expanded` → `isDefaultOpen`,
+  `dropdownProps.getPopupContainer` → `container`; `hideIcon`, the other `dropdownProps`, `dropdownOverlayStyle` and
+  `inputStyle` are dropped with a warning. `data-testid="inline-select-autosize-input"` is on the trigger button.
+- **Rich items** (any of the props above): the legacy InlineSelect, inside `LegacyDesignScope`, with each item's
+  content (`text`, `description`, `children`, `prefixel`, `suffixel`) back in the outer design. It takes no ref
+  (`null`).
+- The legacy files stay where they are, so the deep `dist/InlineEdit.styles` import still resolves; its styled
+  components never match under Nucleon. Nucleon's own look replaces the dashed underline and the legacy fonts.
+
 ## Public exports
 
 ### `InlineEdit` (default export)
 
-Functional component. Not forwardRef.
+A `forwardRef`, but only the Nucleon adapter attaches the ref (to its root).
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -60,7 +95,8 @@ Passed as the `input` prop to both `InlineEdit` and `InlineSelect`.
 
 ### `InlineSelect`
 
-Generic component: `InlineSelect<ItemType extends ListItemProps>`. Functional, not forwardRef.
+Generic component: `InlineSelect<ItemType extends ListItemProps>`. A `forwardRef`, but only the Nucleon adapter
+attaches the ref (to its root), and not for rich items.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -146,6 +182,7 @@ import InlineEdit, { InlineSelect } from '@synerise/ds-inline-edit';
 - `@synerise/ds-tooltip` — wraps the edit icon in `InlineEdit`
 - `@synerise/ds-typography` — `macro` font-size helpers
 - `@synerise/ds-utils` — `toCamelCase` (for input `id`), `NOOP`
+- `@synerise/nucleon` — `InlineEdit` and `InlineSelect` under `design="nucleon"`
 
 ## Implementation notes
 

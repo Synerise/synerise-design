@@ -12,13 +12,17 @@ import {
   STRING_CONTROL,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 const InlineEditMeta = {
   title: 'Components/InlineEdit',
   component: InlineEdit,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
+    // InlineEditMatrix shows every story in both designs.
+    ...NO_SNAPSHOT,
   },
   decorators: [fixedWrapper300],
   render: ({ input, ...args }) => {
@@ -69,4 +73,30 @@ export const Populated: Story = {
       onChange: fn(),
     },
   },
+};
+
+const POPULATED_INPUT = {
+  ...InlineEditMeta.args?.input,
+  value: 'Test value',
+  onChange: fn(),
+};
+
+export const Small: Story = {
+  args: { size: 'small', input: POPULATED_INPUT },
+};
+
+export const Large: Story = {
+  args: { size: 'large', input: POPULATED_INPUT },
+};
+
+export const WithError: Story = {
+  args: { error: true, input: POPULATED_INPUT },
+};
+
+export const Disabled: Story = {
+  args: { disabled: true, input: POPULATED_INPUT },
+};
+
+export const WithoutIcon: Story = {
+  args: { hideIcon: true, input: POPULATED_INPUT },
 };
