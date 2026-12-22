@@ -2,6 +2,7 @@ import { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType } from 'react';
 import React from 'react';
 
+import { NUCLEON_MODE } from '../../utils/chromatic';
 import { composeMatrixStories, StoryMatrix } from '../../utils/StoryMatrix';
 import * as AllocationSliderStories from './AllocationSlider.stories';
 import * as RangeSliderStories from './RangeSlider.stories';
@@ -30,6 +31,7 @@ const VARIANTS = {
 const meta: Meta = {
   title: 'Components/Slider/Matrix',
   parameters: { layout: 'padded' },
+  tags: ['nucleon-adapted'],
 };
 
 export default meta;
@@ -37,4 +39,5 @@ export default meta;
 /** Every slider story, so they need no snapshot of their own. */
 export const SliderMatrix: StoryObj = {
   render: () => <StoryMatrix stories={VARIANTS} columns={2} />,
+  parameters: { ...NUCLEON_MODE },
 };

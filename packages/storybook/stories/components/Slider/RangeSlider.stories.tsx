@@ -18,7 +18,7 @@ export default {
   component: Slider,
   title: 'Components/Slider/RangeSlider',
   parameters: { ...NO_SNAPSHOT },
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper400],
   render: ({ onChange, ...args }) => {
     const [value, setValue] = useState<number[] | undefined>(args.value);

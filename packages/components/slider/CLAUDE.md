@@ -6,10 +6,14 @@
 
 ```
 src/
- Slider.tsx — dispatcher; picks DefaultSlider / RangeSlider / AllocationSlider
+ Slider.tsx — design switch: LegacySlider or NucleonSlider
+ LegacySlider.tsx — the legacy dispatcher; picks DefaultSlider / RangeSlider / AllocationSlider
+ NucleonSlider/ — the Nucleon adapter: NucleonSlider.tsx, NucleonLegacySlider.tsx (the legacy
+                  fallbacks in a legacy scope), .map.ts (toTones, placeMarks, seedValue,
+                  needsLegacySlider, MAPPING), .styles.ts, __specs__/
  Slider.types.ts — all types (SliderProps union, AllocationConfig, etc.)
  Slider.styles.ts — shared styled-components
- Slider.spec.tsx — Vitest tests
+ Slider.spec.tsx — Vitest tests (legacy; the adapter's are in NucleonSlider/__specs__)
  context/
  SliderContext.tsx — SliderContext providing rangerInstance + rangerHandles
  components/
@@ -33,6 +37,43 @@ src/
  allocationHandlers.utils.ts
  index.ts — public exports (re-exports all from Slider.types)
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, a default or range `Slider` renders `NucleonSlider`, built on
+Nucleon `Slider`. `LegacySlider.tsx` is the legacy dispatcher, unchanged. Decisions: the batch-6
+decision page, rows `slider-01` to `slider-17`.
+
+- **Legacy fallbacks**: `type="allocation"`, `reverse`, and `inverted` where legacy applies it (one or
+  two thumbs) render the legacy slider inside `LegacyDesignScope`. `label`, `description`, marks,
+  `tipFormatter` output, variant names and tab letters, the control-group label and tooltip and
+  blocked-handle tooltips go back to the outer design through `withOuterDesign`, and
+  `onAllocationChange` returns the caller's own `name` / `tabLetter`. An inverted slider switches
+  design when `inverted` changes.
+- **Root**: a `.ds-slider` column (Nucleon `space-2` gaps) holding the Nucleon Slider, then the
+  formatted values, the marks and the description. The legacy component took no className, style,
+  data-testid or ref, and the adapter adds none.
+- **Value**: the adapter keeps legacy's own state, seeded from `value` (50 by default, `[min, max]`
+  for an empty range) and re-synced when `value` changes by content, and passes it as Nucleon's
+  controlled value; so a parent that only listens to `onAfterChange` still sees the slider move.
+  `onChange` → `onValueChange`, `onAfterChange` → `onValueCommitted`, with plain `number` /
+  `number[]` values. Thumbs never cross.
+- `label` → `label` (names every thumb). `description` → a Nucleon `Description` under the slider,
+  the slider's `aria-describedby`. `thick` → `size="md"`, otherwise `sm`. `disabled` → `isDisabled`.
+  `min` / `max` / `step` pass through.
+- **tipFormatter**: unset → `hasThumbValues` (Intl-formatted numbers); `false` → none; a function →
+  its nodes in a row under the thumbs (`ds-slider-values`, `aria-hidden`), placed as Nucleon places
+  thumb values; a string or number result is also the thumb's `aria-valuetext`.
+- **marks**: a muted extra-small row under the slider (`ds-slider-marks`), every label at its
+  value, the end ones aligned to the track's ends; a key outside `min`–`max` sits on the nearest end;
+  `MarkObj.style` applies to the label.
+- **tracksColorMap** → `tones` by hue: green / fern success, red / mars destructive, orange / yellow
+  warning, cyan info, violet / purple / pink ai, blue primary; any other colour is primary and warns
+  once. With no map every stretch is primary.
+- Dropped: `dots` (warns once; the thumbs still snap to the steps). `autoFocus` was never used by
+  legacy either. The legacy test ids (`ds-slider-handle`, `-bar`, `-section`, `-line`, `-details`)
+  remain only on the legacy fallbacks; Nucleon's parts are `[data-slot=slider]`, `slider-thumb`
+  (its range input carries `aria-valuenow`), `slider-track`, `slider-indicator` / `slider-segment`.
 
 ## Public exports
 
@@ -141,6 +182,9 @@ import Slider from '@synerise/ds-slider';
 ## Key dependencies
 
 - `@tanstack/react-ranger` — core ranger/slider logic (replaces Ant Design Slider)
+- `@synerise/nucleon` — `Slider` and `Description`, for the Nucleon adapter
+- `@synerise/ds-core` (peer) — `useDesign`, `LegacyDesignScope`, `withOuterDesign` and
+  `designCompatWarning` for the adapter
 - `@synerise/ds-form-field` — label/description wrapper
 - `@synerise/ds-tooltip` — handle tooltips and blocked-handler tooltips
 - `@synerise/ds-typography` — description text

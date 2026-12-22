@@ -1,32 +1,16 @@
 import React from 'react';
 
-import { AllocationSlider } from './components/AllocationSlider';
-import { DefaultSlider } from './components/DefaultSlider';
-import { RangeSlider } from './components/RangeSlider';
-import type {
-  AllocationSliderProps,
-  RangeSliderProps,
-  SliderProps,
-} from './Slider.types';
+import { useDesign } from '@synerise/ds-core';
 
-const isRangeSlider = (props: SliderProps): props is RangeSliderProps => {
-  return 'range' in props && props.range;
-};
+import LegacySlider from './LegacySlider';
+import NucleonSlider from './NucleonSlider/NucleonSlider';
+import type { SliderProps } from './Slider.types';
 
-const isAllocationSlider = (
-  props: SliderProps,
-): props is AllocationSliderProps => {
-  return 'type' in props && props.type === 'allocation';
-};
-
-const Slider = (props: SliderProps) => {
-  if (isAllocationSlider(props)) {
-    return <AllocationSlider {...props} />;
-  }
-  if (isRangeSlider(props)) {
-    return <RangeSlider {...props} />;
-  }
-  return <DefaultSlider {...props} />;
-};
+const Slider = (props: SliderProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonSlider {...props} />
+  ) : (
+    <LegacySlider {...props} />
+  );
 
 export default Slider;
