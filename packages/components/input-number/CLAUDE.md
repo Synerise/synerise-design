@@ -8,7 +8,10 @@
 
 ```
 src/
- InputNumber.tsx — main component (value flow, steppers, autosize wiring)
+ InputNumber.tsx — main component (forwardRef): useDesign() switch, LegacyInputNumber or NucleonInputNumber
+ LegacyInputNumber.tsx — the legacy input number (value flow, steppers, autosize wiring), unchanged
+ NucleonInputNumber/ — the Nucleon adapter: NucleonInputNumber.tsx, .map.ts (MAPPING, toNumberValue, toStepInfo,
+ toFormatOptions, splitInputProps…), .styles.ts (legacy class hooks), __specs__/
  InputNumber.types.ts — InputNumberProps (explicit, hand-written), deprecated Props alias
  InputNumber.styles.tsx — DS-native styled-components (InputNumberRoot, HandlerWrap, HandlerUp/Down, InputField, Addon, …)
  index.ts — public exports
@@ -25,11 +28,47 @@ src/
 
 There is **no `style/` LESS** — all styling is in `InputNumber.styles.tsx`.
 
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `InputNumber` renders Nucleon's `NumberField` (`@synerise/nucleon/NumberField`,
+styles imported by the module) inside the ds-form-field frame. `LegacyInputNumber.tsx` is the legacy component,
+unchanged.
+
+- **Box**: Nucleon's root (the Field box holding the prefix, the number, the suffix and the − / + buttons) carries
+  `ds-input-number`, the legacy `InputNumberRoot` styled-components class (no CSS), `className` and `style`, so
+  `${InputNumberRoot}` / `.ds-input-number` rules and `style={{ width }}` keep sizing the control. The outer `div`
+  carries the legacy `InputNumberContainer` class. `InputNumber` is a `forwardRef`: the ref reaches the box under
+  nucleon only (the legacy component exposes none).
+- **Number input**: the adapter sets the legacy hooks on Nucleon's input through its ref after every render:
+  `ds-input-number-input` and the `InputField` class, `role="spinbutton"`, `aria-valuemin` / `aria-valuemax` /
+  `aria-valuenow`, and the input attributes legacy forwarded (`data-testid`, `data-*`, `aria-*`, `maxLength`,
+  `inputMode`, `tabIndex`, `autoComplete`…), removing ones no longer passed. `id` is the input's (the form-field label
+  points at it); `name` goes to Base UI's hidden input with the raw number. `autoFocus` focuses it on mount.
+- **Value**: as legacy, the adapter keeps the number and a changed `value` prop resets it (`''` / `null` = empty, a
+  numeric string is read as a number), passed to a controlled NumberField. `onChange` gets Base UI's value: a typed
+  value past `min` / `max` arrives clamped, the text keeps what was typed until blur re-aligns it.
+- **onStep** fires on a button press or an arrow key (Base UI's change reason), with the offset and direction.
+- **step**: a number (a string is read with `Number`); Shift steps ten steps (`largeStep = step × 10`).
+- **Formatting**: `locale` from the DSProvider number notation (`'pl'` for EU, `'en-US'` for US, as ds-core),
+  `formatOptions = { maximumFractionDigits: 20, useGrouping: 'always', ...valueFormatOptions }`. EU groups with
+  Intl's no-break space.
+- **label / description / tooltip / tooltipConfig / errorText** keep the ds-form-field frame (`raw` renders the box
+  alone); `error`, `errorText` or `aria-invalid` set `isInvalid`.
+- **prefixel / suffixel** → `prefix` / `suffix`, muted inside the box. **disabled** / **readOnly** → `isDisabled`
+  (the buttons greyed) / `isReadOnly` (no buttons). **size**: `small` → `sm`, `middle` → `md`; `large` renders `md`
+  with a `[nucleon-compat]` warning.
+- **Handlers**: focus, key, clipboard, input and composition handlers (`onBlur`, `onFocus`, `onKeyDown`, `onKeyPress`,
+  `onPaste`…) go on the box and are called only for events on the number input (`event.target` is the input); other
+  handlers are dropped with a warning. Base UI's blur re-alignment runs before `onBlur`.
+- **Steppers**: Nucleon's − and + side by side, named `Decrease Value` / `Increase Value`. The legacy
+  `ds-input-number-handler-*` classes are not kept.
+- `autoResize` / `autoResizeProps` are dropped with a warning: the box takes its container's width.
+
 ## Public exports
 
 ### `InputNumber` (default export)
 
-Functional component. Not a forwardRef — no ref forwarding.
+A `forwardRef`: the ref reaches the box under `design="nucleon"` only; the legacy component exposes none.
 
 Props = explicit `InputNumberOwnProps` + `FormFieldCommonProps` + `PassthroughAttributes` (`data-*`/`aria-*`)
 + standard input HTML attributes via `Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'size' | 'min' | 'max' | 'type'>` (antd-parity forwarding of `maxLength`, `onFocus`, `tabIndex`, `inputMode`, `onKeyDown`, …). The omitted keys are owned explicitly by the component (different types/behavior). Two have special wiring: `onKeyDown` and `onKeyPress` are composed with the internal arrow-stepping / numeric-filter handlers (consumer called first), and `inputMode` defaults to `'decimal'` but a consumer value overrides it:
