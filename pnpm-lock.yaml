@@ -214,6 +214,9 @@ importers:
       '@synerise/ds-form-field':
         specifier: workspace:^
         version: link:../form-field
+      '@synerise/ds-icon':
+        specifier: workspace:^
+        version: link:../icon
       '@synerise/ds-input':
         specifier: workspace:^
         version: link:../input
@@ -226,6 +229,9 @@ importers:
       '@synerise/ds-tooltip':
         specifier: workspace:^
         version: link:../tooltip
+      '@synerise/nucleon':
+        specifier: ^0.9.0
+        version: 0.9.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.1)(@types/react-dom@18.3.5(@types/react@18.3.17))(@types/react@18.3.17)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react:
         specifier: 18.3.1
         version: 18.3.1
