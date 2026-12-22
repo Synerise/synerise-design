@@ -6,12 +6,13 @@ import ListItem from '@synerise/ds-list-item';
 import Panel, { PanelProps } from '@synerise/ds-panel';
 
 import { fixedWrapper588 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import { controls } from './Panel.data';
 
 export default {
   component: Panel,
   title: 'Components/Panel',
-  tags: ['autodocs', 'new'],
+  tags: ['autodocs', 'new', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
     controls: {
@@ -26,6 +27,8 @@ export default {
 } as Meta<PanelProps>;
 
 export const PanelWithListItem: StoryObj<PanelProps> = {
+  // Shown in PanelMatrix.
+  parameters: { ...NO_SNAPSHOT },
   args: {
     children: (
       <ListItem suffixel={<Icon component={<ExternalLinkM />} />}>
@@ -35,6 +38,8 @@ export const PanelWithListItem: StoryObj<PanelProps> = {
   },
 };
 export const PanelWithLabel: StoryObj<PanelProps> = {
+  // Shown in PanelMatrix.
+  parameters: { ...NO_SNAPSHOT },
   args: {
     label: 'Label',
     tooltip: 'Tooltip description',
