@@ -9,12 +9,12 @@ src/
  ListItem.const.ts — LIST_ITEM_SIZE_MAPPING (default=32px, large=50px, auto=32px floor)
  ListItem.styles.ts — (empty placeholder)
  components/
- Danger/Danger.tsx — renders DangerItem styled variant
- Divider/Divider.tsx — renders ds-divider with side margin + dashed
- Header/Header.tsx — section header row with optional tooltip icon
- Select/Select.tsx — select-style row
+ Danger/Danger.tsx — design switch: LegacyDanger (DangerItem styled variant), or a Nucleon row with a destructive label
+ Divider/Divider.tsx — design switch: LegacyDivider (ds-divider with side margin + dashed), or Nucleon Separator
+ Header/Header.tsx — design switch: LegacyHeader (section header row with optional tooltip icon), or Nucleon GroupLabel
+ Select/Select.tsx — design switch: LegacySelect (select-style row), or a Nucleon row whose suffix shows on hover
  Text/Text.tsx — default variant; all interactive logic lives here
- Text/ItemLabel.tsx — rendered <div role="menuitem"> with prefix/suffix/check slots
+ Text/ItemLabel.tsx — design switch for the row Text renders: LegacyItemLabel (<div role="menuitem"> with prefix/suffix/check slots) or NucleonItemLabel
  Text/DynamicLabel.tsx — swaps normal label for copiedLabel via CSS transition
  Text/utils.ts — renderAddon, removeHandlerProps, getCopyConfig
  Text/ItemLabel.const.ts — INDENT_WIDTH = 20 (px per indentLevel)
@@ -25,6 +25,7 @@ src/
  ListContext/ListContext.tsx — React context + useListContext hook
  ListContext/ListContextProvider.tsx — provider wrapping FloatingDelayGroup
  ListWrapper/ListWrapper.tsx — styled container that installs ListContextProvider
+ NucleonListItem/ — the Nucleon adapter: NucleonItemLabel, NucleonHeader, NucleonDivider, NucleonListItem.map.ts (MAPPING), __specs__/
  hooks/
  useTemporaryLabel.ts — shows copiedLabel for a configurable duration
  modules.d.ts — declares *.less module
@@ -196,4 +197,45 @@ import ListItem, { ListWrapper, ListContextProvider, useListContext } from '@syn
 - **Sub-menu nesting** — `subMenu` is fully recursive (each `SubMenu` renders items via `ItemComponent`, so a nested item with its own `subMenu` nests again); there is **no hard depth limit** and no height cap either. Indent grows 20px per level without bound.
 - **Sub-menu expand/collapse animation** — items stay mounted at all times (`SubMenu.tsx` renders `dataSource` unconditionally), so the transition is pure CSS. `SubMenuContainer` is a grid whose single track goes `0fr → 1fr` (`SubMenu.styles.ts`), which animates to the sub-menu's *own* height — CSS cannot transition `height: 0 → auto`. Two invariants keep it working: `overflow: hidden` on the **container** (clips the collapsing track so nothing peeks at `0fr`), and `min-height: 0` on `SubMenuList`, the **grid item** (without it the item's automatic minimum size holds the track open at content height and the sub-menu never fully collapses). `SubMenuList` must stay the container's only child and carry no padding/border of its own. This replaced a `max-height: 999px` cap that clipped any level past ~31 default-size rows, and — since a nested container counts toward its ancestor's height — clipped much shallower trees than that. Mirrors the same pattern in `@synerise/ds-sidebar`'s `Collapse.styles.ts`.
 - **`popoverDelay` is not forwarded** through `ListWrapper` — `ListWrapper` only forwards `onClick`; callers needing custom delay must use `ListContextProvider` directly.
-- **Uses Vitest** — `jest.config.js` present; only 2 smoke tests exist, well below 80% coverage requirement.
+- **Uses Vitest**, like every package in the repo.
+
+## Nucleon adapter
+
+Under `design="nucleon"` (`useDesign()` from `@synerise/ds-core`) a row renders Nucleon's `Item`
+(`@synerise/nucleon/Item`). Only the presentational parts switch: `ListItem.tsx` and `Text.tsx` (the
+`onClick` payload, `ListContext`, the dropdown close, `copyable`, `subMenu`, `renderHoverTooltip`,
+`highlight`, the floating-ui list ref) are shared by both designs. `NucleonListItem.map.ts` (`MAPPING`)
+lists where every prop lands:
+
+- The row is `Item` with `ItemLeading` (prefix), `ItemContent` (`ItemLabel`, `ItemDescription`) and
+  `ItemTrailing` (check, sub-menu chevron or toggle, suffix; and the `parent` chevron).
+- `selected` → `isActive`; `noHover` → `isStatic`; `disabled` → `isDisabled`, `tabIndex` -1.
+- `checked` → a check glyph in the trailing slot, class `ds-list-item-selected`. The row stays
+  `role="menuitem"`, so no `aria-selected`.
+- `size` → Nucleon's single height. `description` renders where it did: `large` and `auto` only.
+  `auto` no longer wraps.
+- `type="danger"` → the same row, its label in Nucleon's destructive tone.
+- `type="select"` → the same row, `suffixVisibilityTrigger` defaulting to `"hover"`.
+- `type="header"` and the `GroupItem` title → `GroupLabel inset="menu"`; `type="divider"` →
+  `Separator` with Nucleon's menu spacing (`level` / `higher` dropped).
+- Hover-revealed addons stay mounted, at opacity 0 and without pointer events, until hover or focus.
+- `indentLevel` → `padding-inline-start`, one `--nucleon-space-5` per level.
+- `highlight` keeps its match spans; Nucleon has no match look yet.
+- `ordered` and `featured` are dropped with a `[nucleon-compat]` warning.
+- The `selectableParent` toggle is a Nucleon ghost icon button with the same test id, label and
+  `aria-expanded`; Enter and Space on it never select the row.
+
+The legacy DOM hooks stay on the Nucleon parts. None of them carries CSS:
+
+- The root keeps `role="menuitem"`, `data-testid="ds-list-item"` (a consumer test id wins),
+  `tabIndex`, the classes `ds-list-item` and `ds-list-item-inner`, and the static classes of
+  `Wrapper` and `Inner`.
+- `ItemLeading` gets `list-item-prefix` and `PrefixWrapper`'s class.
+- `ItemContent` gets `ds-list-item-content` and `Content`'s class.
+- The suffix `ItemTrailing` gets `list-item-suffix` and `SuffixWrapper`'s class; the `parent`
+  chevron gets `ArrowRight`'s class.
+- The header `GroupLabel` gets `MenuHeader`'s class.
+
+`ListWrapper`, `HoverableSuffix`, `SubMenu` and `HoverTooltip` (ds-popover, legacy engine in both
+designs) are unchanged around the Nucleon rows. A `styled(ListItem)` wrapper's CSS still reaches the
+row root.

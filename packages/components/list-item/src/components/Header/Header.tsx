@@ -1,24 +1,15 @@
 import React, { forwardRef } from 'react';
 
-import Icon, { InfoFillS } from '@synerise/ds-icon';
-import Tooltip from '@synerise/ds-tooltip';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from './Header.styles';
+import { NucleonHeader } from '../../NucleonListItem/NucleonHeader';
 import type { HeaderProps } from './Header.types';
+import { Header as LegacyHeader } from './LegacyHeader';
 
-export const Header = forwardRef<HTMLDivElement, HeaderProps>(
-  ({ text, children, tooltip, ...htmlAttributes }, ref) => {
-    return (
-      <S.MenuHeader ref={ref} {...htmlAttributes}>
-        {text || children}
-        {tooltip && (
-          <Tooltip type="default" trigger="hover" title={tooltip}>
-            <S.HeaderIconWrapper>
-              <Icon component={<InfoFillS />} />
-            </S.HeaderIconWrapper>
-          </Tooltip>
-        )}
-      </S.MenuHeader>
-    );
-  },
+export const Header = forwardRef<HTMLDivElement, HeaderProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonHeader {...props} ref={ref} />
+  ) : (
+    <LegacyHeader {...props} ref={ref} />
+  ),
 );
