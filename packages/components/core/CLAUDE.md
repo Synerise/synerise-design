@@ -133,6 +133,9 @@ Monaco theming) that can't resolve `var()`. It is the resolved map of the active
   `--nc-select-z-index` and `--nc-combobox-z-index` take `zindex-dropdown`, `--nc-tooltip-z-index` takes
   `zindex-tooltip`, and `--nc-dialog-z-index` takes `zindex-modal`. A Nucleon popup, menu or tooltip opened inside a
   legacy modal then stays on top. Drop the lift once the legacy modal and drawer are gone.
+- **Stroke glyphs.** Nucleon's Icon fills its glyph with `currentColor`. ds-icon glyphs drawn in strokes declare
+  `fill="none"` on the SVG; the same bridge style keeps that (`[data-slot='icon'] > svg[fill='none'] { fill: none }`),
+  for ds-icon's adapter and every `toNucleonIcon` slot.
 - **Per-instance stacking.** `useLayerContainer({ layer, zIndex, getPopupContainer, anchorRef })`
   (`design/nucleonLayer.ts`) is the portal `container` for an adapter whose legacy component takes `zIndex`: with
   `zIndex` set, a `display: contents` host (`data-ds-layer-host`) in the resolved container, or the body, that sets

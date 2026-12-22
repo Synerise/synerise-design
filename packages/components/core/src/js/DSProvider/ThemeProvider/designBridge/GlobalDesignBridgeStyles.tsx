@@ -17,4 +17,10 @@ export const GlobalDesignBridgeStyles = createGlobalStyle`
     ${bridgeCssText}
     ${layerCssText}
   }
+
+  /* Nucleon's Icon fills its glyph with currentColor; a ds-icon glyph drawn in strokes declares
+     fill="none" on its svg and would be filled in. */
+  :root[${DESIGN_ATTRIBUTE}='nucleon'] [data-slot='icon'] > svg[fill='none'] {
+    fill: none;
+  }
 `;
