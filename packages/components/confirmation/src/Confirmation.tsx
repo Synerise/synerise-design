@@ -1,168 +1,19 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React from 'react';
 
-import Button from '@synerise/ds-button';
-import Icon, { ArrowLeftM, ShowM } from '@synerise/ds-icon';
+import { useDesign } from '@synerise/ds-core';
 import type { ListItemProps } from '@synerise/ds-list-item';
-import Modal from '@synerise/ds-modal';
-import Panel from '@synerise/ds-panel';
-import { Paragraph } from '@synerise/ds-typography';
 
-import { BUTTON_TYPE_MAPPING } from './Confirmation.const';
-import * as S from './Confirmation.styles';
-import type { ConfirmationProps, DisplayMode } from './Confirmation.types';
-import { getIconColor } from './Confirmation.utils';
-import { BatchItemsList } from './components/BatchItemsList';
-import { DecisionSection } from './components/DecisionSection';
-import { useDefaultTexts } from './hooks/useDefaultTexts';
+import type { ConfirmationProps } from './Confirmation.types';
+import LegacyConfirmation from './LegacyConfirmation';
+import NucleonConfirmation from './NucleonConfirmation/NucleonConfirmation';
 
-const Confirmation = <ItemType extends ListItemProps>({
-  type,
-  texts,
-  title,
-  description,
-  onCancel,
-  onOk,
-  icon,
-  batchActionItems,
-  decisionOptions,
-  relatedObjects,
-  additionalInfo,
-  secondaryButtonProps,
-  mainButtonProps,
-  customFooterComponent,
-  afterClose,
-  ...modalProps
-}: ConfirmationProps<ItemType>) => {
-  const [mode, setMode] = useState<DisplayMode>('default');
-  const allTexts = useDefaultTexts(texts);
-
-  // The related-objects panel is a second face of one modal, not a modal of its own, so it must not
-  // outlive the opening that revealed it. Without this, dismissing while it is showing leaves the
-  // mode behind and the next open lands on the related objects instead of the question.
-  //
-  // Hung off `afterClose` rather than watching `open`, so it also covers an uncontrolled
-  // Confirmation, which closes itself without the `open` this component sees ever changing.
-  const handleAfterClose = useCallback(() => {
-    setMode('default');
-    afterClose?.();
-  }, [afterClose]);
-
-  const buttonType = BUTTON_TYPE_MAPPING[type];
-  const iconColor = getIconColor(type);
-
-  const modalContent = useMemo(() => {
-    if (mode === 'default') {
-      return (
-        <S.ConfirmationModalContent>
-          <S.ConfirmationModalContentMain>
-            <Icon component={icon} size={96} color={iconColor} />
-            <S.Title level={3}>{title}</S.Title>
-            <Paragraph size="small">{description}</Paragraph>
-          </S.ConfirmationModalContentMain>
-          {additionalInfo && <Panel p="8px 18px">{additionalInfo}</Panel>}
-          {batchActionItems?.length && (
-            <BatchItemsList
-              items={batchActionItems}
-              title={allTexts.batchActionItemsTitle}
-            />
-          )}
-          {decisionOptions?.length && (
-            <DecisionSection
-              options={decisionOptions}
-              title={allTexts.decisionTitle}
-            />
-          )}
-        </S.ConfirmationModalContent>
-      );
-    }
-    return relatedObjects;
-  }, [
-    relatedObjects,
-    mode,
-    icon,
-    iconColor,
-    additionalInfo,
-    title,
-    description,
-    batchActionItems,
-    decisionOptions,
-    allTexts.batchActionItemsTitle,
-    allTexts.decisionTitle,
-  ]);
-
-  const modalFooter = useMemo(() => {
-    return mode === 'default' && (relatedObjects || onOk || onCancel) ? (
-      <S.Footer>
-        {relatedObjects && (
-          <S.FooterLeft>
-            <Button
-              onClick={() => setMode('related-objects')}
-              type="ghost"
-              mode="icon-label"
-            >
-              <Icon component={<ShowM />} />{' '}
-              {allTexts.relatedObjectsButtonLabel}
-            </Button>
-          </S.FooterLeft>
-        )}
-        {customFooterComponent && (
-          <S.FooterLeft>{customFooterComponent}</S.FooterLeft>
-        )}
-        {(onOk || onCancel) && (
-          <S.FooterRight>
-            {onCancel && (
-              <Button
-                type="secondary"
-                onClick={onCancel}
-                {...secondaryButtonProps}
-              >
-                {allTexts.secondaryButtonLabel}
-              </Button>
-            )}
-            {onOk && (
-              <Button type={buttonType} onClick={onOk} {...mainButtonProps}>
-                {allTexts.mainButtonLabel}
-              </Button>
-            )}
-          </S.FooterRight>
-        )}
-      </S.Footer>
-    ) : null;
-  }, [
-    mode,
-    onOk,
-    onCancel,
-    buttonType,
-    mainButtonProps,
-    relatedObjects,
-    secondaryButtonProps,
-    allTexts.secondaryButtonLabel,
-    allTexts.mainButtonLabel,
-    allTexts.relatedObjectsButtonLabel,
-  ]);
-
-  const modalTitle =
-    mode === 'related-objects' ? (
-      <S.ModalBackTitle>
-        <Icon onClick={() => setMode('default')} component={<ArrowLeftM />} />
-        {allTexts.relatedObjectsTitle}
-      </S.ModalBackTitle>
-    ) : undefined;
-
-  return (
-    <Modal
-      {...modalProps}
-      onCancel={onCancel}
-      size="small"
-      centered
-      blank={mode === 'default'}
-      footer={modalFooter}
-      bodyFullWidth
-      afterClose={handleAfterClose}
-      title={modalTitle}
-    >
-      {modalContent}
-    </Modal>
+const Confirmation = <ItemType extends ListItemProps>(
+  props: ConfirmationProps<ItemType>,
+) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonConfirmation {...props} />
+  ) : (
+    <LegacyConfirmation {...props} />
   );
-};
+
 export default Confirmation;

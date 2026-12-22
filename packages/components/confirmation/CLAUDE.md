@@ -6,14 +6,18 @@
 
 ```
 src/
-  Confirmation.tsx        — main component (generic over ListItemProps)
+  Confirmation.tsx        — the design switch (useDesign): LegacyConfirmation, or NucleonConfirmation under design="nucleon"
+  LegacyConfirmation.tsx  — the legacy component (generic over ListItemProps)
+  NucleonConfirmation/    — the Nucleon adapter: NucleonConfirmation.tsx, NucleonPrompt.tsx, .map.ts (MAPPING,
+                            ICON_TONE), .styles.ts (the centred question), __specs__/
   Confirmation.types.ts   — all prop interfaces and shared types
   Confirmation.styles.ts  — styled-components (layout only — no colours)
   Confirmation.const.ts   — BUTTON_TYPE_MAPPING, ICON_COLOR_MAPPING, ITEM_SIZE, MAX_ITEMS
   Confirmation.utils.ts   — getIconColor(type) helper (looks up ICON_COLOR_MAPPING)
   index.ts                — public exports
   components/
-    Prompt.tsx            — simpler modal variant with free-form content
+    Prompt.tsx            — the design switch: LegacyPrompt, or NucleonPrompt
+    LegacyPrompt.tsx      — simpler modal variant with free-form content
     BatchItemsList.tsx    — scrollable list of affected items (batch actions)
     DecisionSection.tsx   — radio group for action choice
   hooks/
@@ -23,6 +27,31 @@ src/
     Prompt.spec.tsx
     testData.ts
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` `Confirmation` and `Prompt` still render through `ds-modal`, whose own adapter
+draws the Nucleon `Dialog` (a small `centered` modal is Nucleon's `prompt` placement) and owns its behaviour: the ×,
+Escape, the scrim, `afterClose`, focus and stacking. The public API is unchanged; `LegacyConfirmation.tsx` and
+`components/LegacyPrompt.tsx` are the legacy components, unchanged. The full table is `MAPPING` in
+`NucleonConfirmation/NucleonConfirmation.map.ts`; the decisions are rows `confirmation-NN` of the batch-10 decision
+page.
+
+- **The question** is Nucleon's prompt anatomy inside the modal body (taken edge to edge with `bodyFullWidth`):
+  centred, the icon at 72 px toned by `type` (negative → destructive, success, warning, informative → muted; a
+  glyph through `toNucleonGlyph`, anything else through `toNucleonIcon`), then `title` in Nucleon's `DialogTitle`
+  and `description` in `DialogDescription`, which name and describe the dialog.
+- **Extras** sit under the text at full width: `additionalInfo` and `decisionOptions` (radios) each in a 16 px
+  ds-panel (a Nucleon padding step, so ds-panel does not warn), `batchActionItems` as before.
+- **Footer**: one row of buttons at the end of Nucleon's `DialogFooter`: the related-objects button and
+  `customFooterComponent` first, then Cancel (`secondaryButtonProps`) and the main button (`mainButtonProps`,
+  type from `type`), last.
+- **Related objects**: the header shows a ghost icon button named `DS.CONFIRMATION.BACK` (translated in ds-core,
+  `defaultMessage` "Back") and the related-objects title; the body shows `relatedObjects`. Closing returns to the
+  question for the next opening, as legacy.
+- **Prompt**: `content` in the body's own padding, the two buttons straight in the footer.
+- **Kept DOM hook**: the question carries `ConfirmationModalContent`'s static class (without its CSS), so selectors
+  on it still find the content. The dialog's own DOM is ds-modal's (see its CLAUDE.md).
 
 ## Public exports
 
@@ -157,7 +186,8 @@ Merges `Partial<ConfirmationTexts>` supplied by the caller with `react-intl` `<F
 
 ## Key dependencies
 
-- `@synerise/ds-modal` — wraps `Modal` as the base dialog
+- `@synerise/ds-modal` — wraps `Modal` as the base dialog (the Nucleon Dialog under design="nucleon")
+- `@synerise/nucleon` — `DialogTitle`, `DialogDescription` and `Icon` for the Nucleon adapter
 - `@synerise/ds-button` — confirm and cancel actions
 - `@synerise/ds-radio` — `DecisionSection` radio group (also imports private `.styles` path)
 - `@synerise/ds-list-item` — `BatchItemsList` items; generic `ItemType extends ListItemProps`

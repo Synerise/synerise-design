@@ -424,6 +424,9 @@
     "CARD-SELECT": {
       "INFO": "More information"
     },
+    "CONFIRMATION": {
+      "BACK": "Back"
+    },
     "FORMAT-PICKER": {
       "HEADER": "Number format",
       "FORMAT": "Format",
