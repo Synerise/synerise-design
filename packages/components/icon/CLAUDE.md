@@ -6,7 +6,10 @@
 
 ```
 src/
- Icon.tsx — main component (forwardRef)
+ Icon.tsx — main component (forwardRef): useDesign() switch, LegacyIcon or NucleonIcon under design="nucleon"
+ LegacyIcon.tsx — the legacy icon, unchanged
+ NucleonIcon/ — the Nucleon adapter: NucleonIcon.tsx, .map.ts (MAPPING, toIconSize), .styles.ts (root, LEGACY_HOOK),
+ __specs__/
  Icon.types.ts — IconProps, BaseIconProps, StyledIcon, IconName
  Icon.styles.ts — IconContainer styled-component + exported constants
  index.ts — public exports
@@ -36,6 +39,34 @@ src/
  __specs__/
  Icon.spec.tsx — Vitest tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Icon` (and `MimeTypeIcon` and `DynamicIcon`, which render it) shows Nucleon's
+`Icon` (`@synerise/nucleon/Icon`, styles imported by the module). `LegacyIcon.tsx` is the legacy component,
+unchanged.
+
+- **Root kept**: the legacy `div.ds-icon` stays the root, with the legacy `IconContainer` static class (no CSS), so
+  `${IconContainer}` selectors in other packages and apps, `styled(Icon)` overrides and E2E locators on the `div` keep
+  matching. `className`, `style`, `data-testid`, handlers, other attributes and the ref land on it, as before. It is an
+  `inline-flex` box the size of Nucleon's `span[data-slot="icon"]` inside it, which holds the glyph.
+  Rules on the root and descendant selectors (`${IconContainer} svg`, `.ds-icon svg`) still reach the glyph;
+  direct-child `> svg` selectors no longer do under nucleon, since the svg sits in `span[data-slot="icon"]`. Use a
+  descendant selector, or the Icon's `size` / `color` props.
+- **Glyph**: Nucleon's Icon gets one stable glyph component that renders the caller's node: `component`'s element with
+  its own props kept (the SVG's `ds-icon-*` test id and set classes stay), or the `iconName` glyph once its set loads
+  (an empty icon box until then). A node that is not an SVG element (an `<img>`) is shown as it is.
+- **size** sets `--nc-icon-size` on the root (a number or numeric string in px, another CSS length as it is), Nucleon's
+  own sizing property; unset, Nucleon's 24 px.
+- **color** sets CSS `color` on the root, over the caller's `style.color`; the icon inherits it. Unset, the icon
+  inherits the text colour: the L/XL sets' darker default does not apply under Nucleon. Object and colour icons keep
+  their own fills.
+- **stroke** with a colour strokes the SVG with `currentColor`, as before.
+- **name** stays the root's `title` and becomes the icon's label (`role="img"`, `aria-label`). An unnamed icon is
+  `aria-hidden`, as Nucleon's are.
+- `onClick` keeps `cursor: pointer` on the root.
+- **Stroke glyphs**: Nucleon fills its glyphs with `currentColor`; glyphs drawn in strokes declare `fill="none"` on the
+  SVG, which ds-core's design bridge keeps under Nucleon (`[data-slot='icon'] > svg[fill='none']`).
 
 ## Public exports
 

@@ -1,27 +1,19 @@
 import React, { forwardRef } from 'react';
 
-import * as S from './Icon.styles';
+import { useDesign } from '@synerise/ds-core';
+
 import type { IconProps } from './Icon.types';
-import { useIconComponent } from './useIconComponent';
+import LegacyIcon from './LegacyIcon';
+import { NucleonIcon } from './NucleonIcon/NucleonIcon';
 
-const Icon = forwardRef<HTMLDivElement, IconProps>(
-  ({ name, iconName, component, className, color, ...rest }, ref) => {
-    const IconComponent = useIconComponent(iconName);
-
-    const renderedIcon = IconComponent ? <IconComponent /> : component;
-
-    return (
-      <S.IconContainer
-        className={`ds-icon ${className || ''}`}
-        title={name}
-        $color={color}
-        ref={ref}
-        {...rest}
-      >
-        {renderedIcon}
-      </S.IconContainer>
-    );
-  },
+const Icon = forwardRef<HTMLDivElement, IconProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonIcon {...props} ref={ref} />
+  ) : (
+    <LegacyIcon {...props} ref={ref} />
+  ),
 );
+
+Icon.displayName = 'Icon';
 
 export default Icon;

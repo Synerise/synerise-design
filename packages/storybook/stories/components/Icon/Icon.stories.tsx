@@ -1,8 +1,9 @@
 import { Meta, StoryObj } from '@storybook/react-vite';
 import React, { type ReactElement, useMemo, useState } from 'react';
+import { expect, within } from 'storybook/test';
 
 import type { BaseIconProps } from '@synerise/ds-icon';
-import Icon from '@synerise/ds-icon';
+import Icon, { GlobeClockM } from '@synerise/ds-icon';
 import * as additional from '@synerise/ds-icon/dist/icons/additional';
 import * as color from '@synerise/ds-icon/dist/icons/colorIcons';
 import * as large from '@synerise/ds-icon/dist/icons/L';
@@ -28,7 +29,7 @@ type IconStoryProps = Omit<BaseIconProps, 'component'> & { component: string };
 
 export default {
   title: 'Components/Icon',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   component: Icon,
   render: ({ component, color, size, stroke }) => {
     const IconComponent = medium[component];
@@ -63,7 +64,25 @@ export default {
   },
 } as Meta<IconStoryProps>;
 
-export const SingleIcon: StoryObj<typeof Icon> = {};
+export const SingleIcon: StoryObj<typeof Icon> = {
+  parameters: { ...NO_SNAPSHOT },
+};
+
+/** Glyphs drawn in strokes declare fill="none" on the svg; neither design may fill them in. */
+export const StrokeGlyphsStayOutlined: StoryObj<typeof Icon> = {
+  parameters: { ...NO_SNAPSHOT },
+  render: () => (
+    <IconWrapper noBorder>
+      <Icon component={<GlobeClockM />} size={48} />
+    </IconWrapper>
+  ),
+  play: async ({ canvasElement }) => {
+    const glyph = await within(canvasElement).findByTestId(
+      'ds-icon-globe-clock-m',
+    );
+    await expect(getComputedStyle(glyph).fill).toBe('none');
+  },
+};
 
 export const ListIcon: StoryObj<typeof Icon> = {
   render: (args) => <IconList icons={medium} color={args.color} size={24} />,

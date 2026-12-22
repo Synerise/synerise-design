@@ -13,6 +13,7 @@ import {
 
 export default {
   title: 'Components/Icon/DynamicIcon',
+  tags: ['nucleon-adapted'],
   component: DynamicIcon,
   decorators: [centeredPaddedWrapper],
   argTypes: {

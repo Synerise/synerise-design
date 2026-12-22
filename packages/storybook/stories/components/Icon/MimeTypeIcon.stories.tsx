@@ -14,6 +14,7 @@ import { TYPES } from './MimeTypeIcon.data';
 
 export default {
   title: 'Components/Icon/MimeTypeIcon',
+  tags: ['nucleon-adapted'],
   component: MimeTypeIcon,
   decorators: [centeredPaddedWrapper],
   render: (args) => {
