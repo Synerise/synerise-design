@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from '@storybook/react-vite';
+import React from 'react';
 
 import { Title as TitleComponent } from '@synerise/ds-typography';
 
@@ -8,9 +9,14 @@ import {
   NUMBER_CONTROL,
   STRING_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   component: TitleComponent,
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   title: 'tokens/Typography/Title',
   decorators: [fixedWrapper300],
   argTypes: {
@@ -32,4 +38,19 @@ export const TitleWithEllipsis: StoryObj<typeof TitleComponent> = {
       tooltip: 'Tooltip shows only if text overflows',
     },
   },
+};
+
+export const TitleLevels: StoryObj<typeof TitleComponent> = {
+  render: (args) => (
+    <div>
+      {([1, 2, 3, 4, 5, 6, 7] as const).map((level) => (
+        <TitleComponent key={level} {...args} level={level}>
+          Level {level}
+        </TitleComponent>
+      ))}
+      <TitleComponent {...args} level={4} withoutMargin>
+        Level 4 without margin
+      </TitleComponent>
+    </div>
+  ),
 };

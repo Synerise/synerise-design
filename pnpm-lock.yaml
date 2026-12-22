@@ -5339,6 +5339,9 @@ importers:
       '@synerise/ds-utils':
         specifier: workspace:^
         version: link:../utils
+      '@synerise/nucleon':
+        specifier: ^0.9.0
+        version: 0.9.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.1)(@types/react-dom@18.3.5(@types/react@18.3.17))(@types/react@18.3.17)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
@@ -5352,6 +5355,9 @@ importers:
         specifier: ^5.3.3
         version: 5.3.11(@babel/core@7.29.0(supports-color@5.5.0))(react-dom@18.3.1(react@18.3.1))(react-is@18.3.1)(react@18.3.1)
     devDependencies:
+      '@testing-library/user-event':
+        specifier: ^14.6.1
+        version: 14.6.7(@testing-library/dom@10.4.2)
       '@types/lodash.debounce':
         specifier: ^4.0.9
         version: 4.0.9

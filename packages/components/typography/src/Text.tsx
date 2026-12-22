@@ -1,68 +1,27 @@
-import classNames from 'classnames';
-import React, { type CSSProperties, type ReactNode } from 'react';
+import React, { type ComponentProps, forwardRef } from 'react';
 
-import type { DataAttributes } from '@synerise/ds-utils';
+import { useDesign } from '@synerise/ds-core';
 
-import { MediumText, SmallText, XSmallText } from './CommonElements';
-import { Ellipsis, type EllipsisProps } from './Ellipsis';
+import LegacyText from './LegacyText';
+import { NucleonText } from './NucleonTypography/NucleonText';
 
-export type TextSize = 'medium' | 'small' | 'xsmall';
+export type { TextSize } from './LegacyText';
 
-type TextProps = DataAttributes & {
-  size?: TextSize;
-  ellipsis?: EllipsisProps;
-  children?: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-  /** Renders the text with a heavier (500) weight. */
-  strong?: boolean;
-};
+/**
+ * Renders the legacy text, or its Nucleon adapter under `DSProvider design="nucleon"`.
+ * Only the adapter takes a ref: the legacy text never had one.
+ */
+export const Text = forwardRef<
+  HTMLSpanElement,
+  ComponentProps<typeof LegacyText>
+>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonText {...props} ref={ref} />
+  ) : (
+    <LegacyText {...props} />
+  ),
+);
 
-const MapSizeToComponent = {
-  medium: MediumText,
-  small: SmallText,
-  xsmall: XSmallText,
-};
-
-export const Text = ({
-  size = 'medium',
-  className,
-  children,
-  ellipsis,
-  style,
-  strong,
-  ...dataAttributes
-}: TextProps) => {
-  const Component = MapSizeToComponent[size];
-  const mergedStyle = strong ? { fontWeight: 500, ...style } : style;
-
-  if (ellipsis === undefined) {
-    return (
-      <Component
-        {...dataAttributes}
-        className={classNames('ds-text', className)}
-        style={mergedStyle}
-      >
-        {children}
-      </Component>
-    );
-  }
-
-  return (
-    <Ellipsis
-      {...dataAttributes}
-      className={className}
-      style={style}
-      {...ellipsis}
-    >
-      <Component
-        className="ds-text"
-        style={strong ? { fontWeight: 500 } : undefined}
-      >
-        {children}
-      </Component>
-    </Ellipsis>
-  );
-};
+Text.displayName = 'Text';
 
 export default Text;

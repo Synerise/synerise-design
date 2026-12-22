@@ -7,9 +7,14 @@ import {
   fixedWrapper300,
   STRING_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   component: ParagraphComponent,
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['nucleon-adapted'],
+  // Every story is a cell of the matrix story, which carries the snapshots.
+  parameters: { ...NO_SNAPSHOT },
   title: 'tokens/Typography/Paragraph',
   decorators: [fixedWrapper300],
   argTypes: {
