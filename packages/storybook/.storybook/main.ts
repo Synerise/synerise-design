@@ -5,6 +5,8 @@ import deeperSortSetup from 'storybook-deeper-sort';
 import { fileURLToPath } from 'url';
 import type { Plugin } from 'vite';
 
+import { unwrapDependencyPreloadPlugin } from '../../../scripts/vite/unwrap-dependency-preload-plugin';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 deeperSortSetup(['Introduction', 'Tokens', 'Components', ['*', 'Tests']], {
@@ -124,7 +126,12 @@ const config: StorybookConfig = {
     const { mergeConfig } = await import('vite');
     const monorepoRoot = resolve(__dirname, '../../..');
     return mergeConfig(config, {
-      plugins: [dsSourceRedirectPlugin(), componentDepsPlugin()],
+      plugins: [
+        dsSourceRedirectPlugin(),
+        componentDepsPlugin(),
+        // Nucleon 0.9 ships Vite's preload helper, which clashes with this build's own one.
+        unwrapDependencyPreloadPlugin(/\/@synerise\/nucleon\/dist\//),
+      ],
       server: {
         fs: {
           allow: [monorepoRoot],
