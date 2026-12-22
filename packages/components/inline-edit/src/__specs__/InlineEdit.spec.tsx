@@ -60,7 +60,7 @@ describe('InlineEdit', () => {
 
   it('should trigger onChange', async () => {
     const { input } = setup({});
-    userEvent.type(input, INPUT_VALUE_CHANGED, { allAtOnce: true });
+    await userEvent.type(input, INPUT_VALUE_CHANGED, { allAtOnce: true });
     await waitFor(() => expect(onChange).toHaveBeenCalled());
   });
   beforeEach(() => {
