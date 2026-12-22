@@ -341,7 +341,11 @@
     "CARD-TAB": {
       "RENAME": "Zmień nazwę",
       "DUPLICATE": "Duplikuj",
-      "REMOVE": "Usuń"
+      "REMOVE": "Usuń",
+      "ADD": "Dodaj kartę",
+      "ACTIONS": "Akcje dla {label}",
+      "PREVIEW": "Podgląd",
+      "INVALID": "zawiera błędy"
     },
     "FORMAT-PICKER": {
       "FORMAT": "Format",

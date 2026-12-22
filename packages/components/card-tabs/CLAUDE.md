@@ -6,11 +6,16 @@
 
 ```
 src/
-  CardTabs.tsx              — main container component
+  CardTabs.tsx              — main component (forwardRef, generic): useDesign() switch, LegacyCardTabs or NucleonCardTabs
+  LegacyCardTabs.tsx        — the legacy row (cloneElement / Sortable), unchanged
   CardTabs.types.ts         — CardTabsProps, CardTabsPropsBase, CardTabsItem (deprecated)
   CardTabs.styles.ts        — CardTabsContainer, CardTabsAddButton
+  NucleonCardTabs/          — the Nucleon adapter: NucleonCardTabs.tsx (the row, legacy fallback), NucleonCardTabsRow.tsx
+                              (CardTab props → Nucleon CardTabs, DOM hooks), NucleonCardTab.tsx (a loose card),
+                              .map.ts (MAPPING, toCardTabItem, mixedActions, toLabels…), .styles.ts (class hooks), __specs__/
   CardTab/
-    CardTab.tsx             — individual tab card (generic IdType)
+    CardTab.tsx             — design switch: LegacyCardTab or NucleonCardTab
+    LegacyCardTab.tsx       — individual tab card (generic IdType), unchanged
     CardTab.types.ts        — CardTabProps, prefixType enum, PrefixProps union, CardTabTexts
     CardTab.styles.ts       — all styled components for the card
     CardTabActions/         — inline CRUD icon buttons (edit/duplicate/remove/preview)
@@ -20,11 +25,53 @@ src/
   index.ts                  — public exports
 ```
 
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `CardTabs` renders Nucleon's `CardTabs` (`@synerise/nucleon/CardTabs`, styles
+imported by the module). `LegacyCardTabs.tsx` and `CardTab/LegacyCardTab.tsx` are the legacy components, unchanged.
+
+- **Children → items**: the adapter reads the `CardTab` children's props. `id` → `value` (`String(id)`; an index
+  suffix when two cards share an id) and every callback gets the original id back; `name` → `label`.
+- **Root**: Nucleon's root (`data-slot=card-tabs`) carries `ds-card-tabs`, the legacy `CardTabsContainer` class (no
+  CSS), `data-testid="card-tabs-container"` (overridable), `className`, `style` and the HTML attributes. `CardTabs` is
+  a generic `forwardRef`: the ref reaches the root under nucleon only (the legacy row exposes none).
+- **Hooks on the cards**: Nucleon takes no props for a card's own elements, so the adapter sets them on the DOM after
+  each render and again when Nucleon redraws a card (a `MutationObserver` on the root): `card-tab-container`, the
+  `CardTabContainer` class and `data-id` on each card, `card-tab-name` and the `CardTabName` class on its name,
+  `ds-card-tabs-contextmenu` on its ⋯ and `card-tabs-add-button` on the add slot. `card-tab-suffix` and the other
+  legacy test ids have no element left.
+- **prefix**: `TAG` → `tag`; `ICON` → `icon` (a ds-icon or bare glyph, via `toNucleonGlyph`); `DOT` → `dot` in the
+  chart series of the card's slot (`orderIndex`, else its index, modulo Nucleon's five); `HANDLE` → nothing extra
+  (the handle shows whenever reordering is on). A non-glyph `prefixIcon` or a custom `colorDot` is dropped with a
+  `[nucleon-compat]` warning.
+- **Colour**: the active card takes Nucleon's edge; an explicit `color` warns.
+- **active / onSelectTab**: the first active card is the controlled `value` (none → `null`); a pick (click, or an
+  arrow key: the selection follows the focus) calls that card's `onSelectTab(id)`. The active card is not picked again.
+- **Actions**: `onChangeName` / `onDuplicateTab` / `onPreviewTab` / `onRemoveTab` → `onRename` / `onDuplicate` /
+  `onPreview` / `onRemove`, entries of the ⋯ menu on every enabled card (inline icons included;
+  `actionsAsDropdown` has nothing left to choose). Rename by the menu, a double click or F2; `onChangeName` fires
+  once, with the committed name (not for an empty or unchanged one). Duplicate turns off at `maxTabsCount`.
+- **Actions that differ between cards**: when an action is on some enabled cards and not on others, the row renders
+  the legacy `CardTabs` inside `LegacyDesignScope` (a `[nucleon-compat]` warning); the caller's icon nodes keep the
+  outer design. Nucleon's menu is the same on every card.
+- **texts** → `labels`: from the first card that has `texts`, the menu item text first, then the tooltip; a non-text
+  node keeps the default (warning). The defaults are `DS.CARD-TAB.*` strings (`RENAME`, `DUPLICATE`, `REMOVE`,
+  `PREVIEW`, `ADD`, `ACTIONS`, `INVALID`).
+- **onAddTab / addTabLabel / maxTabsCount** → `onAdd` / `addLabel` (none → a square named by the ADD string) /
+  `maxCount`.
+- **onChangeOrder** (more than one card) → `onReorder`: drag by the handle, or ← → on a focused handle; called with
+  the cards' props in the new order (`orderIndex` by former position, `draggable: true`), as legacy. `draggable`
+  alone shows no handle.
+- **disabled** → `isDisabled`, never on the active card (as legacy); **invalid / invalidName** → `isInvalid`.
+- `greyBackground`, `suffixIcon` and `renderSuffix` are dropped with a warning.
+- **A `CardTab` outside `CardTabs`** renders a one-card Nucleon `CardTabs` with the same mapping and hooks.
+- Layout: one row of 32 px cards that shrink and truncate; no wrapping.
+
 ## Public exports
 
 ### `CardTabs` (default)
 
-Container component. Generic: `CardTabs<IdType extends string | number>`. Accepts all `HTMLDivElement` attributes in addition to its own props.
+Container component. Generic: `CardTabs<IdType extends string | number>`, a `forwardRef` (the ref reaches the root under `design="nucleon"` only). Accepts all `HTMLDivElement` attributes in addition to its own props.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -164,7 +211,7 @@ import CardTabs, { CardTab, prefixType } from '@synerise/ds-card-tabs';
 
 ## Implementation notes
 
-- **`useIntl()` is called unconditionally** in `CardTab.tsx`. An `IntlProvider` must be present in the React tree or the component will throw. The `texts` prop can override individual strings but does not remove this requirement.
+- **`useIntl()` is called unconditionally** in `LegacyCardTab.tsx` (and in the Nucleon row). An `IntlProvider` must be present in the React tree or the component will throw. The `texts` prop can override individual strings but does not remove this requirement.
 - **Colour auto-assignment** — `CardTabs` injects `orderIndex = i % orderedBase.length` (via `cloneElement`, or in the `Sortable` item data) for any tab without an explicit `color` prop; the tab then resolves its colour from that `ordered` token slot. Tabs with an explicit `color` resolve it (via `customColorOr`) to the reversible `--ds-color-custom-*` token.
 - **Sortable mode is activated automatically** — when `onChangeOrder` is provided AND `childrenCount > 1`, `CardTabs` switches from `renderChildren` (cloneElement loop) to a `<Sortable>` component that manages drag state. Individual tab's `draggable` prop is also OR'd with parent's `onChangeOrder` presence.
 - **Suffix rendering priority** — `actionsAsDropdown` > `renderSuffix` > `suffixIcon` (suppresses actions) > `CardTabActions` (if any action callback present).

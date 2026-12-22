@@ -116,7 +116,7 @@ const meta: Meta<MetaType> = {
       </CardTabs>
     );
   },
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'fullscreen',
   },
@@ -297,18 +297,23 @@ type Story = StoryObj<
   CardTabsPropsBase<string> & Omit<CardTabProps<string>, 'prefix'> & PrefixType
 >;
 
-export const Default: Story = {};
+export const Default: Story = {
+  parameters: { ...NO_SNAPSHOT },
+};
 export const InvalidTabs: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     invalid: true,
   },
 };
 export const GreyBackground: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     greyBackground: true,
   },
 };
 export const AddDisabled: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     maxTabsCount: CARD_TABS_ITEMS.length,
   },
@@ -322,12 +327,14 @@ export const DotPrefix: Story = {
   },
 };
 export const IconPrefix: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     prefix: 'ICON',
     prefixIcon: <ShowM />,
   },
 };
 export const HandlePrefix: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     prefix: 'HANDLE',
   },
@@ -335,6 +342,7 @@ export const HandlePrefix: Story = {
 
 export const WithCrudsOnHover: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     pseudo: {
       hover: true,
     },

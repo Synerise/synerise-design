@@ -410,7 +410,11 @@
     "CARD-TAB": {
       "REMOVE": "Eliminar",
       "RENAME": "Renombrar",
-      "DUPLICATE": "Duplicar"
+      "DUPLICATE": "Duplicar",
+      "ADD": "Añadir pestaña",
+      "ACTIONS": "Acciones para {label}",
+      "PREVIEW": "Vista previa",
+      "INVALID": "tiene errores"
     },
     "FORMAT-PICKER": {
       "HEADER": "Formato numérico",

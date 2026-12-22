@@ -9,7 +9,7 @@ import CardTabsMeta, { Default } from './CardTabs.stories';
 export default {
   ...CardTabsMeta,
   title: 'Components/CardTabs/Tests',
-  tags: ['visualtests'],
+  tags: ['visualtests', 'nucleon-adapted'],
 } as Meta<CardTabsProps>;
 
 export const OpenContextMenu: StoryObj<CardTabProps & CardTabProps> = {
@@ -21,6 +21,7 @@ export const OpenContextMenu: StoryObj<CardTabProps & CardTabProps> = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.parentElement!);
+    const body = within(canvasElement.ownerDocument.body);
     await sleep(400);
     const tab = canvas.getAllByTestId('card-tab-container')[0];
 
@@ -28,13 +29,13 @@ export const OpenContextMenu: StoryObj<CardTabProps & CardTabProps> = {
 
     await userEvent.click(contextMenuIcon);
 
-    const overlay = await canvas.findByTestId(
-      'popover-card-tabs-contextmenu-content',
-    );
-
     await waitFor(() =>
-      expect(within(overlay).getAllByRole('menuitem')).toHaveLength(3),
+      expect(
+        body
+          .getAllByRole('menuitem')
+          .filter((item) => item.textContent?.trim()),
+      ).toHaveLength(3),
     );
-    await waitFor(() => expect(overlay).toBeVisible());
+    await waitFor(() => expect(body.getAllByRole('menuitem')[0]).toBeVisible());
   },
 };

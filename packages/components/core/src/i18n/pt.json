@@ -412,7 +412,11 @@
     "CARD-TAB": {
       "REMOVE": "Remover",
       "RENAME": "Renomear",
-      "DUPLICATE": "Duplicar"
+      "DUPLICATE": "Duplicar",
+      "ADD": "Adicionar aba",
+      "ACTIONS": "Ações para {label}",
+      "PREVIEW": "Pré-visualizar",
+      "INVALID": "contém erros"
     },
     "FORMAT-PICKER": {
       "HEADER": "Formato dos numéros",
