@@ -1,13 +1,17 @@
-import React, { type ReactNode } from 'react';
+import React, { type ComponentProps } from 'react';
 
-import * as S from './ItemWrapper.styles';
+import { useDesign } from '@synerise/ds-core';
 
-type ItemWrapperProps = {
-  children?: ReactNode;
-};
+import NucleonItemWrapper from '../../NucleonList/NucleonItemWrapper';
+import LegacyItemWrapper from './LegacyItemWrapper';
 
-const ItemWrapper = ({ children }: ItemWrapperProps) => (
-  <S.Wrapper>{children}</S.Wrapper>
-);
+type ItemWrapperProps = ComponentProps<typeof LegacyItemWrapper>;
+
+const ItemWrapper = (props: ItemWrapperProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonItemWrapper {...props} />
+  ) : (
+    <LegacyItemWrapper {...props} />
+  );
 
 export default ItemWrapper;

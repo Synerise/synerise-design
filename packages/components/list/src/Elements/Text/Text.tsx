@@ -1,58 +1,17 @@
-import React, {
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-  useCallback,
-} from 'react';
+import React from 'react';
 
-import type { WithHTMLAttributes } from '@synerise/ds-utils';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from './Text.styles';
+import NucleonListItem from '../../NucleonList/NucleonListItem';
+import LegacyText, { type TextProps } from './LegacyText';
 
-export type TextProps = WithHTMLAttributes<
-  HTMLLIElement,
-  {
-    disabled?: boolean;
-    icon?: JSX.Element;
-    danger?: boolean;
-    actions?: ReactNode;
-    children?: ReactNode;
-    onSelect?: (e?: MouseEvent | KeyboardEvent) => void;
-    size?: S.ListItemType;
-  }
->;
+export type { TextProps } from './LegacyText';
 
-const Text = ({
-  disabled,
-  icon,
-  onSelect,
-  danger,
-  actions,
-  children,
-  size = 'small',
-  ...htmlAttributes
-}: TextProps) => {
-  const onKeyUpHandler = useCallback(
-    (event: KeyboardEvent): void | false =>
-      event.nativeEvent.code === 'Space' && onSelect && onSelect(event),
-    [onSelect],
+const Text = (props: TextProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonListItem {...props} />
+  ) : (
+    <LegacyText {...props} />
   );
-  return (
-    <S.Wrapper
-      disabled={disabled}
-      tabIndex={!disabled ? 0 : undefined}
-      onClick={onSelect}
-      onKeyUp={onKeyUpHandler}
-      danger={danger}
-      icon={icon}
-      size={size}
-      {...htmlAttributes}
-    >
-      {icon && <S.IconWrapper>{icon}</S.IconWrapper>}
-      <S.ContentWrapper icon={icon}>{children}</S.ContentWrapper>
-      <S.ActionWraper>{actions && actions}</S.ActionWraper>
-    </S.Wrapper>
-  );
-};
 
 export default Text;

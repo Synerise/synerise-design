@@ -4,25 +4,57 @@
 ## Package structure
 ```
 src/
- List.tsx — functional component, renders flat or nested (sectioned) DS-native list
+ List.tsx — the design switch (useDesign): LegacyList, or NucleonList under design="nucleon"; attaches the statics
+ LegacyList.tsx — the legacy component, renders flat or nested (sectioned) DS-native list; exports isNestedArray
  List.styles.ts — styled-components for the root/header/items(ul)/loading
  List.types.ts — ListPropsType<T> type definition (hand-written, no antd)
  index.ts — public entry point
  modules.d.ts — CSS/Less module declarations
+ NucleonList/ — the Nucleon adapter: NucleonList.tsx, NucleonListItem.tsx, NucleonItemWrapper.tsx,
+ NucleonListDivider.tsx, .map.ts (MAPPING, resolveRowKey, isRowSelectKey), .styles.ts (the legacy class
+ hooks, the column, the panel, the insets), __specs__/
  Elements/
  index.ts — re-exports TextItem, ItemWrapper, ListDivider
  Text/
- Text.tsx — List.Item styled <li> with icon, actions, size, disabled, danger support
+ Text.tsx — the design switch for List.Item (re-exports TextProps)
+ LegacyText.tsx — List.Item styled <li> with icon, actions, size, disabled, danger support
  Text.styles.ts — styled-components for Text; defines ListItemType union
  ItemWrapper/
- ItemWrapper.tsx — generic padded wrapper div for arbitrary list row content
+ ItemWrapper.tsx — the design switch for List.ItemWrapper
+ LegacyItemWrapper.tsx — generic padded wrapper div for arbitrary list row content
  ItemWrapper.styles.ts — styled-components for ItemWrapper
  Divider/
- Divider.tsx — thin wrapper around @synerise/ds-divider with horizontal padding
+ Divider.tsx — the design switch for List.Divider
+ LegacyDivider.tsx — thin wrapper around @synerise/ds-divider with horizontal padding
  Divider.styles.ts — styled-components for Divider
  __spec__/
  List.spec.tsx — Vitest tests
 ```
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` `List` and its statics render Nucleon parts. Nucleon's `List` takes rows as data
+(`items`), while ds-list's rows are whatever `renderItem` returns, so the adapter composes List's parts (GroupLabel,
+Item, Surface) in place of rendering it. The public API is unchanged and the `Legacy*.tsx` files are the legacy
+components, unchanged. The full table is `MAPPING` in `NucleonList/NucleonList.map.ts`; the decisions are rows
+`list-NN` of the batch-9 decision page.
+
+- **Root**: Nucleon List's plain column (sans font, 14 px). `bordered` puts it in a `Surface kind="panel"`, inset 8 px.
+- **Header**: a `GroupLabel inset="menu"` with its dotted rule, above the first group only.
+- **Rows**: `renderItem`'s nodes in the `ul.ds-list-items`, keyed as before; `children` when there are none; no
+  built-in empty state. `loading` shows ds-loader (Nucleon Spinner) in place of the rows. A nested `dataSource`
+  renders one section per group with `List.Divider` between them; `radio` wraps it all in ds-radio's group.
+- **`List.Item`**: a Nucleon `Item` rendered as the `<li>` (one 32 px row): `icon` in `ItemLeading`, the children in
+  a truncated `ItemLabel`, `actions` in `ItemTrailing`. `size` has no effect. `danger` turns the label destructive,
+  the icon stays muted. Without `onSelect` the row is static (no hover, no tab stop); with it the row is a tab stop
+  and click, Space and Enter on the row itself call it. A `disabled` row has no tab stop, is `aria-disabled`
+  and never calls `onSelect`.
+- **`List.ItemWrapper`** and **`List.Divider`**: on Item's 4 / 8 px inset; the divider is ds-divider (Nucleon
+  Separator), always solid: a `dashed` the caller sets (on `List` or `List.Divider`) warns once.
+- **Kept DOM contract**: `ds-list`, `ds-list-header`, `ds-list-items`, `ds-list-loading` and their `ant-*` twins, the
+  root's className, style and attributes (so `styled(List)` works), and the legacy styled parts' static classes
+  (`ListRoot`, `ListHeader`, `ListItems`, `ListLoading`, Text's `Wrapper`, `IconWrapper`, `ContentWrapper`,
+  `ActionWraper`, ItemWrapper's and Divider's `Wrapper`) without their CSS. The item's content is a `div` and its
+  leading and trailing are `span`s, so `.ds-list-items > li > div` reaches the content only.
 
 ## Public exports
 
@@ -131,8 +163,8 @@ import List from '@synerise/ds-list';
 
 ## Implementation notes
 
-- `List` is a **functional component** (function declaration with statics attached). Items are keyed by `rowKey` (or the item index) — no `uuid`.
-- **Nested detection:** `isNestedArray` (also a named export from `./List`) checks `Array.isArray(array[0])`. An array of arrays renders as multiple DS-native list sections separated by `ListDivider`; only the first section renders the `header`.
+- `List` is a design switch with the statics attached through `Object.assign`; `LegacyList` is the legacy function component. Items are keyed by `rowKey` (or the item index) — no `uuid`.
+- **Nested detection:** `isNestedArray` (a named export of `./LegacyList`, re-exported by `./List`) checks `Array.isArray(array[0])`. An array of arrays renders as multiple DS-native list sections separated by `ListDivider`; only the first section renders the `header`.
 - **`renderItem` contract preserved:** it receives the flattened per-item value + index and may return any node (typically `List.Item`). When no `renderItem` is given, `children` render instead. There is no built-in empty state — when there are no items and no children, nothing is rendered (consumers supply their own).
 - **`footer` is omitted** from `ListPropsType` — it cannot be passed to `List`.
 - `List.Item` spreads all extra props onto the underlying `<li>` via `WithHTMLAttributes<HTMLLIElement, ..>`. Items sit directly under the `ds-list-items` `<ul>`, so `.ds-list-items > li` selects them.
@@ -147,3 +179,4 @@ import List from '@synerise/ds-list';
 | `@synerise/ds-divider` | Underlying divider in `ListDivider` |
 | `@synerise/ds-loader` | Loading indicator for the `loading` prop |
 | `@synerise/ds-utils` | `WithHTMLAttributes` utility type |
+| `@synerise/nucleon` | `GroupLabel`, `Item`, `Surface` for the Nucleon adapter |

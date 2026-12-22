@@ -16,6 +16,7 @@ import {
   STRING_CONTROL,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 import { actions, dataCheckboxes, dataMultiple, dataSingle } from './List.data';
 
 type ItemProps = TextProps & { text: string };
@@ -23,7 +24,7 @@ type Story = StoryObj<ListPropsType<ItemProps>>;
 
 export default {
   title: 'Components/List',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   component: List,
   decorators: [fixedWrapper588],
   argTypes: {
@@ -40,6 +41,7 @@ export default {
 } as Meta<ListPropsType<ItemProps>>;
 
 export const Default: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     header: 'Folders',
     dataSource: dataSingle,
@@ -57,6 +59,7 @@ export const Default: Story = {
   },
 };
 export const ComplexList: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     header: 'Folders',
     dataSource: dataMultiple,
@@ -80,6 +83,7 @@ type CheckboxProps = { value: string; label: string };
 type CheckboxStory = StoryObj<ListPropsType<CheckboxProps>>;
 
 export const withCheckboxes: CheckboxStory = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     header: 'Select option',
     dataSource: dataCheckboxes,
@@ -92,6 +96,7 @@ export const withCheckboxes: CheckboxStory = {
 };
 
 export const Mixed: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => (
     <>
       <List
@@ -123,6 +128,7 @@ export const Mixed: Story = {
 };
 
 export const EithRadios: CheckboxStory = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     header: 'Select option',
     dataSource: dataCheckboxes,
@@ -136,6 +142,7 @@ export const EithRadios: CheckboxStory = {
   },
 };
 export const WithSwitches: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => {
     const [state, setState] = useState([
       [
@@ -197,4 +204,99 @@ export const WithSwitches: Story = {
       />
     );
   },
+};
+
+const renderFileItem = (item: ItemProps) => (
+  <List.Item
+    onSelect={action('onSelect')}
+    icon={<Icon component={<FileM />} />}
+    disabled={item.disabled}
+    danger={item.danger}
+    size="medium"
+  >
+    {item.text}
+  </List.Item>
+);
+
+const MATRIX_ROWS: {
+  name: string;
+  list: React.ReactNode;
+}[] = [
+  {
+    name: 'Header, icons, disabled and danger rows, actions',
+    list: (
+      <List
+        header="Folders"
+        dataSource={dataSingle}
+        renderItem={(item: ItemProps) => (
+          <List.Item
+            onSelect={action('onSelect')}
+            icon={<Icon component={<FileM />} />}
+            disabled={item.disabled}
+            danger={item.danger}
+            actions={actions()}
+          >
+            {item.text}
+          </List.Item>
+        )}
+      />
+    ),
+  },
+  {
+    name: 'Bordered, static rows',
+    list: (
+      <List
+        bordered
+        dataSource={['Country', 'City', 'Address']}
+        renderItem={(item: string) => <List.Item>{item}</List.Item>}
+      />
+    ),
+  },
+  {
+    name: 'Nested groups, dashed divider',
+    list: (
+      <List
+        header="Folders"
+        dashed
+        dataSource={dataMultiple}
+        renderItem={renderFileItem}
+      />
+    ),
+  },
+  {
+    name: 'Radio group in item wrappers, then List.Divider',
+    list: (
+      <>
+        <List
+          radio
+          options={{ defaultValue: 'city' }}
+          dataSource={dataCheckboxes}
+          renderItem={(item: CheckboxProps) => (
+            <List.ItemWrapper>
+              <Radio value={item.value}>{item.label}</Radio>
+            </List.ItemWrapper>
+          )}
+        />
+        <List.Divider dashed={false} />
+      </>
+    ),
+  },
+  {
+    name: 'Loading',
+    list: <List loading dataSource={[]} />,
+  },
+];
+
+export const ListMatrix: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24, width: '100%' }}>
+      {MATRIX_ROWS.map(({ name, list }) => (
+        <div key={name}>
+          <div style={{ marginBottom: 4 }}>{name}</div>
+          {list}
+        </div>
+      ))}
+    </div>
+  ),
+  parameters: { ...NUCLEON_MODE },
 };

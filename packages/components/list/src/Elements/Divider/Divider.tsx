@@ -1,17 +1,15 @@
 import React from 'react';
 
-import Divider from '@synerise/ds-divider';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from './Divider.styles';
+import NucleonListDivider from '../../NucleonList/NucleonListDivider';
+import LegacyDivider, { type DividerProps } from './LegacyDivider';
 
-export interface DividerProps {
-  dashed?: boolean;
-}
-
-const ListDivider: React.FC<DividerProps> = ({ dashed = true }) => (
-  <S.Wrapper>
-    <Divider dashed={dashed} marginBottom={8} marginTop={8} />
-  </S.Wrapper>
-);
+const ListDivider = (props: DividerProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonListDivider {...props} />
+  ) : (
+    <LegacyDivider {...props} />
+  );
 
 export default ListDivider;
