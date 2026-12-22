@@ -7,7 +7,7 @@
 ```
 src/
  Radio.tsx — assembles Radio + .Group + .Button as useDesign() switches (legacy or Nucleon)
- RadioButtonSwitch.tsx — the Radio.Button switch (legacy in both designs)
+ RadioButtonSwitch.tsx — the Radio.Button switch (a Toggle inside a Nucleon button group, legacy elsewhere)
  Radio.types.ts — RadioProps, RadioGroupProps, RadioButtonProps, RadioChangeEvent, RadioValueType
  Radio.styles.tsx — legacy styled-components (RadioLabel = radio-dot visual; RadioGroupWrapper = layout + segmented buttons)
  LegacyRadioGroup.tsx — the legacy DS-native Radio.Group (single-select context provider)
@@ -17,11 +17,13 @@ src/
    RadioButton.tsx — segmented button-style radio
  NucleonRadio/ — the Nucleon adapter (see "Nucleon adapter" below)
    NucleonRadio.tsx — a Radio as Nucleon Choice + Radio
-   NucleonRadioGroup.tsx — Radio.Group as Nucleon RadioGroup, or the legacy group for segmented buttons
-   NucleonRadioButton.tsx — Radio.Button: the legacy button in LegacyDesignScope
-   NucleonRadioContext.ts — the radios' registry inside a Nucleon group
-   NucleonRadio.map.ts — MAPPING, value keys, button detection, group layout
-   NucleonRadio.styles.ts — the fullWidth row, the ds-radio-box hook wrapper, the info glyph size
+   NucleonRadioGroup.tsx — Radio.Group as Nucleon RadioGroup, a button group, or the legacy group for a mixed one
+   NucleonRadioButtonGroup.tsx — a group of buttons as a Nucleon segment ToggleGroup
+   NucleonRadioToggle.tsx — Radio.Button inside it, as a Nucleon Toggle
+   NucleonRadioButton.tsx — Radio.Button elsewhere: the legacy button in LegacyDesignScope
+   NucleonRadioContext.ts — the radios' registry inside a Nucleon group; the button-group flag
+   NucleonRadio.map.ts — MAPPING, value keys, button detection, group layout, button-group size
+   NucleonRadio.styles.ts — the fullWidth row, the ds-radio-box hook wrapper, the info glyph size, the ToggleGroup
  index.ts — public exports
  __specs__/ — Vitest tests (NucleonRadio/__specs__ for the adapter)
 ```
@@ -29,10 +31,9 @@ No LESS, no antd — antd's base + `radio.mixin.less` were inlined into `Radio.s
 
 ## Nucleon adapter
 
-Under `DSProvider design="nucleon"`, `Radio` and `Radio.Group` render Nucleon; `Radio.Button` stays legacy until
-Nucleon's toggle group lands. The legacy files are unchanged (`LegacyRadioGroup.tsx`, `components/LegacyRadioBase.tsx`,
+Under `DSProvider design="nucleon"`, `Radio`, `Radio.Group` and a group of `Radio.Button`s render Nucleon. The legacy files are unchanged (`LegacyRadioGroup.tsx`, `components/LegacyRadioBase.tsx`,
 `components/RadioButton.tsx`, `Radio.styles.tsx`, which stays so a deep `dist/Radio.styles` import still resolves).
-Nucleon's Choice, Radio, Icon and Tooltip styles are imported by the module.
+Nucleon's Choice, Radio, Toggle, Icon and Tooltip styles are imported by the module.
 
 - **Radio** → Nucleon `Choice` (a `<label>` row) around a Nucleon `Radio`. `label` (or the deprecated `children`) is
   the Choice title (one line, truncated), `description` its description, `disabled` (or the group's) its
@@ -51,10 +52,20 @@ Nucleon's Choice, Radio, Icon and Tooltip styles are imported by the module.
   before the group's.
 - **Stand-alone radios** (`checked` / `defaultChecked`, no group) get a Nucleon `RadioGroup` of one, rendered as a
   span in the row's control slot: a Base UI radio is only checkable inside a group.
-- **Legacy fallback** — `Radio.Button` renders the legacy button inside `LegacyDesignScope`, its children in the
-  outer design (`withOuterDesign`). A `Radio.Group` with `optionType="button"` or a `Radio.Button` among its children
-  (looked for through fragments, not inside other components) renders `LegacyRadioGroup` in `LegacyDesignScope`,
-  with its children back in the outer design, so a `<Radio>` among them still renders Nucleon.
+- **Button groups** — a `Radio.Group` with `optionType="button"` and `options`, or whose children are all
+  `Radio.Button`s (looked for through fragments, not inside other components), renders Nucleon's segment
+  `ToggleGroup`, single choice: each button is a `Toggle` (a `<button>` with `aria-pressed`, no radio input),
+  pressed when it holds the group's value. A click on an unpressed one fires its own `onChange`, then the group's,
+  with the same `RadioChangeEvent` as before; a click on the pressed one does nothing. `size` small / middle / large
+  → `sm` / `md` / `lg`; `big` with `fullWidth` → `lg` and a warning; `fullWidth` stretches the group and its cells;
+  `buttonStyle` (solid / outline) has no Nucleon counterpart and only names the class hooks; `name` warns, as there
+  is no input to carry it. Kept hooks: the group's `ds-radio-group`, `ant-radio-group` and the style classes, each
+  button's `ds-radio-button`, `ant-radio-button-wrapper` and their checked / disabled classes; a button's `data-*`
+  land on the `<button>`.
+- **Legacy fallback** — a lone `Radio.Button` renders the legacy button inside `LegacyDesignScope`, its children in
+  the outer design (`withOuterDesign`). A `Radio.Group` mixing `Radio.Button`s with other children (or
+  `optionType="button"` with non-button children) renders `LegacyRadioGroup` in `LegacyDesignScope`, with its
+  children back in the outer design, so a `<Radio>` among them still renders Nucleon.
 - **Kept DOM contract** (no `checkDesignContract`: Radio has no ref, and its `data-*` / `aria-*` / `id` went to the
   input, not the root, so the spec checks this instead): the row root carries `ds-radio-field ds-radio
   ant-radio-wrapper` plus `ds-radio-checked` / `ds-radio-disabled`, the caller's `className`, `style`, `onClick`

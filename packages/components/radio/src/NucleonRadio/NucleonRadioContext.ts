@@ -13,3 +13,6 @@ export type NucleonRadioGroupContextValue = {
 /** Provided by the Nucleon `Radio.Group`; `null` outside one. */
 export const NucleonRadioGroupContext =
   createContext<NucleonRadioGroupContextValue | null>(null);
+
+/** True inside a Nucleon button group: a `Radio.Button` there renders a segment Toggle. */
+export const NucleonRadioButtonGroupContext = createContext(false);

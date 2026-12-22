@@ -12,7 +12,9 @@ import Radio from '../../index';
 import type { RadioChangeEvent } from '../../Radio.types';
 import {
   hasButtonChild,
+  hasOnlyButtonChildren,
   MAPPING,
+  mapButtonGroupLook,
   mapGroupLayout,
   toRadioKey,
 } from '../NucleonRadio.map';
@@ -333,8 +335,116 @@ describe('Radio under design="nucleon"', () => {
   });
 });
 
-describe('Radio.Button under design="nucleon" (legacy fallback)', () => {
-  it('renders the legacy segmented button', () => {
+describe('Radio.Button groups under design="nucleon"', () => {
+  const pressed = (label: string) =>
+    screen.getByRole('button', { name: label }).getAttribute('aria-pressed');
+
+  it('renders a group of buttons as a segment ToggleGroup, through fragments', () => {
+    const onChange = vi.fn();
+    const { container } = renderNucleon(
+      <Radio.Group defaultValue="a" onChange={onChange} className="mine">
+        <>
+          <Radio.Button value="a">A</Radio.Button>
+          <Radio.Button value="b">B</Radio.Button>
+        </>
+      </Radio.Group>,
+    );
+    const group = container.querySelector('[data-slot="toggle-group"]');
+
+    expect(group).toHaveAttribute('data-variant', 'segment');
+    expect(group).toHaveClass('ds-radio-group', 'ant-radio-group', 'mine');
+    expect(container.querySelector('input')).toBeNull();
+    expect(pressed('A')).toBe('true');
+    expect(screen.getByRole('button', { name: 'A' })).toHaveClass(
+      'ds-radio-button',
+      'ds-radio-button-checked',
+    );
+
+    fireEvent.click(screen.getByText('B'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const event: RadioChangeEvent = onChange.mock.calls[0][0];
+    expect(event.target.value).toBe('b');
+    expect(event.target.checked).toBe(true);
+    expect(pressed('A')).toBe('false');
+    expect(pressed('B')).toBe('true');
+
+    fireEvent.click(screen.getByText('B'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires the button\'s own onChange before the group\'s, keeping value types', () => {
+    const order: string[] = [];
+    renderNucleon(
+      <Radio.Group
+        value={1}
+        onChange={(event) => order.push(`group:${typeof event.target.value}`)}
+      >
+        <Radio.Button value={1}>One</Radio.Button>
+        <Radio.Button value={2} onChange={() => order.push('button')}>
+          Two
+        </Radio.Button>
+      </Radio.Group>,
+    );
+
+    fireEvent.click(screen.getByText('Two'));
+    expect(order).toEqual(['button', 'group:number']);
+    expect(pressed('One')).toBe('true');
+  });
+
+  it('renders optionType="button" options as toggles', () => {
+    const onChange = vi.fn();
+    renderNucleon(
+      <Radio.Group
+        optionType="button"
+        options={['A', { label: 'B', value: 'b', disabled: true }]}
+        onChange={onChange}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'B' })).toBeDisabled();
+    fireEvent.click(screen.getByText('A'));
+    expect(onChange.mock.calls[0][0].target.value).toBe('A');
+  });
+
+  it('maps size, disables the group and stretches with fullWidth', () => {
+    const { container } = renderNucleon(
+      <Radio.Group size="small" disabled fullWidth defaultValue="a">
+        <Radio.Button value="a">A</Radio.Button>
+      </Radio.Group>,
+    );
+    expect(container.querySelector('[data-slot="toggle-group"]')).toHaveStyle({
+      width: '100%',
+    });
+    expect(screen.getByRole('button', { name: 'A' })).toHaveAttribute(
+      'data-size',
+      'sm',
+    );
+    expect(screen.getByRole('button', { name: 'A' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'A' })).toHaveClass(
+      'ds-radio-button-disabled',
+    );
+  });
+
+  it('warns for big and name', () => {
+    renderNucleon(
+      <Radio.Group big fullWidth name="period" defaultValue="a">
+        <Radio.Button value="a">A</Radio.Button>
+      </Radio.Group>,
+    );
+
+    expect(designCompatWarning).toHaveBeenCalledWith(
+      'ds-radio',
+      'big',
+      expect.any(String),
+    );
+    expect(designCompatWarning).toHaveBeenCalledWith(
+      'ds-radio',
+      'name',
+      expect.any(String),
+    );
+  });
+
+  it('keeps a lone Radio.Button legacy', () => {
     const { container } = renderNucleon(
       <Radio.Button value="a">A</Radio.Button>,
     );
@@ -343,34 +453,8 @@ describe('Radio.Button under design="nucleon" (legacy fallback)', () => {
     expect(container.querySelector('[data-slot]')).toBeNull();
   });
 
-  it('renders the legacy group when it holds buttons, through fragments', () => {
-    const onChange = vi.fn();
+  it('keeps a group mixing buttons and radios legacy, the content in the outer design', () => {
     const { container } = renderNucleon(
-      <Radio.Group defaultValue="a" onChange={onChange}>
-        <>
-          <Radio.Button value="a">A</Radio.Button>
-          <Radio.Button value="b">B</Radio.Button>
-        </>
-      </Radio.Group>,
-    );
-
-    expect(container.querySelector('[data-slot="radio-group"]')).toBeNull();
-    expect(container.querySelectorAll('label.ds-radio-button')).toHaveLength(2);
-    fireEvent.click(screen.getByText('B'));
-    expect(onChange.mock.calls[0][0].target.value).toBe('b');
-  });
-
-  it('renders optionType="button" options legacy', () => {
-    const { container } = renderNucleon(
-      <Radio.Group optionType="button" options={['A', 'B']} />,
-    );
-
-    expect(container.querySelectorAll('label.ds-radio-button')).toHaveLength(2);
-    expect(container.querySelector('[data-slot]')).toBeNull();
-  });
-
-  it("gives the caller's content back the outer design", () => {
-    renderNucleon(
       <Radio.Group defaultValue="a">
         <Radio.Button value="a">
           <DesignProbe />
@@ -379,10 +463,39 @@ describe('Radio.Button under design="nucleon" (legacy fallback)', () => {
       </Radio.Group>,
     );
 
+    expect(container.querySelector('[data-slot="toggle-group"]')).toBeNull();
+    expect(container.querySelector('label.ds-radio-button')).not.toBeNull();
     expect(screen.getByTestId('probe')).toHaveTextContent('nucleon');
     expect(
       screen.getByRole('radio', { name: 'Adapted child' }),
     ).toHaveAttribute('data-slot', 'radio');
+  });
+});
+
+describe('Radio button-group map', () => {
+  it('maps the sizes and the big full-width group', () => {
+    expect(mapButtonGroupLook({ size: 'small' }).size).toBe('sm');
+    expect(mapButtonGroupLook({}).size).toBe('md');
+    expect(mapButtonGroupLook({ size: 'large' }).size).toBe('lg');
+    expect(mapButtonGroupLook({ big: true, fullWidth: true }).size).toBe('lg');
+    expect(mapButtonGroupLook({ big: true }).notes).toEqual([]);
+  });
+
+  it('accepts only button children for a toggle group', () => {
+    const types = [Radio.Button];
+    expect(
+      hasOnlyButtonChildren(
+        [<Radio.Button key="a" value="a" />, ' '],
+        types,
+      ),
+    ).toBe(true);
+    expect(
+      hasOnlyButtonChildren(
+        [<Radio.Button key="a" value="a" />, <Radio key="b" value="b" />],
+        types,
+      ),
+    ).toBe(false);
+    expect(hasOnlyButtonChildren(null, types)).toBe(false);
   });
 });
 

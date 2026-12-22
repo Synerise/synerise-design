@@ -6,8 +6,8 @@ import { RadioButton } from '../components';
 import type { RadioButtonProps } from '../Radio.types';
 
 /**
- * `Radio.Button` stays legacy until Nucleon's toggle group lands: the legacy button in a legacy
- * scope, with the caller's content back in the outer design.
+ * `Radio.Button` outside a Nucleon button group (alone, or in a group mixing it with plain radios):
+ * the legacy button in a legacy scope, with the caller's content back in the outer design.
  */
 export const NucleonRadioButton = ({
   children,

@@ -51,6 +51,68 @@ export const mapGroupLayout = ({
   return { isRow: Boolean(fullWidth), notes };
 };
 
+const TOGGLE_SIZES = { small: 'sm', middle: 'md', large: 'lg' } as const;
+
+export type ButtonGroupLook = {
+  size: (typeof TOGGLE_SIZES)[keyof typeof TOGGLE_SIZES];
+  notes: Note[];
+};
+
+/** A button-style group's Toggle size; `big` (48 px, full width only) becomes the 40 px lg. */
+export const mapButtonGroupLook = ({
+  size,
+  big,
+  fullWidth,
+  name,
+}: Pick<
+  RadioGroupProps,
+  'size' | 'big' | 'fullWidth' | 'name'
+>): ButtonGroupLook => {
+  const notes: Note[] = [];
+  if (name !== undefined) {
+    notes.push({
+      prop: 'name',
+      change: 'changed',
+      message:
+        'Nucleon toggles are buttons, not radio inputs: `name` only reaches the change event target.',
+    });
+  }
+  if (big && fullWidth) {
+    notes.push({
+      prop: 'big',
+      change: 'changed',
+      message: 'Nucleon toggles stop at 40 px; a big group renders lg.',
+    });
+    return { size: 'lg', notes };
+  }
+  return { size: TOGGLE_SIZES[size ?? 'middle'] ?? 'md', notes };
+};
+
+/**
+ * Whether the children are segmented buttons only (fragments looked through, blanks skipped), so
+ * the group can become a toggle group. A mix with plain radios or other nodes stays legacy.
+ */
+export const hasOnlyButtonChildren = (
+  children: ReactNode,
+  buttonTypes: readonly unknown[],
+): boolean => {
+  const nodes = Children.toArray(children).filter(
+    (child) => !(typeof child === 'string' && child.trim() === ''),
+  );
+  return (
+    nodes.length > 0 &&
+    nodes.every((child) => {
+      if (!isValidElement<{ children?: ReactNode }>(child)) {
+        return false;
+      }
+      if (child.type === Fragment) {
+        return hasOnlyButtonChildren(child.props.children, buttonTypes);
+      }
+      return buttonTypes.includes(child.type);
+    })
+  );
+};
+
 /** The legacy API row by row, for the package docs and the compat page. */
 export const MAPPING: {
   was: string;
@@ -128,13 +190,37 @@ export const MAPPING: {
     was: 'Radio.Group big',
     now: '-',
     change: 'dropped',
-    note: 'One Nucleon height; warned. Button groups keep it (legacy).',
+    note: 'One Nucleon height; warned.',
   },
   {
-    was: 'Radio.Button, optionType="button", a Radio.Button child',
+    was: 'Radio.Group of buttons (optionType="button" or Radio.Button children)',
+    now: 'ToggleGroup variant="segment", single choice',
+    change: 'changed',
+    note: 'Buttons with aria-pressed, not native radios; a click on the pressed one is ignored. No hidden inputs.',
+  },
+  {
+    was: 'Radio.Button',
+    now: 'Toggle in the group',
+    change: 'changed',
+    note: 'Selects itself through the group: its own onChange, then the group’s, with the radio change event.',
+  },
+  {
+    was: 'buttonStyle outline | solid',
+    now: 'segment (white card)',
+    change: 'changed',
+    note: 'The blue solid fill goes; the class hooks keep the style name.',
+  },
+  {
+    was: 'size small | middle | large; big with fullWidth',
+    now: 'sm | md | lg; big → lg',
+    change: 'changed',
+    note: '28 / 32 / 40 px; big warns.',
+  },
+  {
+    was: 'Radio.Button outside a group; a group mixing Radio and Radio.Button',
     now: 'legacy fallback',
     change: 'same',
-    note: 'The legacy button / group in LegacyDesignScope, caller content in OuterDesignScope (until batch 8).',
+    note: 'In LegacyDesignScope, the caller content in the outer design.',
   },
   {
     was: 'class hooks and test ids',
