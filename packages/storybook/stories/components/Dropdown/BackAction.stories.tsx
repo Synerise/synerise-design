@@ -12,7 +12,7 @@ import { NO_SNAPSHOT } from '../../utils/chromatic';
 export default {
   title: 'Components/Dropdown/BackAction',
   component: BackAction,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
   },

@@ -30,7 +30,7 @@ type DataType = {
 export default {
   title: 'Components/Dropdown/TextTrigger',
   component: TextTrigger,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
   },

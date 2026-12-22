@@ -11,7 +11,7 @@ import DropdownMeta, { resizableContentListItems } from './Dropdown.stories';
 export default {
   ...DropdownMeta,
   title: 'Components/Dropdown/Tests',
-  tags: ['visualtests'],
+  tags: ['visualtests', 'nucleon-adapted'],
   decorators: [centeredPaddedWrapper],
   parameters: {
     layout: 'centered',
