@@ -11,13 +11,14 @@ import {
   REACT_NODE_AS_STRING,
   STRING_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 
 type Story = StoryObj<SearchBarProps>;
 
 export default {
   component: SearchBar,
   title: 'Components/Search/SearchBar',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper300],
   render: (args) => {
     const [{ value }, updateArgs] = useArgs();
@@ -51,14 +52,56 @@ export default {
   },
 } as Meta<SearchBarProps>;
 
-export const Default: Story = {};
+export const Default: Story = { parameters: { ...NO_SNAPSHOT } };
 export const Autofocus: Story = {
   args: {
     autofocus: true,
   },
+  parameters: { ...NO_SNAPSHOT },
 };
 export const Populated: Story = {
   args: {
     value: 'Search query',
   },
+  parameters: { ...NO_SNAPSHOT },
+};
+
+const MATRIX_ROWS: { name: string; props: Partial<SearchBarProps> }[] = [
+  { name: 'Empty', props: {} },
+  { name: 'No icon', props: { iconLeft: undefined } },
+  { name: 'Value + clear', props: { value: 'Search query' } },
+  { name: 'Prefix + clear', props: { valuePrefix: 'Name:' } },
+  { name: 'Prefix + value', props: { valuePrefix: 'Name:', value: 'Ann' } },
+  {
+    name: 'Node placeholder',
+    props: {
+      placeholder: (
+        <span>
+          Search for object or type <kbd>/</kbd> to show actions
+        </span>
+      ),
+    },
+  },
+  { name: 'Disabled', props: { value: 'Search query', disabled: true } },
+];
+
+/** Every state in one snapshot, in both designs. */
+export const SearchBarMatrix: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {MATRIX_ROWS.map(({ name, props }) => (
+        <div key={name}>
+          <div style={{ marginBottom: 4 }}>{name}</div>
+          <SearchBar
+            {...args}
+            value=""
+            onSearchChange={() => {}}
+            onClearInput={() => {}}
+            {...props}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+  parameters: { ...NUCLEON_MODE },
 };
