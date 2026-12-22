@@ -151,7 +151,8 @@ const collectParentKeys = (nodes: NestedTreeNode[]): Record<string, boolean> =>
 export default {
   component: ListItem,
   title: 'Components/ListItem',
-  tags: [],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['nucleon-adapted'],
   render: renderListItem,
   decorators: [fixedWrapper200],
   argTypes: {
@@ -258,6 +259,7 @@ export const LabelOnly: Story = {
 };
 export const withFeatured: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<ListItem
@@ -288,6 +290,7 @@ export const WithoutHover: Story = {
 
 export const WithHighlight: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<ListItem highlight="High">WithHighlight</ListItem>`,
@@ -302,6 +305,7 @@ export const WithHighlight: Story = {
 
 export const Disabled: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<ListItem disabled>List Item</ListItem>`,
@@ -315,6 +319,7 @@ export const Disabled: Story = {
 
 export const WithParent: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<ListItem parent>List Item</ListItem>`,
@@ -327,6 +332,7 @@ export const WithParent: Story = {
 };
 
 export const WithOrderedList: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => {
     return (
       <S.ListWrapper>
@@ -345,6 +351,7 @@ export const WithOrderedList: Story = {
 
 export const WithSelection: Story = {
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `const [checked, setChecked] = useState(false);
@@ -437,6 +444,7 @@ export const WithStar: StoryObj<ListItemProps & { suffixType?: string }> = {
 };
 
 export const WithTag: StoryObj<ListItemProps & { tagShape?: TagShape }> = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => {
     const tagName = args.tagShape?.includes('single') ? 'A' : 'Tag';
     const suffixel = <Tag name={tagName} shape={args.tagShape} />;
@@ -512,6 +520,7 @@ export const WithHoverTooltip: Story = {
 };
 
 export const WithSwitchPrefix: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => {
     const [isChecked, setChecked] = useState(false);
     const prefixel = (
@@ -535,6 +544,7 @@ export const WithSwitchPrefix: Story = {
 export const WithObjectAvatarPrefix: StoryObj<
   ListItemProps & { object?: Record<string, any> }
 > = {
+  parameters: { ...NO_SNAPSHOT },
   render: ({ object, ...args }) => {
     const prefixel = (
       <ObjectAvatar object={object} size="small" tooltip={false} />
@@ -592,6 +602,7 @@ export const WithSmallAvatarPrefix: StoryObj<
 export const WithMediumAvatarPrefix: StoryObj<
   ListItemProps & { prefixType?: string; suffixType?: string }
 > = {
+  parameters: { ...NO_SNAPSHOT },
   render: renderWithPrefixAndSuffix,
   parameters: {
     controls: {
@@ -730,6 +741,7 @@ export const AllPrefixes: StoryObj<ListItemProps & { prefixType?: string }> = {
 export const AllCombinations: StoryObj<
   ListItemProps & { items: ListItemProps[] }
 > = {
+  parameters: { ...NO_SNAPSHOT },
   render: ({ items, ...args }) => {
     return (
       <div>
@@ -753,6 +765,7 @@ export const AllCombinations: StoryObj<
 export const AutoSize: StoryObj<
   ListItemProps & { prefixType?: string; suffixType?: string }
 > = {
+  parameters: { ...NO_SNAPSHOT },
   render: renderWithPrefixAndSuffix,
   decorators: [fixedWrapper200],
   parameters: {
@@ -777,6 +790,7 @@ export const AutoSize: StoryObj<
 export const AutoSizeWithAvatarPrefix: StoryObj<
   ListItemProps & { prefixType?: string; suffixType?: string }
 > = {
+  parameters: { ...NO_SNAPSHOT },
   render: renderWithPrefixAndSuffix,
   decorators: [fixedWrapper200],
   parameters: {
@@ -811,6 +825,7 @@ export const AutoSizeWithAvatarPrefix: StoryObj<
 export const AllCombinationsAuto: StoryObj<
   ListItemProps & { items: ListItemProps[] }
 > = {
+  parameters: { ...NO_SNAPSHOT },
   render: ({ items, ...args }) => {
     return (
       <div style={{ width: '260px' }}>
@@ -831,6 +846,7 @@ export const AllCombinationsAuto: StoryObj<
 export const AllCombinationsLarge: StoryObj<
   ListItemProps & { items: ListItemProps[] }
 > = {
+  parameters: { ...NO_SNAPSHOT },
   render: ({ items, ...args }) => {
     return (
       <div>

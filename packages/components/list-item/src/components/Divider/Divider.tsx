@@ -1,8 +1,10 @@
 import React from 'react';
 
-import * as S from './Divider.styles';
-import type { DividerProps } from './Divider.types';
+import { useDesign } from '@synerise/ds-core';
 
-export const Divider = (props: DividerProps) => {
-  return <S.MenuDivider withSideMargin dashed {...props} />;
-};
+import { NucleonDivider } from '../../NucleonListItem/NucleonDivider';
+import type { DividerProps } from './Divider.types';
+import { Divider as LegacyDivider } from './LegacyDivider';
+
+export const Divider = (props: DividerProps) =>
+  useDesign() === 'nucleon' ? <NucleonDivider /> : <LegacyDivider {...props} />;

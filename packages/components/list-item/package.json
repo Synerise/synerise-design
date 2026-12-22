@@ -49,6 +49,7 @@
     "@synerise/ds-popover": "workspace:^",
     "@synerise/ds-tooltip": "workspace:^",
     "@synerise/ds-utils": "workspace:^",
+    "@synerise/nucleon": "^0.9.0",
     "classnames": "^2.5.1"
   },
   "peerDependencies": {
