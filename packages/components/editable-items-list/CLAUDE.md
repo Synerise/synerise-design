@@ -6,13 +6,40 @@
 
 ```
 src/
-  EditableItemsList.tsx        — main generic component
+  EditableItemsList.tsx        — design switch: LegacyEditableItemsList, or NucleonEditableItemsList under design="nucleon"
+  LegacyEditableItemsList.tsx  — the legacy generic component
   EditableItemsList.types.ts   — EditableItemsListProps<T>
   EditableItemsList.style.ts   — RowWrapper + CrudWrapper styled-components
   index.ts                     — public exports
+  NucleonEditableItemsList/    — the Nucleon adapter (see "Nucleon adapter" below)
+    NucleonEditableItemsList.tsx — the props on Nucleon's FieldList
+    NucleonEditableItemsList.map.ts — MAPPING, readAddButtonProps
   __specs__/
     EditableItemsList.spec.tsx — Vitest tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `EditableItemsList` renders Nucleon's `FieldList`, `variant="plain"` (bare rows
+with Add under them, for forms) and `isJoined` off. The legacy files are unchanged; the style file stays, so a deep
+`dist/EditableItemsList.style` import still resolves, but `RowWrapper` / `CrudWrapper` are not rendered under nucleon
+and selectors built on them match nothing.
+
+- **Rows**: `items` → `rows`; each row's `renderRowElement(index, item)` sits in one
+  `div.ds-editable-items-list-item[data-testid="item-<id>"]`, so FieldList treats it as one full-width field and the
+  call site's own row layout stays. The root is FieldList's `role="group"` div, with `ds-editable-items-list`
+  (legacy rendered a Fragment).
+- **Remove**: `onDelete` → `onRemove` (no ✕ without it); `minRowLength` (default 1) → `minRows`: the ✕ is shown on
+  every row and disabled at the minimum, where legacy hid it on hover and dropped it at the minimum.
+  `deleteTooltip` is the ✕'s name and tooltip, else `DS.EDITABLE-ITEMS-LIST.REMOVE-ROW` ("Remove row {number}").
+  The `remove-button-<id>` test id is gone.
+- **Add**: `onAdd` is still called with the click event (kept by a click capture on the root, since FieldList calls
+  it with none). `addButtonLabel` is the text, else `DS.EDITABLE-ITEMS-LIST.ADD` ("Add"); `maxRowLength` → `maxRows`.
+  `addButtonProps`: `style.visibility: 'hidden'` or `display: 'none'` → no Add; `disabled` → Add disabled; `type:
+  'ghost-primary'`, `mode` and `style.transition` were legacy's own. Anything else, and `addButtonIcon`, warns once
+  (`[nucleon-compat]`) and Nucleon's button stays.
+- No `checkDesignContract`: the component takes no `className`, `style` or ref; the spec checks the hooks above.
+- `MAPPING` in `NucleonEditableItemsList.map.ts` lists every prop; the decisions are on the batch-6 decision page.
 
 ## Public exports
 
