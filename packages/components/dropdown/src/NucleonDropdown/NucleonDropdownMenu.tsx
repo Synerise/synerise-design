@@ -45,6 +45,7 @@ import { Check, Icon as NucleonIcon } from '@synerise/nucleon/Icon';
 import type { DropdownMenuProps } from '../components/DropdownMenu/DropdownMenu.types';
 import { DropdownMenu as LegacyDropdownMenu } from '../components/DropdownMenu/LegacyDropdownMenu';
 import { isSplitFooter } from '../utils/isSplitFooter';
+import { mergeTriggerProps } from './mergeTriggerProps';
 import {
   type CopyConfig,
   droppedPopoverNotes,
@@ -86,7 +87,7 @@ const useNotes = (notes: Note[]) => {
 
 /**
  * A trigger element that gets the outer design back inside a legacy fallback. ds-popover clones
- * its `asChild` child with the trigger props and ref; this passes both on to the caller's element.
+ * its `asChild` child with the trigger props and ref; this merges both into the caller's element.
  */
 type TriggerElement = ReactElement<Record<string, unknown>> & {
   ref?: Ref<HTMLElement>;
@@ -101,7 +102,10 @@ const OuterTrigger = forwardRef<
   const mergedRef = useMergeRefs([ref, elementRef]);
   return (
     <OuterDesignScope>
-      {cloneElement(element, { ...props, ref: mergedRef })}
+      {cloneElement(element, {
+        ...mergeTriggerProps(props, element.props),
+        ref: mergedRef,
+      })}
     </OuterDesignScope>
   );
 });
