@@ -28,7 +28,12 @@ export const MANY_OPTIONS = Array.from({ length: 500 }, (_, index) => ({
  * and multiple/tags (array) values; forwards the arg `onChange` for the actions
  * panel. `data-popup-container` gives the default `getPopupContainer` an anchor.
  */
-export const SelectWithState = (args: SelectProps) => {
+/** An `on*` handler Storybook made up from `argTypesRegex`, not one the story set. */
+const isImplicitAction = (handler: unknown) =>
+  typeof handler === 'function' &&
+  (handler as { implicit?: boolean }).implicit === true;
+
+export const SelectWithState = ({ onPopupScroll, ...args }: SelectProps) => {
   const [value, setValue] = useState<SelectValue>(
     args.value ?? args.defaultValue,
   );
@@ -37,6 +42,10 @@ export const SelectWithState = (args: SelectProps) => {
     <div data-popup-container>
       <Select
         {...args}
+        // Only a real one: under design="nucleon" an onPopupScroll makes the select a Combobox.
+        onPopupScroll={
+          isImplicitAction(onPopupScroll) ? undefined : onPopupScroll
+        }
         value={value}
         onChange={(next, option) => {
           args.onChange?.(next, option);
