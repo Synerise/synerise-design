@@ -6,21 +6,54 @@
 
 ```
 src/
-  Description.tsx         — root container component
+  Description.tsx         — design switch: LegacyDescription, or NucleonDescription under design="nucleon"
+  LegacyDescription.tsx   — the legacy root container
   Description.types.ts    — DescriptionProps, DescriptionType, DescriptionRatio
   Description.styles.tsx  — styled wrapper; applies layout CSS per type/ratio
   index.ts                — public exports
   Row/
-    DescriptionRow.tsx      — single label+value row
+    DescriptionRow.tsx      — design switch: LegacyDescriptionRow, or NucleonDescriptionRow
+    LegacyDescriptionRow.tsx — the legacy label+value row
     DescriptionRow.types.ts — DescriptionRowProps, RowTexts
     DescriptionRow.styles.ts — all row-level styled-components
     Copy.tsx                — standalone copyable icon (deprecated)
     Copy.types.ts           — CopyProps
     Star.tsx                — internal active/inactive star indicator
     Star.types.ts           — StarProps (internal)
+  NucleonDescription/     — the Nucleon adapter (see "Nucleon adapter" below)
+    NucleonDescription.tsx  — a Description as one PropertyList, or a wrapper whose rows draw their own
+    NucleonDescriptionRow.tsx — row props → a PropertyList row; a row on its own as a one-row list
+    NucleonDescriptionContext.ts — the list layout and copy labels a row drawing its own list takes
+    NucleonDescription.map.ts — MAPPING, toListLayout, toLabels
   __specs__/
     Description.spec.tsx    — Vitest + React Testing Library tests
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Description` and `DescriptionRow` render Nucleon's `PropertyList` (not Nucleon's
+`Description`, which is a hint line). `DescriptionCopyable` stays legacy in both designs (deprecated). The legacy files
+are unchanged; the styles files stay, so deep `dist/Row/DescriptionRow.styles` imports still resolve. The value span
+carries the static classes of `ValueWrapper` and `RowValue` (no styles), so selectors built on those still find the
+value; `RowWrapper` has no element under the `<dl>` (its rows are a subgrid), so selectors built on it match nothing.
+
+- **Rows**: when every child is a `DescriptionRow` (Fragments and arrays flattened, empty children dropped), the
+  adapter reads their props into one `PropertyList` (`<dl>`). Otherwise (a row inside an app component, a bare
+  `FormattedMessage`) the root is a `div` and each `DescriptionRow` draws a one-row `PropertyList` with the list's
+  layout from `NucleonDescriptionContext`; other children render as given. Rows whose copy `texts` differ take that
+  path too, since one list has one set of labels. A `DescriptionRow` on its own is a table row.
+- **Layout**: `type` → `variant` (table, inline, corner → between, numbered-list → inline). `ratio` (table only):
+  50-50 and 25-75 as they are, 40-60 as `grid-template-columns: minmax(0, 2fr) minmax(0, 3fr)` on the list (the
+  rows are a subgrid). Size `md`, or `sm` when the list has one child (legacy's `single-row`).
+- **Row props**: `label`, `value`, `prefixEl`, `suffixEl`, `copyValue` map 1:1; an empty value shows Nucleon's "–".
+  `labelIcon` → `icon` through `toNucleonGlyph`; another node stays before the label. `starType` → `isStarred`.
+  The copy labels come from `texts`, else `DS.DESCRIPTION.COPY-VALUE` / `COPIED`.
+- **Kept DOM hooks** (no `checkDesignContract`: Description takes no `className`, `style` or ref, so the spec checks
+  these): the root carries `ds-description` (+ `single-row`); the label, value, prefix and suffix content sit in
+  spans with `ds-description-label` / `-value` / `-prefix` / `-suffix`, the value span also with the `ValueWrapper` and
+  `RowValue` static classes. Labels and values wrap instead of truncating,
+  and the legacy link colouring and suffix button spacing are gone: Nucleon's look.
+- `MAPPING` in `NucleonDescription.map.ts` lists every prop; the decisions are on the batch-6 decision page.
 
 ## Public exports
 
