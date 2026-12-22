@@ -4,18 +4,58 @@
 ## Package structure
 ```
 src/
- Toast.tsx — Toast component and showToast imperative function; attaches static methods
+ Toast.tsx — design switch: the Toast component (LegacyToast, or NucleonToast under design="nucleon"),
+ showToast (routed to the mounted toaster's design) and the static methods
+ LegacyToast.tsx — the legacy card (LegacyToast) and showLegacyToast (react-hot-toast)
+ NucleonToast/ — the Nucleon adapter: NucleonToast.tsx (NucleonToast card, showNucleonToast),
+ NucleonToast.map.tsx (mapShowToast, toToastIcon, toNucleonTone, MAPPING)
  Toast.types.ts — ToastType, ToastProps, ShowToastProps, ToastCustomisationOptions
  Toast.styles.ts — All styled-components (Container, AnimationContainer, AlertMessage, etc.)
  constants.tsx — ICONS map: ToastType → ds-icon ReactNode
  index.ts — Public re-exports
  utils/
- dismissToast.ts — Re-exports toast.dismiss from react-hot-toast (animated exit)
- removeToast.ts — Re-exports toast.remove from react-hot-toast (instant removal)
+ dismissToast.ts — closes a toast in the mounted stack (react-hot-toast's dismiss, or Nucleon's close)
+ removeToast.ts — the same with react-hot-toast's remove (instant); Nucleon's close animates
  index.ts — Re-exports both utils
  __specs__/
  Toast.spec.tsx — Vitest tests (renderWithProvider from ds-core/testing + TOASTER_DEFAULTS from ds-core)
 ```
+
+## Nucleon adapter
+
+`@synerise/ds-core` mounts Nucleon's toast stack in place of react-hot-toast's under `DSProvider design="nucleon"`
+(with `toasterProps` set) and reports it through `getToasterDesign()`. The decisions are rows `toast-01` … `toast-18`
+on the batch-6 decision page; `MAPPING` in `NucleonToast.map.tsx` lists the props.
+
+- **Routing.** `showToast`, the `Toast.success / error / info / warning` statics, `dismissToast` and `removeToast` read
+  `getToasterDesign()` on every call: `'nucleon'` sends the toast to `@synerise/nucleon/Toast`'s `toast` API, anything
+  else (the legacy toaster, or none mounted) to react-hot-toast, as before. ds-core and ds-toast must resolve one copy
+  of `@synerise/nucleon`.
+- **Live toast** (`mapShowToast`): `type` → `tone` (success, negative → destructive, warning, informative → info; an
+  unknown type → info), `message` → `title`, `description` → `description`, `withClose` → `isDismissable`,
+  `onDismiss` → `onClose` (every close), `toastId` → `id` (else `toast-<uuid>`, returned as before; `options.id` stays
+  ignored, as legacy overwrote it), `options.duration` → `timeout` (`Infinity` → 0; without it Nucleon's provider
+  timeout). `expandedContent` shows under the description while `expanded` is true, and `button` under that: a live
+  Nucleon toast has no slot for a node (its `action` takes `{ label, onClick }`). Nucleon renders the description as
+  a `<p>`, so block content there (a list) logs React's nesting warning in development.
+- **`customIcon`** → `icon` through `toNucleonGlyph`: a ds-icon or a bare component, a ds-loader included (it keeps
+  spinning in the 24 px slot). Another node shows the tone's glyph. Both a dropped node and an `Icon`'s `color` /
+  `size` warn once.
+- **`<Toast>` in place** (`NucleonToast`): Nucleon's `ToastCard`, the look without the stack. Same mapping, plus
+  `button` → `action`, `withClose` → the close button (named by `DS.TOAST.CLOSE`), which calls `onCloseClick` and
+  closes `toastId` in the mounted stack; `onDismiss` still runs on unmount. The root carries `ds-toast`,
+  `data-toasttype`, `className`, `style` and the HTML attributes, and takes the ref (the legacy card takes none:
+  `checkDesignContract` runs under Nucleon only). `show={false}` renders nothing.
+- **Dropped** with a `[nucleon-compat]` warning: `expander` / `onExpand` (no chevron), a live toast's `onCloseClick`
+  (Nucleon tells no close-button click apart) and HTML attributes, `options.position` other than `bottom-left`,
+  `options.className` / `style` / `removeDelay`.
+- **Stack**: bottom left, at most 4 (a fifth closes the oldest), Escape and a swipe close any toast, and the stack is
+  lifted above legacy modals (ds-core). E2E selectors on the legacy container class and `data-toasttype` match
+  nothing for a live toast: Base UI's root carries `data-type` (the Nucleon tone) inside
+  `[data-slot='toast-viewport']`, and keeps the root `aria-hidden` while it announces the toast through its own live
+  region.
+- The legacy files stay where they are, so the deep `dist/Toast.styles` imports apps use for content still resolve.
+- Needs `react-intl` (peer) for the close button's name.
 
 ## Public exports
 All of the following are exported from the package root (`index.ts`):
@@ -74,8 +114,8 @@ import Toast from '@synerise/ds-toast';
 Toast.success({ message: 'Campaign saved!' });
 Toast.error({ message: 'Failed', description: 'No response from server' });
 
-// With custom duration and explicit id
-Toast.warning({ message: 'Slow connection' }, { duration: 5000, id: 'my-toast' });
+// With custom duration and explicit id (toastId; options.id is ignored)
+Toast.warning({ message: 'Slow connection', toastId: 'my-toast' }, { duration: 5000 });
 ```
 
 ### Programmatic with full control
@@ -122,7 +162,8 @@ import Toast from '@synerise/ds-toast';
 - Depends on `@synerise/ds-unordered-list` styles (`UnorderedList` selector used inside `AlertContent`).
 
 ## Key dependencies
-- `react-hot-toast ^2.5.2` — Toaster and imperative toast API
+- `react-hot-toast ^2.6.0` — Toaster and imperative toast API (legacy design)
+- `@synerise/nucleon` — `ToastCard` and the `toast` API under Nucleon
 - `@synerise/ds-icon` — `Check3M`, `WarningFillM`, `InfoFillM`, `AngleDownS`, `CloseM`
 - `@synerise/ds-unordered-list` — style import for list layout inside expanded content
 - `@synerise/ds-core` (peer) — theme tokens; `DSProvider` embeds the Toaster via `TOASTER_DEFAULTS`
@@ -133,5 +174,6 @@ import Toast from '@synerise/ds-toast';
 - `onCloseClick` fires first, then `toast.dismiss(toastId)` is called — both only if `toastId` is present.
 - `Toast.error` maps to type `'negative'` (not `'error'`). There is no `'error'` type in `ToastType`.
 - The Toaster must be mounted for imperative toasts to render. In tests this is done via `renderWithProvider(.., { toasterProps: TOASTER_DEFAULTS })` — `renderWithProvider` from `@synerise/ds-core/testing`, `TOASTER_DEFAULTS` from `@synerise/ds-core`.
-- Tests use **Jest** (not Vitest) — see `jest.config.js`.
+- `options.id` has no effect: `showToast` always sets the id to `props.toastId` (or a generated one). Pass `toastId`.
+- Tests use **Vitest**.
 - `FirstButtonWrapper` and `Wrapper` styled-components are exported from `dist/Toast.styles` (not from the package root) and used in Storybook stories for layout.

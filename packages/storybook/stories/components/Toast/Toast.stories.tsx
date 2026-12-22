@@ -3,6 +3,7 @@ import React from 'react';
 import { fn } from 'storybook/test';
 
 import Button from '@synerise/ds-button';
+import Loader from '@synerise/ds-loader';
 import Toast, { ToastProps } from '@synerise/ds-toast';
 import {
   FirstButtonWrapper,
@@ -22,8 +23,10 @@ import { ButtonShowingToast, data } from './Toast.data';
 
 export default {
   title: 'Components/Toast',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   component: Toast,
+  // ToastMatrix snapshots every story in both designs.
+  parameters: { ...NO_SNAPSHOT },
   decorators: [gappedColumnDecorator, fixedWrapper400],
   render: (args) => {
     return <Toast {...args} />;
@@ -124,5 +127,17 @@ export const WithList: Story = {
         <UnorderedList data={data} indexFormatter={undefined} />
       </Wrapper>
     ),
+  },
+};
+
+/** A loading toast: apps pass a ds-loader as the icon and close the toast when the work ends. */
+export const WithLoaderIcon: Story = {
+  ...Default,
+  args: {
+    ...Default.args,
+    type: 'informative',
+    message: 'Preparing your export',
+    description: undefined,
+    customIcon: <Loader size="S" />,
   },
 };
