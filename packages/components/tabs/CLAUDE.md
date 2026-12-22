@@ -6,7 +6,9 @@
 
 ```
 src/
- Tabs.tsx — main container; measures widths, splits tabs into visible/hidden lists, renders overflow dropdown
+ Tabs.tsx — design switch: LegacyTabs, or NucleonTabs under design="nucleon"
+ LegacyTabs.tsx — legacy container; measures widths, splits tabs into visible/hidden lists, renders overflow dropdown
+ NucleonTabs/ — the Nucleon adapter (NucleonTabs.tsx, NucleonTabs.map.ts, useLegacyTabHooks.ts, __specs__/)
  Tabs.types.ts — TabsProps, TabItem, Configuration (re-exported as TabsConfiguration), TabWithRef
  Tabs.styles.ts — TabsContainer, HiddenTabs (off-screen width-measurement clone), ShowHiddenTabsTrigger
  Tab/
@@ -15,7 +17,7 @@ src/
  Tab.styles.ts — TabContainer, TabLabel, TabContent, BlockContentWrapper, SuffixWrapper, DefaultSuffixWrapper
  index.ts — public exports (see below)
  __specs__/
- Tabs.spec.tsx — Vitest / React Testing Library unit tests
+ Tabs.spec.tsx, TabsOverflow.spec.tsx — Vitest / React Testing Library unit tests
  modules.d.ts — ambient type declarations for static asset imports
 ```
 
@@ -126,5 +128,36 @@ const config: TabsConfiguration = {
 - **Overflow mechanism:** On every resize, a hidden clone (`HiddenTabs`) renders all tabs off-screen to measure their natural widths. The visible list is then computed by fitting as many tabs as possible within `containerWidth - DROPDOWN_TRIGGER_SIZE (32 px) - MARGIN_BETWEEN_TABS (24 px)`. Disabled in `block` mode. When `activeTab` is one of the hidden tabs, its dropdown item is rendered `selected`.
 - **`visible` prop is deprecated** and ignored — it is accepted in the type signature but not destructured in the component body.
 - **`activeTab` accepts `undefined`** (storybook `NoActiveTab` story) even though the TypeScript type declares `number`. No tab receives the `active` class in that case.
-- Tests use Jest (not Vitest) — `jest.config.js` is present at the package root.
+- Tests run on Vitest, like every package in the repo.
 - The `Tab` sub-component is internal and not exported from `index.ts`.
+
+## Nucleon adapter
+
+Under `design="nucleon"` (`useDesign()` from `@synerise/ds-core`) `Tabs` renders Nucleon's `Tabs`
+(`@synerise/nucleon/Tabs`), which measures the strip and overflows into its own More menu.
+`NucleonTabs.map.ts` (`MAPPING`) lists where every prop lands:
+
+- Tabs are known by index: each item's `value` is `String(index)`, `activeTab` becomes `value`
+  (`null`, no tab, when unset or out of range) and a pick, in the strip or the More menu, calls
+  `handleTabClick(Number(value))`.
+- `configuration` → `action` (the last item of the More menu; alone, it is the menu); `block` →
+  `isFull`; `topPadding` → `padding-top`, only when passed; `visible` stays ignored.
+- `underscore={false}` is dropped with a `[nucleon-compat]` warning: Nucleon always draws its indicator.
+- `TabItem.icon`: a ds-icon glyph becomes the tab icon; any other node renders before the label, with a
+  warning. `disabled` → `isDisabled`; `tooltip` as is; `tooltipProps` dropped with a warning; a number
+  `suffixel` → `count` (Nucleon's count badge), anything else → `trailing`.
+- The More trigger is named by `DS.TABS.MORE` (default "More tabs").
+- No tabs and no `configuration` render nothing, as before.
+
+The legacy DOM hooks stay on Nucleon's parts. `useLegacyTabHooks` re-applies them with a
+`MutationObserver`, because Nucleon re-renders on its own after measuring:
+
+- the root keeps `ds-tabs`, `data-popup-container` and `TabsContainer`'s static class;
+- the tablist gets `data-testid="tabs-container"`, so it holds the visible tabs only;
+- each tab button gets `data-testid="tab-container"`, `TabContainer`'s static class, `underscore`,
+  and `active` when selected;
+- the label gets `ds-tabs-tab-label`, the icon `ds-tabs-tab-icon`, and the More trigger
+  `tabs-dropdown-trigger`;
+- Nucleon's measuring row gets `data-testid="ds-tabs-hidden-helper"` and the class `ds-hidden-helper`.
+
+None of these hooks carries CSS.

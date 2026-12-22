@@ -521,6 +521,9 @@
       "DONE": "Gotowe",
       "WARNING": "Wymaga uwagi",
       "INVALID": "Nieprawidłowe"
+    },
+    "TABS": {
+      "MORE": "Więcej kart"
     }
   }
 }
