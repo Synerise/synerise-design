@@ -30,6 +30,8 @@ export const NUCLEON_LAYER_Z_INDEX: Readonly<Record<string, string>> = {
   '--nc-combobox-z-index': vars.variables['zindex-dropdown'],
   '--nc-tooltip-z-index': vars.variables['zindex-tooltip'],
   '--nc-dialog-z-index': vars.variables['zindex-modal'],
+  // Toasts stack above every legacy overlay: a modal, its dropdowns and its tooltips.
+  '--nc-toast-z-index': vars.variables['zindex-tooltip'],
 };
 
 /** One declaration per Nucleon layer property in `NUCLEON_LAYER_Z_INDEX`. */

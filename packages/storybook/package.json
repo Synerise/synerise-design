@@ -136,6 +136,7 @@
     "@synerise/ds-unordered-list": "workspace:^",
     "@synerise/ds-utils": "workspace:^",
     "@synerise/ds-wizard": "workspace:^",
+    "@synerise/nucleon": "^0.9.0",
     "@tanstack/react-table": "^8.21.3",
     "dayjs": "^1.11.0",
     "lodash": "^4.17.21",

@@ -7,3 +7,4 @@ export { useToaster } from './hooks/useToaster';
 export { ToasterProvider } from './providers/ToasterProvider';
 export { Toaster as default } from './Toaster';
 export type { ToasterProps } from './Toaster.types';
+export { getToasterDesign } from './toasterClaim';
