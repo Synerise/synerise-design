@@ -6,7 +6,12 @@
 
 ```
 src/
- Search.tsx — main component (generic over T, U, S)
+ Search.tsx — design switch: LegacySearch, or LegacySearch in a legacy scope under nucleon
+ LegacySearch.tsx — the legacy Search (generic over T, U, S), unchanged
+ NucleonSearch/ — the Nucleon adapter: NucleonSearchInput.tsx (Nucleon Search), NucleonSearchHeader.tsx
+                  (GroupLabel), NucleonSearchButton.tsx, NucleonLegacySearch.tsx and
+                  NucleonLegacySearchInput.tsx (the legacy fallbacks), .map.ts (MAPPING, toClearName,
+                  splitInputProps, rootStyle), .styles.ts, __specs__/
  Search.types.tsx — SearchProps, SearchLookupConfig, DataSetProps, AnyObject, SelectResultDataKeys
  Search.styles.tsx — styled-components for wrapper, dropdown, input, filter label, clear button
  const.ts — numeric constants (offsets, animation durations)
@@ -15,13 +20,16 @@ src/
  Elements/
  index.ts — re-exports sub-components
  SearchInput/
- SearchInput.tsx — collapsible input with filter label, clear button, search button
+ SearchInput.tsx — design switch: LegacySearchInput or NucleonSearchInput
+ LegacySearchInput.tsx — collapsible input with filter label, clear button, search button
  SearchInput.types.tsx — SearchInputProps
  SearchButton/
- SearchButton.tsx — ghost icon button (SearchM icon) that toggles the input
+ SearchButton.tsx — design switch: LegacySearchButton or NucleonSearchButton
+ LegacySearchButton.tsx — ghost icon button (SearchM icon) that toggles the input
  SearchButton.types.ts — SearchButtonProps
  SearchHeader/
- SearchHeader.tsx — section header row with optional info-icon tooltip
+ SearchHeader.tsx — design switch: LegacySearchHeader or NucleonSearchHeader
+ LegacySearchHeader.tsx — section header row with optional info-icon tooltip
  SearchHeader.types.ts — SearchHeaderProps
  SearchItems/
  SearchItems.tsx — react-window FixedSizeList renderer, exported as SearchItems / SearchItemList
@@ -35,6 +43,46 @@ src/
  Search.spec.tsx
  SearchInput.spec.tsx
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `SearchInput` renders Nucleon `Search`. Decisions: the batch-7
+decision page, rows `search-01` to `search-17`.
+
+- **SearchInput** → Nucleon Search, `size` md. `alwaysExpanded` → `variant="field"`, otherwise
+  `collapsed` with the open state held by the adapter. It fills the call site's box
+  (`--nc-search-width: 100%`, a field also `width: 100%`) and, folded, sits at the end of it, as
+  legacy did. The root is a `div.ds-search-input-root` (a flex row) around Nucleon's
+  `[data-slot=search]`.
+- `value` → `value`; typing (also to an empty box) → `onChange`. The clear button and Escape with a
+  query call `onClear`, not `onChange('')`. `clearTooltip` names the clear button (a string as
+  `clearLabel`, a node through `aria-labelledby` to a visually hidden copy) and is still its
+  tooltip: Nucleon's button cannot be wrapped, so while it is hovered or focused a ds-tooltip opens
+  on a pointer-transparent anchor laid over it.
+  `placeholder` passes through (unset: Nucleon's "Search").
+- **Folding**: without `closeOnClickOutside` a blur leaves the box open and Escape folds it; with
+  it an empty box folds on blur, at the end of the click that caused the blur (mouseup / touchend),
+  so a neighbour's click is not lost to the morph. A query keeps the box open.
+- `disabled` → `isDisabled`. `disableInput` disables the button too, and `alwaysHighlight` is
+  dropped; both warn once. `onToggle`, `onButtonClick`, `onClick` (a click in the box, not on its
+  buttons), `onKeyDown`, `focusTrigger`, `toggleTrigger` and `moveCursorToEnd` keep their meaning.
+  `searchTooltipProps` with a `title` wraps the search in ds-tooltip.
+- `inputProps`: `autoFocus` (on by default, as legacy), `onPressEnter`, `onKeyDown` (wins over
+  `onKeyDown`), `className` (added to the input), `id` / `aria-labelledby` / `aria-describedby` and
+  the size keys of `style` (a field takes `width` / `minWidth` / `maxWidth` on its root, a collapsed
+  search only `width`, as its open width). Any other attribute is dropped and warns once.
+- **DOM hooks**: Nucleon takes no props for its input or buttons, so a layout effect adds
+  `ds-search-input` to the input, `btn-search` + `data-testid="btn"` to the folded button and
+  `data-testid="clear"` to the clear button (now a `button`, not a `div`).
+- **Legacy fallbacks** (in `LegacyDesignScope`): a `SearchInput` with a `filterLabel` (Nucleon has
+  no slot for the label), and the full `Search` (its recent / parameters / suggestions dropdown has
+  no Nucleon counterpart). The label icon, tooltips, `divider` and every `itemRender` row go back to
+  the outer design through `withOuterDesign`; a row keeps its style, click and `ds-search-item`.
+- `SearchHeader` → Nucleon `GroupLabel` (`inset="menu"`, no rule, class `ds-search-header`), the
+  info icon and tooltip in its trailing slot. `SearchButton` → the ghost single-icon ds-button with
+  its `btn-search` / `btn-search-open` class and `data-testid="btn"`, without the legacy wrapper's
+  padding and icon colours (`inputFocused` has no effect); `hidden` renders nothing. `SearchItems` /
+  `renderSearchList` are the same in both designs: the rows are the caller's.
 
 ## Public exports
 
@@ -258,6 +306,9 @@ import { SearchInput } from '@synerise/ds-search';
 - `@synerise/ds-utils` (`focusWithArrowKeys`, `useOnClickOutside`, `usePrevious`) — keyboard navigation and outside-click handling
 - `@synerise/ds-tooltip` — wraps the search input and provides section header tooltips
 - `@synerise/ds-list-item` (`ListContextProvider`) — wraps the rendered item list
+- `@synerise/nucleon` — `Search` and `GroupLabel`, for the Nucleon adapter
+- `@synerise/ds-core` (peer) — `useDesign`, `LegacyDesignScope`, `OuterDesignScope`,
+  `withOuterDesign` and `designCompatWarning` for the adapter
 No antd — `SearchInput` renders a DS-native styled `input` (`S.SearchNativeInput`), which owns its own border/radius/background/focus chrome.
 
 ## Implementation notes

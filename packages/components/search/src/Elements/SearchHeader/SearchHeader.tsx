@@ -1,27 +1,17 @@
 import React from 'react';
 
-import Icon, { InfoFillS } from '@synerise/ds-icon';
-import Tooltip from '@synerise/ds-tooltip';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from '../../Search.styles';
+import NucleonSearchHeader from '../../NucleonSearch/NucleonSearchHeader';
+import LegacySearchHeader from './LegacySearchHeader';
 import type { SearchHeaderProps } from './SearchHeader.types';
 
-const SearchHeader: React.FC<SearchHeaderProps> = ({
-  headerText,
-  tooltip,
-}: SearchHeaderProps) => {
-  return (
-    <S.MenuHeader>
-      {headerText}
-      {tooltip && (
-        <Tooltip type="default" trigger="hover" title={tooltip || headerText}>
-          <S.HeaderIconWrapper>
-            <Icon component={<InfoFillS />} />
-          </S.HeaderIconWrapper>
-        </Tooltip>
-      )}
-    </S.MenuHeader>
+/** Renders the legacy section header, or a Nucleon GroupLabel under `design="nucleon"`. */
+const SearchHeader = (props: SearchHeaderProps) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonSearchHeader {...props} />
+  ) : (
+    <LegacySearchHeader {...props} />
   );
-};
 
 export default SearchHeader;

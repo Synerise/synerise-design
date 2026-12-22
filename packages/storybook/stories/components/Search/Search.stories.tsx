@@ -43,7 +43,7 @@ type Story = StoryObj<StorySearchProps>;
 export default {
   component: Search,
   title: 'Components/Search/Search',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [SearchDecorator],
   render: ({ initialValue = '', initialParameterValue = '', ...args }) => {
     const [value, setValue] = useState(initialValue);
