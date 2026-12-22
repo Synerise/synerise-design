@@ -1,6 +1,6 @@
 {
   "name": "@synerise/ds-rich-text",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "description": "RichText UI Component for the Synerise Design System",
   "license": "ISC",
   "repository": "Synerise/synerise-design",
@@ -40,6 +40,7 @@
   "dependencies": {
     "@synerise/ds-button": "workspace:^",
     "@synerise/ds-copy-icon": "workspace:^",
+    "@synerise/ds-dropdown": "workspace:^",
     "@synerise/ds-form-field": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
     "@synerise/ds-input": "workspace:^",

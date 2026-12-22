@@ -118,7 +118,7 @@ type Syntax = 'json' | 'javascript';
 
 ## Key dependencies
 
-- `@monaco-editor/react` (4.4.6) — React wrapper for Monaco Editor; provides `<Editor>`, `loader`, and types
+- `@monaco-editor/react` (4.7.0) — React wrapper for Monaco Editor; provides `<Editor>`, `loader`, and types
 - `monaco-editor` (peer `>= 0.25.0 < 1`, the same range `@monaco-editor/react` requires; 0.34.1 as devDep) — types used in `constants.ts` and `CodeArea.types.ts`, which the published d.ts imports
 - `react-intl` — **required peer dep** for default `texts`; app must have `<IntlProvider>`
 - `react-dom` (peer) — `createPortal` for the fullscreen view
@@ -129,7 +129,7 @@ type Syntax = 'json' | 'javascript';
 
 - **Fullscreen uses `createPortal`**: when `isFullscreen=true`, a second `<CodeAreaEditor>` is mounted via portal into `getPopupContainer(wrapperRef.current)`. The in-place editor remains mounted with `isFullscreen={false}` always. This means two Monaco instances exist simultaneously during fullscreen. The portal also renders a `FullscreenMask` backdrop; the fullscreen editor is inset 24px from every viewport edge, matching `Modal size="fullScreen"`. In fullscreen the editor is always borderless and spans the full width of that frame (no body padding); only the header and the text row below the editor (`ContentBelow`) keep a 24px side inset. The header title has no icon.
 - **`onFullscreenChange` receives the old state**: `onFullscreenChange && onFullscreenChange(isFullscreen)` is called before `setIsFullscreen` — the callback gets the value *before* the toggle (likely a bug).
-- **Counter hard-limit**: when `value.length > counter.limit`, `CodeAreaEditorRaw` triggers `'undo'` on the Monaco instance directly. The `onChange` callback is not called for over-limit input.
+- **Counter hard-limit**: when `value.length > counter.limit`, `CodeAreaEditorRaw` triggers `'undo'` on the Monaco instance directly. The `onChange` callback is not called for over-limit input. The limit only guards user edits: a new controlled `value` from the parent never reaches `onChange` (`@monaco-editor/react` ≥ 4.5 suppresses it), so it is neither undone nor reported back.
 - **`isValid` logic**: `isValid` starts as `true`, is set to `false` when `errorText` is truthy (via `useEffect`), and is also set to `false` when Monaco reports markers (lint/parse errors). Both paths independently drive the error state.
 - **Monaco theme**: `getDsMonacoTheme(useTheme().tokens)` builds `'DSTheme'` from the active mode's resolved tokens (Monaco needs hex, not `var()`), with a transparent background so the wrapper's background colour shows through. The base is `'vs-dark'` when `--ds-color-background-base-default` is dark, so syntax colours stay readable. It is defined in `beforeMount` and re-defined + re-applied whenever the tokens change (a `mode` switch). Monaco themes are global, so the last editor to apply one wins page-wide. `DS_MONACO_THEME` is the light-only constant, kept for consumers that import it.
 - **`loaderConfig` is one-shot**: a `loaderConfigSet` ref prevents calling `loader.config()` more than once per component instance — changing `loaderConfig` after mount has no effect.

@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.3.4](https://github.com/Synerise/synerise-design/compare/@synerise/ds-rich-text@2.3.3...@synerise/ds-rich-text@2.3.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* render the rich-text edit with AI options as a DS dropdown menu ([c3bed93](https://github.com/Synerise/synerise-design/commit/c3bed9391873105376ef0053ae4130947eb3423d))
+
+
+
+
+
 ## [2.3.3](https://github.com/Synerise/synerise-design/compare/@synerise/ds-rich-text@2.3.2...@synerise/ds-rich-text@2.3.3) (2026-12-17)
 
 

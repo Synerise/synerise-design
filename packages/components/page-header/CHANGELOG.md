@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.9](https://github.com/synerise/synerise-design/compare/@synerise/ds-page-header@2.1.8...@synerise/ds-page-header@2.1.9) (2026-12-22)
+
+**Note:** Version bump only for package @synerise/ds-page-header
+
+
+
+
+
 ## [2.1.8](https://github.com/synerise/synerise-design/compare/@synerise/ds-page-header@2.1.7...@synerise/ds-page-header@2.1.8) (2026-12-10)
 
 **Note:** Version bump only for package @synerise/ds-page-header
