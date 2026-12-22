@@ -17,7 +17,7 @@ import StoriesMeta from './InputNumber.stories';
 export default {
   ...StoriesMeta,
   title: 'Components/InputElements/Tests',
-  tags: ['visualtests'],
+  tags: ['visualtests', 'nucleon-adapted'],
 } as Meta<InputProps>;
 
 export const InputNumberFocus: StoryObj<InputNumberProps> = {

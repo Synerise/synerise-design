@@ -12,12 +12,13 @@ import {
   STRING_CONTROL,
   STYLE_ARG_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 type Story = StoryObj<InputNumberProps>;
 export default {
   component: InputNumber,
   title: 'Components/InputElements/InputNumber',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper300],
   parameters: {
     controls: {
@@ -65,9 +66,12 @@ export default {
   },
 } as Meta<InputNumberProps>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  parameters: { ...NO_SNAPSHOT },
+};
 
 export const WithLabelAndDescription: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     label: 'Label',
     description: 'Description',
@@ -75,6 +79,7 @@ export const WithLabelAndDescription: Story = {
 };
 
 export const WithAutoSize: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     autoResize: {
       minWidth: '50px',
@@ -84,12 +89,14 @@ export const WithAutoSize: Story = {
 };
 
 export const WithDefaultValue: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     defaultValue: 40,
   },
 };
 
 export const WithTooltip: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     ...WithLabelAndDescription.args,
     tooltip: 'Tooltip text',
@@ -97,6 +104,7 @@ export const WithTooltip: Story = {
 };
 
 export const WithErrorMessage: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     label: 'Label',
     description: 'Description',
