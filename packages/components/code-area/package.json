@@ -1,6 +1,6 @@
 {
   "name": "@synerise/ds-code-area",
-  "version": "2.2.8",
+  "version": "2.2.9",
   "description": "CodeArea UI Component for the Synerise Design System",
   "license": "ISC",
   "repository": "Synerise/synerise-design",
@@ -42,7 +42,7 @@
   ],
   "types": "dist/index.d.ts",
   "dependencies": {
-    "@monaco-editor/react": "4.4.6",
+    "@monaco-editor/react": "4.7.0",
     "@synerise/ds-button": "workspace:^",
     "@synerise/ds-form-field": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
