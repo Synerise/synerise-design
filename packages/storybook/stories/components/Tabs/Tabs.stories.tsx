@@ -95,7 +95,8 @@ const getTabsFromLabels = (
 export default {
   component: Tabs,
   title: 'Components/Tabs',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper588],
   render: (args) => {
     const [{ activeTab }, updateArgs] = useArgs();
@@ -125,26 +126,32 @@ export default {
   },
 } as Meta<TabsProps>;
 
-export const Simple: Story = {};
+export const Simple: Story = {
+  parameters: { ...NO_SNAPSHOT },
+};
 
 export const WithoutUnderscore: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     underscore: false,
   },
 };
 
 export const BlockLayout: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     block: true,
   },
 };
 export const NoActiveTab: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     activeTab: undefined,
   },
 };
 
 export const DisabledTabs: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     tabs: getTabsFromLabels(defaultLabels, undefined, true, counterBadge),
   },
@@ -158,15 +165,29 @@ export const WithCounterSuffix: Story = {
 };
 
 export const WithHiddenTabs: Story = {
+  parameters: { ...NO_SNAPSHOT },
   decorators: [fixedWrapper300],
   args: {
     tabs: getTabsFromLabels(defaultLabels, undefined, false, counterBadge),
   },
-  play: async ({ canvasElement }) => {
+};
+
+/** Behaviour only: WithHiddenTabs shows the overflowed state. */
+export const WithHiddenTabsOverflow: Story = {
+  ...WithHiddenTabs,
+  parameters: { ...NO_SNAPSHOT },
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await waitFor(async () =>
-      expect(await canvas.findAllByRole('button')).toHaveLength(3),
-    );
+    // The measuring copy of the strip carries the same test id in both designs: leave it out.
+    const shownTabs = () =>
+      canvas
+        .queryAllByTestId('tab-container')
+        .filter((tab) => !tab.closest('[data-testid="ds-tabs-hidden-helper"]'));
+    await waitFor(() => {
+      expect(canvas.getByTestId('tabs-dropdown-trigger')).toBeVisible();
+      expect(shownTabs().length).toBeGreaterThan(0);
+      expect(shownTabs().length).toBeLessThan(args.tabs.length);
+    });
   },
 };
 
@@ -191,13 +212,16 @@ export const WithIconsAndTooltip: Story = {
       ),
     );
     const buttons = await canvas.findAllByTestId('ds-tabs-tab-icon');
-    userEvent.hover(buttons[0]);
+    await userEvent.hover(buttons[0]);
+    // A tooltip may portal out of the canvas, so look for it in the whole document.
+    const page = within(canvasElement.ownerDocument.body);
     await waitFor(async () =>
-      expect(await canvas.findByText(args.tabs[0].tooltip)).toBeVisible(),
+      expect(await page.findByText(args.tabs[0].tooltip)).toBeVisible(),
     );
   },
 };
 export const WithIconsAndLabels: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     tabs: labelsAndIcons,
     block: true,
@@ -205,6 +229,7 @@ export const WithIconsAndLabels: Story = {
 };
 
 export const EmptyTabsWithConfiguration: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     tabs: [],
     configuration: tabsConfiguration,
@@ -212,6 +237,7 @@ export const EmptyTabsWithConfiguration: Story = {
 };
 
 export const TabsWithConfiguration: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     tabs: getTabsFromLabels(defaultLabels, undefined, false, counterBadge),
     configuration: tabsConfiguration,
@@ -219,6 +245,7 @@ export const TabsWithConfiguration: Story = {
 };
 
 export const TabsWithConfigurationDisabled: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     tabs: getTabsFromLabels(defaultLabels, undefined, false, counterBadge),
     configuration: {

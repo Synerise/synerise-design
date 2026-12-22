@@ -574,6 +574,9 @@
       "DONE": "Completado",
       "WARNING": "Requiere atención",
       "INVALID": "No válido"
+    },
+    "TABS": {
+      "MORE": "Más pestañas"
     }
   }
 }

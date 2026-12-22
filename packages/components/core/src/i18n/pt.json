@@ -576,6 +576,9 @@
       "DONE": "Concluída",
       "WARNING": "Requer atenção",
       "INVALID": "Inválida"
+    },
+    "TABS": {
+      "MORE": "Mais abas"
     }
   }
 }
