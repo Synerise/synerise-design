@@ -18,10 +18,10 @@ type Story = StoryObj<SearchInputProps>;
 export default {
   component: SearchInput,
   title: 'Components/Search/SearchInput',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper300],
   render: (args) => {
-    const [value, setValue] = useState('');
+    const [value, setValue] = useState(args.value ?? '');
     const handleClear = () => {
       setValue('');
     };
@@ -160,6 +160,36 @@ export const Expanded: Story = {
     },
   },
 };
+export const WithValue: Story = {
+  args: {
+    closeOnClickOutside: true,
+    value: 'Bangkok',
+  },
+  parameters: {
+    ...NO_SNAPSHOT,
+  },
+};
+
+export const Disabled: Story = {
+  args: {
+    disabled: true,
+  },
+  parameters: {
+    ...NO_SNAPSHOT,
+  },
+};
+
+export const WithFilterLabel: Story = {
+  args: {
+    value: 'Bangkok',
+    textLookupKey: 'text',
+    filterLabel: { text: 'City' },
+  },
+  parameters: {
+    ...NO_SNAPSHOT,
+  },
+};
+
 export const WithDebounce: Story = {
   render: (args) => {
     const [debouncedValue, setDebouncedValue] = useState('');
@@ -182,6 +212,7 @@ export const WithDebounce: Story = {
     alwaysExpanded: true,
   },
   parameters: {
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `const [value, setValue] = useState('');
