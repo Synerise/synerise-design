@@ -30,7 +30,8 @@ const defaultRender = (args: InputProps) => {
 export default {
   title: 'Components/InputElements/PasswordInput',
   component: PasswordInput,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     ...NO_SNAPSHOT,
     layout: 'centered',

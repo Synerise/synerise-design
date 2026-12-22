@@ -483,7 +483,8 @@
     },
     "INPUT": {
       "SHOW-PASSWORD": "Mostrar contraseña",
-      "HIDE-PASSWORD": "Ocultar contraseña"
+      "HIDE-PASSWORD": "Ocultar contraseña",
+      "EXPAND": "Expandir"
     },
     "PLACEHOLDER": {
       "CHOOSE-CONDITION": "Elige el tipo de condición abajo"

@@ -6,10 +6,14 @@
 
 ```
 src/
- Input.tsx — main enhanced input (forwardRef to outer div)
+ Input.tsx — design switch for Input and RawInput: LegacyInput, or NucleonInput under DSProvider design="nucleon"
+ LegacyInput.tsx — the legacy enhanced input (forwardRef to outer div) and RawInput
  Input.types.ts — BaseProps, InputProps, AutoResizeProp, StyledInput
  Input.styles.tsx — all styled-components; also exports as InputStyles namespace
- TextArea.tsx — enhanced textarea (FormField wrapper)
+ TextArea.tsx — design switch for TextArea (LegacyTextArea or NucleonTextArea); re-exports RawTextArea
+ LegacyTextArea.tsx — the legacy enhanced textarea (FormField wrapper) and the deprecated RawTextArea
+ NucleonInput/ — the Nucleon adapter: NucleonInput.tsx (Input, RawInput), NucleonTextArea.tsx, NucleonInputAddons.tsx,
+ useNucleonCounter.tsx, NucleonInput.map.ts (MAPPING), NucleonInput.styles.ts
  TextArea.types.ts — TextareaProps
  Textarea/
  Textarea.tsx — DSRawTextArea styled component (inner implementation)
@@ -38,6 +42,43 @@ src/
  utils/getCharCount.ts — counts characters from controlled value
  index.ts — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Input`, `RawInput` and `TextArea` render a Nucleon `Field`
+(`@synerise/nucleon/Field`, with `FieldControl` and `FieldAddon`; Field, Button and Icon styles are imported by the
+modules); `PasswordInput` follows through `Input`. `InputGroup`, `InputMultivalue`, `AutosizeInput`, `DSRawTextArea` and
+the deprecated `RawTextArea` stay legacy in both designs (recoloured by the design bridge); they are not fallbacks, so
+they render no `LegacyDesignScope`. `LegacyInput.tsx` and `LegacyTextArea.tsx` are the legacy files, unchanged.
+
+- **Tree**: a root `div.ds-input` (the `ref`, `className`, the 16 px bottom margin, `0` with `resetMargin`) holds the
+  adapted ds-form-field frame (label, tooltip, description, error; the counter in its right side), then
+  `div.ds-input-wrapper` (relative), then the Field box. The root, the wrapper and the control also carry the static
+  styled-components classes of `OuterWrapper`, `InputWrapper` and `NativeInput` (the textarea: `RawTextArea`; its box:
+  `ds-textarea` and `TextareaWrapper`'s), with none of their CSS, so app selectors written against them keep matching.
+- **Kept DOM contract**: `ref` → the root div, `handleInputRef` → the `<input>` / `<textarea>`; native props,
+  `data-*` / `aria-*` on the control (unset ones are not passed, so Base UI keeps its own); `data-testid` defaults to
+  `input-autosize-input`; `autoComplete="off"`; the id is the generated one (a caller `id` is overridden, as before), and
+  the label points at it; `error` class on an invalid control; `styled(Input)` overrides land on the root. `style` lands
+  on the Field box for `Input` / `RawInput` (the legacy input was the box) and on the `<textarea>` for `TextArea`
+  (`wrapperStyle` → the box). No `checkDesignContract`: legacy puts `style` and `data-testid` on the input, not the root.
+- **Mapping** (`MAPPING` in `NucleonInput.map.ts` is the full table): `size` small → `sm`, middle / default → `md`, large
+  → `md` with a `[nucleon-compat]` warning; `error` / `errorText` → `isInvalid`; `disabled` / `readOnly` → `isDisabled`
+  / `isReadOnly`; `prefixel` (or `addonBefore`) → leading `FieldAddon.ds-input-prefix`, `innerPrefix` → a second leading
+  addon `ds-input-inner-prefix`; `allowClear` → trailing addon `ds-input-clear` with a ghost icon Button
+  (`aria-label="clear"`), clearing through the native setter and an input event; `icon1` / `icon2` → trailing addon
+  `ds-input-icons` (classes `icon icon1` / `icon icon2`, a ds-tooltip each when its tooltip is set, a click focuses the
+  input); `suffixel` (or `addonAfter`) → trailing addon `ds-input-suffix`, last. `counterLimit` still blocks `onChange`.
+- **expandable**: once the text overflows, a ghost Button (`data-testid="ds-input-icon-expand"`, `tooltip`
+  `expandableTooltip`, labelled `DS.INPUT.EXPAND`) in the icons addon; its click lays a multiline Field
+  (`data-testid="inputExpandTextarea"`, focused) over the box; on blur it closes, writes the value back and refocuses the
+  input.
+- **autoResize**: the box becomes `inline-flex` between the bounds (`true` → 150-400 px; `stretchToFit` → max 100 %),
+  the control `content-box`, and `useAutosizeWidth` writes its width as before.
+- **TextArea**: `isMultiline`; `rows` (default 4) and `resize` on the textarea; `autoSize` grows it with
+  `useTextareaAutosize` up to `maxRows`, then the textarea scrolls itself (no ds-scrollbar). Nucleon's 80 px minimum
+  height stays.
+- Dropped as before: `prefix`, `suffix`, `bordered` (and `prefixel` / `suffixel` on `TextArea`).
 
 ## Public exports
 

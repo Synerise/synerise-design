@@ -34,7 +34,8 @@ const defaultRender = (args: InputProps) => {
 export default {
   title: 'Components/InputElements/Input',
   component: Input,
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
     controls: {
@@ -268,5 +269,33 @@ export const LargeSize: Story = {
   args: {
     ...Default.args,
     size: 'large',
+  },
+};
+
+export const SmallSize: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  args: {
+    ...Default.args,
+    size: 'small',
+  },
+};
+
+export const WithClear: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  args: {
+    ...Default.args,
+    allowClear: true,
+    value: 'Clear me',
+  },
+};
+
+export const Expandable: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  args: {
+    ...Default.args,
+    expandable: true,
+    expandableTooltip: 'Expand',
+    value:
+      'A value long enough to overflow the input, so the expand icon shows at its end',
   },
 };

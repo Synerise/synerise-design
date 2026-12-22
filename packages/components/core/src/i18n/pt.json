@@ -485,7 +485,8 @@
     },
     "INPUT": {
       "SHOW-PASSWORD": "Mostrar senha",
-      "HIDE-PASSWORD": "Ocultar senha"
+      "HIDE-PASSWORD": "Ocultar senha",
+      "EXPAND": "Expandir"
     },
     "PLACEHOLDER": {
       "CHOOSE-CONDITION": "Escolha o tipo de condição abaixo"
