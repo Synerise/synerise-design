@@ -1,121 +1,30 @@
-import React, { type Key, type ReactElement } from 'react';
+import React from 'react';
 
-import Loader from '@synerise/ds-loader';
-import Radio from '@synerise/ds-radio';
+import { useDesign } from '@synerise/ds-core';
 
 import { ItemWrapper, ListDivider, TextItem } from './Elements';
-import * as S from './List.styles';
+import LegacyList from './LegacyList';
 import type { ListPropsType } from './List.types';
+import NucleonList from './NucleonList/NucleonList';
 
-export const isNestedArray = <V,>(array: V[] | V[][]): boolean => {
-  return !!array.length && Array.isArray(array[0]);
-};
+export { isNestedArray } from './LegacyList';
 
-type SingleListProps<T> = Omit<
-  ListPropsType<T>,
-  'dataSource' | 'radio' | 'options' | 'dashed'
-> & { items: T[] };
-
-const SingleList = <T,>({
-  items,
-  renderItem,
-  header,
-  bordered,
-  split,
-  loading,
-  size,
-  itemLayout,
-  loadMore,
-  rowKey,
-  className,
-  style,
-  children,
-  ...htmlAttributes
-}: SingleListProps<T>): ReactElement => {
-  const resolveKey = (item: T, index: number): Key => {
-    if (typeof rowKey === 'function') {
-      return rowKey(item);
-    }
-    if (rowKey && item && typeof item === 'object') {
-      const value = (item as Record<string, unknown>)[rowKey as string];
-      if (typeof value === 'string' || typeof value === 'number') {
-        return value;
-      }
-    }
-    return index;
-  };
-
-  const hasItems = Boolean(renderItem) && items.length > 0;
-
-  return (
-    <S.ListRoot
-      {...htmlAttributes}
-      className={['ant-list', 'ds-list', className].filter(Boolean).join(' ')}
-      style={style}
-      $bordered={bordered}
-    >
-      {header !== undefined && header !== null && (
-        <S.ListHeader className="ant-list-header ds-list-header">
-          {header}
-        </S.ListHeader>
-      )}
-
-      {loading && (
-        <S.ListLoading className="ant-list-loading ds-list-loading">
-          <Loader size="M" />
-        </S.ListLoading>
-      )}
-
-      {!loading && hasItems && (
-        <S.ListItems className="ant-list-items ds-list-items">
-          {items.map((item, index) => (
-            <React.Fragment key={resolveKey(item, index)}>
-              {renderItem?.(item, index)}
-            </React.Fragment>
-          ))}
-        </S.ListItems>
-      )}
-
-      {!loading && !hasItems && children}
-
-      {loadMore}
-    </S.ListRoot>
-  );
-};
-
-function List<T>({
-  dataSource,
-  radio,
-  options,
-  dashed,
-  ...rest
-}: ListPropsType<T>): ReactElement {
-  const content = isNestedArray(dataSource) ? (
-    (dataSource as T[][]).map((group, index, groups) => (
-      <React.Fragment key={index}>
-        <SingleList<T>
-          {...rest}
-          items={group}
-          header={index === 0 ? rest.header : undefined}
-        />
-        {index !== groups.length - 1 && (
-          <ListDivider dashed={Boolean(dashed)} />
-        )}
-      </React.Fragment>
-    ))
+const ListSwitch = <T,>(props: ListPropsType<T>) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonList<T> {...props} />
   ) : (
-    <SingleList<T> {...rest} items={dataSource as T[]} />
+    <LegacyList<T> {...props} />
   );
 
-  return radio ? (
-    <Radio.Group {...options}>{content}</Radio.Group>
-  ) : (
-    <>{content}</>
-  );
-}
-
-List.Item = TextItem;
-List.ItemWrapper = ItemWrapper;
-List.Divider = ListDivider;
+/**
+ * DS-native list: `renderItem` over a flat or nested `dataSource`, with `List.Item`,
+ * `List.ItemWrapper` and `List.Divider` attached. Under `DSProvider design="nucleon"` the list and
+ * its parts render Nucleon (GroupLabel, Item, Surface).
+ */
+const List = Object.assign(ListSwitch, {
+  Item: TextItem,
+  ItemWrapper,
+  Divider: ListDivider,
+});
 
 export default List;
