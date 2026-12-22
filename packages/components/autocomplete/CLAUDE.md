@@ -6,7 +6,9 @@
 
 ```
 src/
-  Autocomplete.tsx        — main component (native input + ds-dropdown)
+  Autocomplete.tsx        — design switch: LegacyAutocomplete, or NucleonAutocomplete under DSProvider design="nucleon"
+  LegacyAutocomplete.tsx  — the legacy component (native input + ds-dropdown)
+  NucleonAutocomplete/    — the Nucleon adapter: NucleonAutocomplete.tsx, .map.ts (MAPPING), .styles.ts, __specs__
   Autocomplete.types.ts   — AutocompleteProps, AutocompleteOption, AutocompleteInputHandle
   Autocomplete.styles.ts  — AutocompleteWrapper, ComponentWrapper, InputContainer, NativeInput, IconWrapper, ClearButton
   Autocomplete.const.ts   — ICON_WIDTH (24), ICON_GAP (4), ICON_OFFSET (8)
@@ -26,6 +28,30 @@ src/
 > There is **no `style/` LESS** — the package is fully de-antd'd. The dropdown overlay's
 > box-shadow comes from `@synerise/ds-dropdown`'s `DropdownOverlay`; all other styling is
 > styled-components in `*.styles.ts` / `AutocompleteDropdown/AutocompleteDropdown.style.ts`.
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Autocomplete` renders `NucleonAutocomplete`: the ds-form-field frame around a
+Nucleon `Field` (`@synerise/nucleon/Field`) that holds the typed text, over the legacy suggestion list. Nucleon's
+`Combobox` picks a value from a list and searches inside its popup, so it cannot hold free text with suggestions;
+the decisions are on the batch-9 decision page, and `MAPPING` in `NucleonAutocomplete/NucleonAutocomplete.map.ts`
+lists every row.
+
+- **Root**: `div.ds-autocomplete`, 200 px wide (100 % with `autoResize`), takes `className`, `style`, `data-*` and
+  the ref (only the adapter takes a ref).
+- **Field**: `error` / `errorText` → `isInvalid`, `disabled` → `isDisabled`, `readOnly` → `isReadOnly` (the subtle
+  read-only fill; the input is focusable and read-only rather than disabled, and the list never opens). The input
+  keeps `role="combobox"`, `aria-expanded`, `aria-autocomplete="list"`, `autoComplete="off"`,
+  `data-testid="autocomplete-autosize-input"`, `id`, `placeholder` (a string), `maxLength` and `autoFocus`.
+- **allowClear** → a ghost icon-sm Nucleon `Button` at the end of the field, `aria-label="clear"`,
+  `data-testid="autocomplete-clear"`. **icon1 / icon2** sit in a trailing `FieldAddon` with their tooltips, in the
+  outer design; a click on them focuses the input.
+- **autoResize**: the field shrinks to its text between `minWidth` and `maxWidth` (`stretchToFit` caps it at
+  100 % of its slot); `true` sets no bounds.
+- **The suggestion list** is the legacy `ds-dropdown` + `AutocompleteDropdown`, inside `LegacyDesignScope` (it
+  renders ds-dropdown, ds-list-item and ds-scrollbar), with `ds-autocomplete-dropdown` on the overlay. Option labels
+  and `notFoundContent` are the caller's content and keep the outer design. Open state, events, `filterOption`,
+  `defaultActiveFirstOption`, `placement` and `getPopupContainer` behave as in the legacy component.
 
 ## Architecture (native rewrite)
 
@@ -173,6 +199,8 @@ The dropdown overlay keeps class `ds-autocomplete-dropdown ps__child--consume` (
 - `@synerise/ds-form-field` — provides label, description, error, tooltip layout
 - `@synerise/ds-input` — provides `useAutosizeWidth`, `SIZER_STYLE`, `autoresizeConfObjToCss`
 - `@synerise/ds-tooltip` — wraps `icon1`/`icon2` when tooltip props are provided
+- `@synerise/ds-icon` — the clear button's `CloseS` glyph under Nucleon
+- `@synerise/nucleon` — `Field`, `Button` and `Icon` under `design="nucleon"`
 
 > **No `antd` dependency** — antd was removed from `peerDependencies` and from all `src` imports/`.ant-*` selectors as part of the antd-removal effort.
 

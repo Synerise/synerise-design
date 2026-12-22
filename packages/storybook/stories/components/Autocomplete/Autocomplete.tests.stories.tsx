@@ -17,10 +17,16 @@ const meta: Meta<AutocompleteProps> = {
   ...DefaultMeta,
   title: 'Components/InputElements/Tests',
   component: Autocomplete,
-  tags: ['visualtests'],
+  tags: ['visualtests', 'nucleon-adapted'],
 };
 
 export default meta;
+
+// Primary opts out of snapshots (AutocompleteMatrix shows it); the tests below end in states of their own.
+const PrimaryTest = {
+  ...Primary,
+  parameters: { ...Primary.parameters, chromatic: { disableSnapshot: false } },
+};
 
 const LONG_VALUE =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris vehicula.';
@@ -52,7 +58,7 @@ const eventArgs = {
 };
 
 export const AutoResizeMinAndMax = {
-  ...Primary,
+  ...PrimaryTest,
   decorators: [fixedWrapper400],
   args: {
     ...eventArgs,
@@ -75,7 +81,7 @@ export const AutoResizeMinAndMax = {
 };
 
 export const AutoResizeWithinParent = {
-  ...Primary,
+  ...PrimaryTest,
   args: {
     ...eventArgs,
     autoResize: {
@@ -98,7 +104,7 @@ export const AutoResizeWithinParent = {
 };
 
 export const AutoResizeMinWidth = {
-  ...Primary,
+  ...PrimaryTest,
   args: {
     ...eventArgs,
     autoResize: {
@@ -137,7 +143,7 @@ export const AutocompleteWithTooltip: StoryObj<AutocompleteProps> = {
 
 // Typing opens the dropdown and renders the matching options.
 export const OpensAndFiltersOnType: StoryObj<AutocompleteProps> = {
-  ...Primary,
+  ...PrimaryTest,
   parameters: { ...NO_SNAPSHOT },
   args: { ...eventArgs },
   play: async ({ canvasElement, args }) => {
@@ -159,7 +165,7 @@ export const OpensAndFiltersOnType: StoryObj<AutocompleteProps> = {
 // Clicking an option fires onSelect/onChange with its value and closes the panel.
 // (Option labels are highlight-split into multiple nodes, so match by testid.)
 export const SelectsOption: StoryObj<AutocompleteProps> = {
-  ...Primary,
+  ...PrimaryTest,
   args: { ...eventArgs },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -181,7 +187,7 @@ export const SelectsOption: StoryObj<AutocompleteProps> = {
 // navigation focuses the ListItem), Enter selects the highlighted option and closes
 // the panel — the accessible-keyboard-selection path.
 export const SelectsWithKeyboard: StoryObj<AutocompleteProps> = {
-  ...Primary,
+  ...PrimaryTest,
   parameters: { ...NO_SNAPSHOT },
   args: { ...eventArgs },
   play: async ({ canvasElement, args }) => {
@@ -206,7 +212,7 @@ export const SelectsWithKeyboard: StoryObj<AutocompleteProps> = {
 // state shut, so the arriving suggestions could never reopen it. Each keystroke here must
 // end with the panel open again.
 export const AsyncSuggestions: StoryObj<AutocompleteProps> = {
-  ...Primary,
+  ...PrimaryTest,
   render: (args) => <AutocompleteWithAsyncState {...args} />,
   args: { ...eventArgs },
   play: async ({ canvasElement }) => {
@@ -231,7 +237,7 @@ export const AsyncSuggestions: StoryObj<AutocompleteProps> = {
 // it shut. Previously ds-dropdown's trigger-click toggled the (focus-/type-)opened
 // panel closed, which produced the open→close flicker on (re)click.
 export const ClickingOpenInputKeepsItOpen: StoryObj<AutocompleteProps> = {
-  ...Primary,
+  ...PrimaryTest,
   parameters: { ...NO_SNAPSHOT },
   args: { ...eventArgs },
   play: async ({ canvasElement }) => {
@@ -264,7 +270,7 @@ export const ClickingOpenInputKeepsItOpen: StoryObj<AutocompleteProps> = {
 // Only assertable here: jsdom does not deliver floating-ui's escape handling, so the
 // unit spec covers the outside-press path instead.
 export const EscapeDismissesThePanel: StoryObj<AutocompleteProps> = {
-  ...Primary,
+  ...PrimaryTest,
   parameters: { ...NO_SNAPSHOT },
   args: { ...eventArgs },
   play: async ({ canvasElement }) => {
@@ -304,7 +310,7 @@ const clippingAncestorOf = (node: HTMLElement): HTMLElement | null => {
 // taller custom label were clipped — a single match rendered as a sliced row. The cap now
 // comes from measured rows, so a lone tall option must not be clipped by anything.
 export const RichOptionsAreNotClipped: StoryObj<AutocompleteProps> = {
-  ...Primary,
+  ...PrimaryTest,
   render: (args) => <AutocompleteWithRichOptions {...args} />,
   args: { ...eventArgs },
   play: async ({ canvasElement }) => {

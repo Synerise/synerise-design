@@ -16,11 +16,14 @@ import {
   REACT_NODE_AS_STRING,
   STRING_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 import { AutocompleteWithState } from './Autocomplete.data';
 
 const meta: Meta<AutocompleteProps> = {
   title: 'Components/InputElements/Autocomplete',
   component: Autocomplete,
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['nucleon-adapted'],
   decorators: [fixedWrapper400],
   argTypes: {
     allowClear: {
@@ -107,6 +110,8 @@ export default meta;
 
 export const Primary: StoryObj<AutocompleteProps> = {
   parameters: {
+    // AutocompleteMatrix shows this story in both designs.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `
@@ -144,6 +149,8 @@ export const Primary: StoryObj<AutocompleteProps> = {
 
 export const Suggestions: StoryObj<AutocompleteProps> = {
   parameters: {
+    // Ends with the list open: snapshotted in both designs.
+    ...NUCLEON_MODE,
     docs: {
       source: {
         code: `const [value, setValue] = useState('');
@@ -184,6 +191,8 @@ return (
 
 export const Loading: StoryObj<AutocompleteProps> = {
   parameters: {
+    // Ends with the list open: snapshotted in both designs.
+    ...NUCLEON_MODE,
     docs: {
       source: {
         code: `<Autocomplete
@@ -206,6 +215,8 @@ export const Loading: StoryObj<AutocompleteProps> = {
 
 export const Disabled: StoryObj<AutocompleteProps> = {
   parameters: {
+    // AutocompleteMatrix shows this story in both designs.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Autocomplete
@@ -228,6 +239,8 @@ export const Disabled: StoryObj<AutocompleteProps> = {
 
 export const WithError: StoryObj<AutocompleteProps> = {
   parameters: {
+    // AutocompleteMatrix shows this story in both designs.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Autocomplete
@@ -250,6 +263,8 @@ export const WithError: StoryObj<AutocompleteProps> = {
 
 export const WithIcons: StoryObj<AutocompleteProps> = {
   parameters: {
+    // AutocompleteMatrix shows this story in both designs.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: `<Autocomplete
