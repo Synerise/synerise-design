@@ -59,6 +59,7 @@
     "@synerise/ds-divider": "workspace:^",
     "@synerise/ds-drawer": "workspace:^",
     "@synerise/ds-dropdown": "workspace:^",
+    "@synerise/ds-editable-items-list": "workspace:^",
     "@synerise/ds-emoji-picker": "workspace:^",
     "@synerise/ds-empty-states": "workspace:^",
     "@synerise/ds-estimation": "workspace:^",
