@@ -23,6 +23,8 @@ const { Option } = Select;
 const meta: Meta<SelectProps> = {
   title: 'Components/Select',
   component: Select,
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['nucleon-adapted'],
   // No `autodocs` tag: Select.mdx is the attached docs (Overview) page. Having
   // both a custom `<Meta of>` MDX and the autodocs tag makes Storybook fail to start.
   decorators: [fixedWrapper400],
@@ -130,6 +132,12 @@ export const Default: Story = {
   args: { defaultValue: 'a' },
 };
 
+/** No clear button: under `design="nucleon"` a plain list renders Nucleon's Select, not its Combobox. */
+export const WithoutClear: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  args: { allowClear: false, defaultValue: 'b' },
+};
+
 /** Just the selector, without the FormField chrome (`raw`). */
 export const RawSelectExample: Story = {
   parameters: { ...NO_SNAPSHOT },
@@ -164,6 +172,7 @@ export const NoResults: Story = {
 
 /** Addon nodes rendered before / after the selector. */
 export const WithPrefixAndSuffix: Story = {
+  parameters: { ...NO_SNAPSHOT },
   args: {
     prefixel: <AddonLabel>Prefix</AddonLabel>,
     suffixel: <AddonLabel>Suffix</AddonLabel>,

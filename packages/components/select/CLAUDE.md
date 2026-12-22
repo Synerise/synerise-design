@@ -9,7 +9,10 @@
 
 ```
 src/
- Select.tsx — main component (forwardRef, compound with .Option); composes the sub-components below
+ Select.tsx — design switch (compound with .Option): LegacySelect, or the Nucleon adapter under DSProvider design="nucleon"
+ LegacySelect.tsx — the legacy select (forwardRef); composes the sub-components below
+ NucleonSelect/ — the Nucleon adapter: NucleonSelect.tsx, NucleonSelectTags.tsx, NucleonLegacySelect.tsx (the
+  dropdownRender fallback), NucleonSelect.map.ts (MAPPING, usesCombobox, compatNotes), NucleonSelect.styles.ts, __specs__/
  Select.types.ts — SelectProps, SelectValue, SelectOption, SelectMode, SelectHandler, RawValueType, FilterOptionFn
  Select.styles.ts — styled-components (Selector = the .ds-select box, SelectWrapper, chips, dropdown, …)
  Option.tsx — declarative <Select.Option> marker (renders null) + OptionProps
@@ -33,6 +36,56 @@ src/
 > No `style/` dir and no `antd` peerDep — the component is styled purely with styled-components. The
 > old antd-era LESS (`select.mixin.less`, `.ant-select-*` overrides) was relocated to `ds-table`,
 > its only remaining consumer, and was deleted along with that package when it was retired.
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Select` renders Nucleon's `Select` or `Combobox` (`@synerise/nucleon/Select`,
+`/Combobox`, `/Tag`, `/Spinner`; their styles are imported by the module). `LegacySelect.tsx` is the legacy select,
+unchanged. ds-list-item, ds-dropdown and ds-scrollbar are not used under nucleon.
+
+- **Which root**: a plain single list is Nucleon `Select`. `mode`, `showSearch`, `allowClear`, `loading` or
+  `onPopupScroll` (set at all, even `false`) make it Nucleon `Combobox`. The choice is made once, at mount, so a flag
+  that flips never remounts the control. Filtering stays the adapter's (`useSelectOptions`: `filterOption`,
+  `optionFilterProp`, the remote `filterOption={false}` path), with Base UI's filter off.
+- **Kept DOM contract**: `div.ds-select-container` (the `ref`, `className`, the 16 px margin rule; the `ref` moves to
+  the row with `raw`); the ds-form-field frame (adapted, so Nucleon); `div.ds-select-wrapper` (`style`, `data-*` /
+  `aria-*`, `onClick`, `onKeyDown`, `onFocus` / `onBlur`); the trigger `div.ds-select` with the `Selector` static
+  class and `ds-select-multiple` / `-open` / `-disabled` / `error`; `span.ds-select-selection-item` (single value) or
+  `span.ds-select-selection-placeholder`; tags `ds-select-selection-list` > `ds-select-selection-item` >
+  `ds-select-selection-item-label`, their ✕ `ds-select-selection-item-remove`, the `+N` tag
+  `ds-select-selection-overflow` (`data-testid="select-tag-overflow"`); the popup `ds-select-dropdown` (plus
+  `dropdownClassName` / `popupClassName`) with the `[role=listbox]` inside; rows `ds-select-item-option`
+  (`-selected`), `data-testid="select-option"`, the option's `title`, `style`, `data-*` / `aria-*`; the clear button
+  `ds-select-clear` / `select-clear`; the search input `ds-select-search`. `ds-select-item-option-active` is gone (Base
+  UI marks the highlighted row `data-highlighted`). `Select.styles.ts` is unchanged, so `SelectStyles` and deep
+  imports keep resolving. No `checkDesignContract`: legacy puts `style` and `data-testid` on the wrapper row, not on
+  the root the `ref` reaches; the spec checks the contract by hand.
+- **Mapping** (`MAPPING` in `NucleonSelect.map.ts` is the full table): `value` / `defaultValue` / `onChange(value,
+  option(s))` / `onSelect` / `onDeselect` as before; the row shows `children ?? label ?? value`, the trigger the
+  `optionLabelProp` field, else `label`. `showSearch` / `searchValue` / `onSearch` → the search row at the top of the
+  popup (`query` / `onQueryChange`); `mode="multiple"` / `"tags"` → `isMultiple` with tags the adapter renders as
+  Nucleon `Tag` (first `maxTagCount`, a `+N` tag or `maxTagPlaceholder`, labels cut to `maxTagTextLength`); `tags`
+  offers the query as a create row, and a `tokenSeparators` character in the query adds the parts. `allowClear` →
+  `hasClearButton`, `clearTooltip` → `clearLabel` (its name and tooltip); clearing calls `onChange(undefined | [])`
+  then `onClear`. `loading` → a Spinner in `ComboboxStatus` instead of the rows; `notFoundContent` (default "No data")
+  → `ComboboxEmpty`, or for a plain Select an empty row styled as Combobox's. `onPopupScroll` → the list's `onScroll`.
+  `disabled` / `readOnly` / `error` (`errorText`) → `isDisabled` / `isReadOnly` (shows the value, does not open) /
+  `isInvalid`. `open` / `defaultOpen` / `onDropdownVisibleChange` → `isOpen` / `isDefaultOpen` / `onOpenChange`.
+  `placement` → side / align and `getPopupContainer` / `dropdownStyle.zIndex` → the portal container, through ds-core's
+  `toNucleonPosition` and `useLayerContainer`; the rest of `dropdownStyle` on the popup; a numeric
+  `dropdownMatchSelectWidth` fixes its width (otherwise it is at least the trigger wide); `listHeight` caps the list.
+  `prefixel` → the trigger's leading addon; `suffixel` and `suffixIcon` render after the trigger in the row. `id`,
+  `tabIndex`, `selectorStyle` → the trigger; `autoFocus` focuses it. Focus and key events from the portalled popup
+  bubble to the row through React, so moving between the trigger and the popup is not a blur; `onInputKeyDown` fires
+  for the search input.
+- **Dropped** with a `[nucleon-compat]` warning: `grey`, `showArrow={false}`, `clearIcon`, `size="large"` (renders md),
+  `maxTagCount="responsive"` (every tag shows), `maxLength`, `listItemHeight` (the list is not windowed), `suffixIcon`
+  replacing the chevron, a `placement` Nucleon cannot place.
+- **Legacy fallback**: a Select with `dropdownRender` renders the legacy select in ds-core's `LegacyDesignScope`
+  (Nucleon lists take only their own rows). What the caller renders around the list, and its label, tooltip,
+  description, errorText, prefixel, suffixel, placeholder, notFoundContent, icons and maxTagPlaceholder go back to the
+  outer design through `withOuterDesign`; the list it wraps stays legacy. Option labels are passed as they are, so the
+  option objects the callbacks get are the caller's own.
 
 ## Public exports
 
@@ -148,6 +201,8 @@ Class hooks are `ds-select-*` (`.ds-select`, `.ds-select-selection-item`, `.ds-s
 - `@synerise/ds-icon` — `AngleDownS` (arrow), `Close3M` (clear), `CloseS` (chip remove).
 - `@synerise/ds-tooltip` — wraps the clear control for `clearTooltip`.
 - `@synerise/ds-utils` — default `getPopupContainer`.
+- `@synerise/nucleon` — `Select`, `Combobox`, `Tag`, `Spinner`, for the Nucleon adapter; `@synerise/ds-core` (peer) gives
+  it `useDesign`, `LegacyDesignScope`, `withOuterDesign`, `designCompatWarning`, `toNucleonPosition` and `useLayerContainer`.
 - `react-window` — `VariableSizeList`, the windowing engine behind `OptionList` (already a DS-wide
   dependency: `dropdown`, `context-selector`, `item-picker`, `table-new`, …).
 - `@synerise/ds-core` — theme tokens (peerDep). **No `antd` peerDep** — the component imports zero
