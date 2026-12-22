@@ -10,14 +10,16 @@ import {
   NUMBER_CONTROL,
   REACT_NODE_AS_STRING,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   component: Prompt,
   title: 'Components/Confirmation/Prompt',
   parameters: {
     layout: 'padded',
+    ...NO_SNAPSHOT,
   },
-  tags: ['new'],
+  tags: ['new', 'nucleon-adapted'],
   args: {
     type: 'informative',
     title: 'Campaign name',

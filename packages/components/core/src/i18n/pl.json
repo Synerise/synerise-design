@@ -350,6 +350,9 @@
     "CARD-SELECT": {
       "INFO": "Więcej informacji"
     },
+    "CONFIRMATION": {
+      "BACK": "Wstecz"
+    },
     "FORMAT-PICKER": {
       "FORMAT": "Format",
       "NUMERIC": "Numeryczny",

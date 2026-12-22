@@ -419,6 +419,9 @@
     "CARD-SELECT": {
       "INFO": "Más información"
     },
+    "CONFIRMATION": {
+      "BACK": "Atrás"
+    },
     "FORMAT-PICKER": {
       "HEADER": "Formato numérico",
       "FORMAT": "Formato",

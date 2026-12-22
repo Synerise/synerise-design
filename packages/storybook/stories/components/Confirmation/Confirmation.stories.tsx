@@ -13,6 +13,7 @@ import {
   NUMBER_CONTROL,
   REACT_NODE_AS_STRING,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import {
   BATCH_ITEMS,
   COLUMNS,
@@ -26,8 +27,9 @@ export default {
   title: 'Components/Confirmation/Confirmation',
   parameters: {
     layout: 'padded',
+    ...NO_SNAPSHOT,
   },
-  tags: ['new'],
+  tags: ['new', 'nucleon-adapted'],
   args: {
     type: 'negative',
     description: 'Please confirm',
