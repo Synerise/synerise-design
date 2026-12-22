@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
 
-import Button from '@synerise/ds-button';
+import Button, { ButtonToggle } from '@synerise/ds-button';
 import ButtonGroup, { ButtonDivider } from '@synerise/ds-button-group';
 import { theme } from '@synerise/ds-core';
 import Dropdown from '@synerise/ds-dropdown';
@@ -16,13 +16,14 @@ import {
   STRING_CONTROL,
   STYLE_ARG_CONTROL,
 } from '../../utils';
-import { NO_SNAPSHOT } from '../../utils/chromatic';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 import { BUTTON_TYPES, ButtonTypeWrapper } from './Button.constants';
 import { IconLeft, IconSolo, Simple } from './Button.stories';
 
 const meta: Meta<typeof ButtonGroup> = {
   title: 'Components/Button/ButtonGroup',
   component: ButtonGroup,
+  tags: ['nucleon-adapted'],
   decorators: [fixedWrapper588],
   parameters: {
     tags: ['autodocs'],
@@ -383,4 +384,83 @@ export const DropdownTriggers: StoryObj<typeof ButtonGroup> = {
     fullWidth: false,
     buttonsPosition: 'center',
   },
+};
+
+const ToggleRow = ({ type }: { type: 'solid' | 'ghost' }) => {
+  const [selected, setSelected] = useState('Day');
+  return (
+    <ButtonGroup>
+      {['Day', 'Week', 'Month'].map((label) => (
+        <ButtonToggle
+          key={label}
+          type={type}
+          activated={selected === label}
+          onClick={() => setSelected(label)}
+        >
+          {label}
+        </ButtonToggle>
+      ))}
+    </ButtonGroup>
+  );
+};
+
+const MATRIX_ROWS: Record<string, React.ReactNode> = {
+  'actions, centre (default)': (
+    <ButtonGroup>
+      <Button>Cancel</Button>
+      <Button type="primary">Save</Button>
+    </ButtonGroup>
+  ),
+  'actions, left, small': (
+    <ButtonGroup buttonsPosition="left" size="small">
+      <Button>Cancel</Button>
+      <Button type="primary">Save</Button>
+    </ButtonGroup>
+  ),
+  'actions, right, large': (
+    <ButtonGroup buttonsPosition="right" size="large">
+      <Button>Cancel</Button>
+      <Button type="primary">Save</Button>
+    </ButtonGroup>
+  ),
+  'actions, full width': (
+    <ButtonGroup fullWidth>
+      <Button>Cancel</Button>
+      <Button type="primary">Save</Button>
+    </ButtonGroup>
+  ),
+  'title and description': (
+    <ButtonGroup title="Title" description="Description" buttonsPosition="left">
+      <Button>Cancel</Button>
+      <Button type="primary">Save</Button>
+    </ButtonGroup>
+  ),
+  'with divider': (
+    <ButtonGroup compact={false}>
+      <Button mode="single-icon">
+        <Icon component={<DragHandleM />} />
+      </Button>
+      <ButtonDivider />
+      <Button mode="single-icon">
+        <Icon component={<AngleDownS />} />
+      </Button>
+    </ButtonGroup>
+  ),
+  'solid toggles': <ToggleRow type="solid" />,
+  'ghost toggles': <ToggleRow type="ghost" />,
+};
+
+/** Every ButtonGroup layout, in both designs. */
+export const ButtonGroupMatrix: StoryObj<typeof ButtonGroup> = {
+  parameters: { ...NUCLEON_MODE },
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      {Object.entries(MATRIX_ROWS).map(([title, row]) => (
+        <div key={title} style={{ display: 'grid', gap: 8 }}>
+          <span>{title}</span>
+          {row}
+        </div>
+      ))}
+    </div>
+  ),
 };

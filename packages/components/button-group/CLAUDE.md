@@ -6,14 +6,37 @@
 
 ```
 src/
-  ButtonGroup.tsx           — main component
+  ButtonGroup.tsx           — design switch: LegacyButtonGroup, or NucleonButtonGroup under DSProvider design="nucleon"
+  LegacyButtonGroup.tsx     — the legacy group, unchanged
   ButtonGroup.types.ts      — ButtonGroupProps
-  ButtonGroup.styles.ts     — Container, Title, Description styled components
+  ButtonGroup.styles.ts     — Container, Title, Description styled components (legacy)
+  NucleonButtonGroup/       — the Nucleon adapter: NucleonButtonGroup.tsx, .map.ts (MAPPING and helpers),
+                              .styles.ts, __specs__/
   ButtonDivider/
-    ButtonDivider.tsx        — zero-props vertical divider between buttons
+    ButtonDivider.tsx        — design switch: LegacyButtonDivider, or a vertical Nucleon Separator
+    LegacyButtonDivider.tsx  — zero-props vertical divider between buttons
     ButtonDivider.styles.tsx — styled ds-divider
   index.ts                  — public exports
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `ButtonGroup` renders Nucleon: a group made only of `ButtonToggle`s becomes a
+`ToggleGroup`, any other group an `Actions` cluster. Decisions: the batch-8 decision page, rows `button-group-*`;
+`MAPPING` in `NucleonButtonGroup.map.ts` is the full table.
+
+- **Tree**: the wrapper `div.ds-button-group` (`className`, `style`; a flex column) holds the optional title (Nucleon
+  `Text`, sm medium, as an `h4`), the row and the optional description (Nucleon `Description`). The row carries the
+  legacy hooks `ds-button-group-inner`, `ant-btn-group` and `ds-button-group-{sm|lg}`.
+- **ButtonToggles only** (fragments looked through) → `ToggleGroup`, `segment` when any toggle is solid, `ghost` when all
+  are ghost. It is `isMultiple` and controlled: each toggle gets its index as `value`, the pressed values follow each
+  toggle's `activated`, and a click still runs the toggle's own `onClick`, so the caller keeps the state as before.
+  `buttonsPosition` places the group in the row (it keeps its own width), `fullWidth` stretches it and its cells.
+- **Anything else** → `Actions`: Nucleon's 8 px gap (4 px with small buttons), `buttonsPosition` left → `start`, right →
+  `end`, center (the default) is an adapter style; `fullWidth` stretches the row and its buttons.
+- `size` is passed to every child, as legacy. `compact` (attached buttons) has no counterpart: the buttons sit apart
+  with the Nucleon gap. `splitMode`, `error` and the CSS-only `disabled` warn once and are dropped.
+- `ButtonDivider` → a vertical Nucleon `Separator` (`ds-button-divider`).
 
 ## Public exports
 
@@ -53,7 +76,9 @@ Zero-props vertical divider. Renders a styled `ds-divider` with `type="vertical"
 ## Key dependencies
 
 - `@synerise/ds-button` — expected child component
-- `@synerise/ds-divider` — base for `ButtonDivider`
+- `@synerise/ds-divider` — base for the legacy `ButtonDivider`
+- `@synerise/nucleon` — `ToggleGroup`, `Actions`, `Text`, `Description`, `Separator` for the Nucleon adapter
+- `@synerise/ds-core` (peer) — `useDesign`, `designCompatWarning`
 
 ## Implementation notes
 
