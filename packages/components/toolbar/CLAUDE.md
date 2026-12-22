@@ -6,24 +6,44 @@
 
 ```
 src/
- Toolbar.tsx — root container (flex row, 8px gap)
+ Toolbar.tsx — root container (flex row, 8px gap), the same in both designs
  Toolbar.types.ts — all prop types for Toolbar, ToolbarGroup, ToolbarButton, ToolbarLabel, ToolbarDivider
- Toolbar.styles.ts — styled-components for all sub-components
+ Toolbar.styles.ts — styled-components for the root and the legacy parts
  components/
  index.ts — re-exports all sub-components
  ToolbarButton/
  ToolbarButton.tsx — button with optional Badge and Tooltip wrapping
  ToolbarDivider/
- ToolbarDivider.tsx — vertical separator line
+ ToolbarDivider.tsx — design switch; LegacyToolbarDivider.tsx — vertical separator line
  ToolbarGroup/
- ToolbarGroup.tsx — card-like group with white background and shadow
+ ToolbarGroup.tsx — design switch; LegacyToolbarGroup.tsx — card-like group with white background and shadow
  ToolbarLabel/
- ToolbarLabel.tsx — centred text label (e.g. zoom percentage)
+ ToolbarLabel.tsx — design switch; LegacyToolbarLabel.tsx — centred text label (e.g. zoom percentage)
+ NucleonToolbar/ — the Nucleon adapters: NucleonToolbarGroup, NucleonToolbarLabel, NucleonToolbarDivider,
+ NucleonToolbar.map.ts (MAPPING), __specs__/NucleonToolbar.spec.tsx
  __specs__/
  Toolbar.spec.tsx
  ToolbarButton.spec.tsx
  ToolbarGroup.spec.tsx
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` the parts that have a look of their own render Nucleon's floating bar
+(`@synerise/nucleon/FloatingBar`); `MAPPING` in `NucleonToolbar/NucleonToolbar.map.ts` lists every row, and the
+decisions are on the batch-8 decision page.
+
+- **`Toolbar`** stays the legacy flex row (8 px gap) in both designs: it has no look, and Nucleon's `Toolbar` is a
+  48 px full-width band, which would move every canvas toolbar.
+- **`ToolbarGroup`** → `FloatingBar`: the popover-material bar with `role="toolbar"`, one Tab stop and the arrow
+  keys, Home and End between its tools. The root carries `ds-toolbar-group` and takes `className`, `style`, HTML
+  attributes (`aria-label` names the toolbar) and the ref, so a `styled(ToolbarGroup)` override still positions it.
+  `isCompact` has no effect: the bar's 2 px gap is its only spacing.
+- **`ToolbarLabel`** → `FloatingBarText` (a `span.ds-toolbar-label`), **`ToolbarDivider`** → `Separator`
+  `orientation="vertical"` (`div.ds-toolbar-divider`); as a direct child of the group the bar draws it 16 px tall.
+- **`ToolbarButton`** is unchanged: a ghost `ds-button`, with `ds-badge` and `ds-tooltip` around it, each following
+  its own adapter.
+- Only the Nucleon adapters take a ref; the legacy parts take none.
 
 ## Public exports
 
@@ -70,7 +90,7 @@ Extends `ButtonProps` from `@synerise/ds-button` with `type` overridden.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | children | `ReactNode` | — | Label text (e.g. `"100%"`) |
-| ..htmlAttributes | `HTMLAttributes<HTMLDivElement>` | — | Spread onto the root `<div>` |
+| ..htmlAttributes | `HTMLAttributes<HTMLDivElement>` | — | Spread onto the root (a `<span>` under Nucleon) |
 
 ### `ToolbarDivider`
 
@@ -140,9 +160,10 @@ import Icon, { StepBackM, StepForwardM, AddM, RemoveM } from '@synerise/ds-icon'
 - `@synerise/ds-badge` — conditionally wraps `ToolbarButton` when `badgeProps` is provided.
 - `@synerise/ds-tooltip` — conditionally wraps `ToolbarButton` (or the Badge-wrapped button) when `tooltipProps` is provided.
 - `@synerise/ds-utils` — provides `WithHTMLAttributes` helper type.
+- `@synerise/nucleon` — `FloatingBar`, `FloatingBarText` and `Separator` under `design="nucleon"`.
 
 ## Implementation notes
 
-- `ToolbarButton` internally always passes `type="ghost"` to the underlying `<Button>`. The `type` prop on `ToolbarButtonProps` is typed as the three ghost variants but the component does not forward it to `<Button>` — the actual `type` prop passed to `Button` is hardcoded to `"ghost"`. If a different ghost variant is needed, the caller must handle it via another mechanism.
+- `ToolbarButton` passes `type="ghost"` to the underlying `<Button>` before spreading its props, so a `type` the caller sets (`ghost-primary`, `custom-color-ghost`) wins.
 - Wrapping order when both `badgeProps` and `tooltipProps` are set: `Tooltip > Badge > Button`.
-- Tests use Jest (not Vitest) — `jest.config.js` is present at the package root.
+- Uses Vitest for testing.
