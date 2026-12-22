@@ -43,7 +43,7 @@ type DataType = {
 export default {
   title: 'Components/Dropdown/CustomContentExamples',
   component: Dropdown,
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
   },

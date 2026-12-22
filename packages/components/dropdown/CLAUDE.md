@@ -1,16 +1,20 @@
 # Dropdown (`@synerise/ds-dropdown`)
 
-> Floating dropdown built on `@synerise/ds-popover` (floating-ui) — supports click/hover triggers, custom overlay content, built-in search+list via `DropdownMenu`, and optional footer.
+> Floating dropdown built on `@synerise/ds-popover` (floating-ui) — supports click/hover triggers, custom overlay content, built-in search+list via `DropdownMenu`, and optional footer. Under `DSProvider design="nucleon"` it renders Nucleon's `Popup` and `DropdownMenu` (see *Nucleon adapter*).
 
 ## Package structure
 
 ```
 src/
-  Dropdown.tsx                    — main component + sub-component registry
+  Dropdown.tsx                    — main component: useDesign() switch (LegacyDropdown / NucleonDropdown) + sub-component registry
+  LegacyDropdown.tsx              — the legacy ds-popover dropdown, unchanged
   Dropdown.types.ts               — DropdownProps, DropdownSharedProps, DropdownSize, DropdownPlacement
   Dropdown.styles.ts              — Wrapper styled-component
   Dropdown.const.ts               — PLACEMENT_MAP, size constants, popover configs
   index.ts                        — public exports
+  NucleonDropdown/                — the Nucleon adapter: NucleonDropdown.tsx (Dropdown → Popup), NucleonDropdownMenu.tsx
+                                    (DropdownMenu → Nucleon DropdownMenu, legacy fallback), WrapperTrigger.tsx,
+                                    NucleonDropdown.map.ts (MAPPING, pure mappers), NucleonDropdown.styles.ts
   hooks/
     useDropdownVisibility.ts      — controlled/uncontrolled open state
     useDefaultTexts.tsx           — i18n fallback texts for DropdownMenu
@@ -20,7 +24,8 @@ src/
     isSplitFooter.ts              — type guard for split footer shape
   components/
     DropdownPopover/              — floating-ui Popover wrapper + keyboard navigation context
-    DropdownMenu/                 — searchable list dropdown (data-driven)
+    DropdownMenu/                 — searchable list dropdown (data-driven): DropdownMenu.tsx design switch,
+                                    LegacyDropdownMenu.tsx the legacy menu, unchanged
     DropdownMenuList/             — virtualisable list renderer with empty state
     DropdownOverlay/              — forwardRef overlay wrapper with size management
     DropdownFooter/               — footer with optional left/right split
@@ -28,6 +33,57 @@ src/
     BackAction/                   — back-navigation row with left arrow
     BottomAction/                 — bottom call-to-action row
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Dropdown` renders Nucleon's `Popup` (`@synerise/nucleon/Popup`, `kind="menu"`) and
+`DropdownMenu` renders Nucleon's `DropdownMenu`. A Base UI Menu would give an arbitrary overlay (forms, pickers) menu
+roles and typeahead, so only the data-driven `DropdownMenu` becomes a menu. `LegacyDropdown.tsx` and
+`components/DropdownMenu/LegacyDropdownMenu.tsx` are the legacy components, unchanged. `MAPPING` in
+`NucleonDropdown.map.ts` lists every decision with its row id.
+
+**Dropdown → Popup**
+- **Trigger**: `asChild` renders the child as the trigger; otherwise a `span` wraps it, as legacy (no role or tabindex
+  of its own: the caller's control inside is the one). `popoverTriggerProps` land on the trigger. `disabled` renders
+  the children alone.
+- **Hooks**: trigger `data-popover-trigger` and `data-testid="popover-<testId>-trigger"`; layer `data-popover-content`,
+  `data-popover-dropdown` and `data-testid="popover-<testId>-content"` (`testId` from `popoverProps`, default
+  `dropdown`). `overlayClassName`, `overlayStyle`, `overlayHTMLAttributes` and the size width go on an inner box, as on
+  legacy's overlay.
+- **open / onOpenChange / onDismiss**: controlled or not, as legacy; `onDismiss(event, reason)` on an outside press or
+  Escape. `popoverProps.initialOpen` → open at mount; `returnFocus: false` → the focus stays where it is on close.
+- **placement / offsetConfig** → `side` / `align` / offsets through `toNucleonPosition` (default `bottomLeft`).
+- **size**: `small` / `medium` / `large` / a number → a width; `match-trigger` → the trigger's width;
+  `min-match-trigger` → at least the trigger's width.
+- **Layer**: `getPopupContainer` and `popoverProps.zIndex` through `useLayerContainer`; registers as a `dropdown`
+  overlay.
+- **Rows**: the content gets `DropdownContext` and a `FloatingList`, so ds-list-item rows close the dropdown on press
+  (`hideOnItemClick`) and ↑ / ↓ / Home / End move the focus over them; ↓ on an open trigger reaches the first row.
+  `hideOnItemClick` (`true` → `[role="menuitem"]`, or a selector) closes on a press of a matching element.
+- **footer**: under a separator, in a Nucleon `SurfaceSection`; a split footer puts `left` as the note and `right` as
+  the actions.
+- **Legacy fallback**: a hover or focus trigger, or a behaviour `popoverProps` (`dismissConfig`, `closeOnFocusOut`,
+  `listNavigationConfig`, `hoverConfig`, `focusConfig`, `modal`, `hideConfig`, `stickyPlacement`, `arrowConfig`), renders
+  `LegacyDropdown` with a `[nucleon-compat]` warning. It renders only ds-popover (legacy in both designs) and styled
+  boxes, so it needs no `LegacyDesignScope`: the overlay keeps the outer design. `flipConfig`, `shiftConfig`,
+  `transitionDuration`, `getTransitionConfig` and `autoUpdate` are dropped with a warning.
+- Sub-components (`Wrapper`, `MenuWrapper`, `SearchInput`, `BottomAction`, `BackAction`, `TextTrigger`) are unchanged.
+
+**DropdownMenu → Nucleon DropdownMenu**
+- **Items**: `text` / `children` → label, `prefixel` → leading, `suffixel` → trailing (a renderer is read at rest),
+  `description`, `disabled`, `type: 'danger'` → destructive, `checked` → a check at the end, `type: 'divider'` → a
+  separator, `type: 'header'` → a group label over the rows up to the next header or divider, `subMenu` → a submenu.
+  `className` and `data-testid` reach the row.
+- **onClick** gets the legacy `{ key, item, domEvent }` (`key` is the item's `key`; `item` without its functions).
+  `hideOnItemClick={false}` keeps the menu open.
+- **copyable / copyValue**: the row copies on press and shows `copiedLabel`, then runs `onClick` and closes after
+  legacy's delay (`delayClickEvent`, default 700 ms).
+- `selected`, `ordered`, `size`, `noHover`, `indentLevel`, `featured`, `prefixVisibilityTrigger`,
+  `suffixVisibilityTrigger`, `selectableParent`, `direction` and `maxVisibleItems` are dropped with a warning.
+- An empty `dataSource` or `disabled` renders the trigger alone.
+- **Legacy fallback**: `withSearch`, `virtualised`, `footer`, an item's `renderHoverTooltip`, a trigger other than
+  click or a behaviour `popoverProps` render `LegacyDropdownMenu` inside `LegacyDesignScope` (a `[nucleon-compat]`
+  warning). The caller's trigger, item addons and footer keep the outer design.
 
 ## Public exports
 

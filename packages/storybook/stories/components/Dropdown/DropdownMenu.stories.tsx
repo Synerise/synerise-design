@@ -21,6 +21,7 @@ import {
   overflowTestWrapper,
   REACT_NODE_NO_CONTROL,
 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 import { PLACEMENTS } from './Dropdown.data';
 import {
   BottomLeftWrapper,
@@ -39,7 +40,7 @@ type StoryType = DropdownMenuProps<DropdownMenuListItemProps>;
 export default {
   title: 'Components/Dropdown/DropdownMenu',
   component: DropdownMenu,
-  tags: [],
+  tags: ['nucleon-adapted'],
   parameters: {
     layout: 'padded',
   },
@@ -83,6 +84,8 @@ export default {
 } as Meta<StoryType>;
 
 export const Simple: StoryObj<StoryType> = {
+  // Shown open in DropdownMatrix.
+  parameters: { ...NO_SNAPSHOT },
   decorators: [centeredPaddedWrapper, overflowTestWrapper],
   args: {
     asChild: true,
