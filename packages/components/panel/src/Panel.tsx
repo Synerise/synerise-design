@@ -1,40 +1,17 @@
 import React, { forwardRef } from 'react';
 
-import { FormFieldLabel } from '@synerise/ds-form-field';
+import { useDesign } from '@synerise/ds-core';
 
-import { DEFAULT_PADDING, DEFAULT_RADIUS } from './Panel.const';
-import * as S from './Panel.styles';
+import LegacyPanel from './LegacyPanel';
+import NucleonPanel from './NucleonPanel/NucleonPanel';
 import type { PanelProps } from './Panel.types';
 
-const Panel = forwardRef<HTMLDivElement, PanelProps>(
-  (
-    {
-      children,
-      radius = DEFAULT_RADIUS,
-      label,
-      tooltip,
-      tooltipConfig,
-      className,
-      style,
-      ...props
-    },
-    ref,
-  ) => {
-    return (
-      <S.PanelContainer ref={ref} className={className} style={style}>
-        {label && (
-          <FormFieldLabel
-            label={label}
-            tooltip={tooltip}
-            tooltipConfig={tooltipConfig}
-          />
-        )}
-        <S.PanelWrapper p={DEFAULT_PADDING} $radius={radius} {...props}>
-          {children}
-        </S.PanelWrapper>
-      </S.PanelContainer>
-    );
-  },
+const Panel = forwardRef<HTMLDivElement, PanelProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonPanel ref={ref} {...props} />
+  ) : (
+    <LegacyPanel ref={ref} {...props} />
+  ),
 );
 
 export default Panel;
