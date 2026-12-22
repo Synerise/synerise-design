@@ -46,6 +46,7 @@
     "@synerise/ds-divider": "workspace:^",
     "@synerise/ds-empty-states": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
+    "@synerise/ds-input": "workspace:^",
     "@synerise/ds-list-item": "workspace:^",
     "@synerise/ds-popover": "workspace:^",
     "@synerise/ds-scrollbar": "workspace:^",

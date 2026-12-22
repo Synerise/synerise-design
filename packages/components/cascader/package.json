@@ -45,9 +45,11 @@
     "@synerise/ds-divider": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
     "@synerise/ds-list-item": "workspace:^",
+    "@synerise/ds-popover": "workspace:^",
     "@synerise/ds-scrollbar": "workspace:^",
     "@synerise/ds-search": "workspace:^",
     "@synerise/ds-search-bar": "workspace:^",
+    "@synerise/ds-tooltip": "workspace:^",
     "@synerise/ds-utils": "workspace:^"
   },
   "devDependencies": {

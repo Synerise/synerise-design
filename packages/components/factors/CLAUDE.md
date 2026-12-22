@@ -149,6 +149,7 @@ The package's `useTexts` hook (see *Custom hooks*), exported under this name.
 | `ParameterItem` | Shape of an item in the parameter list |
 | `ParameterGroup` | Shape of a parameter group |
 | `FactorValueComponentProps` | Props received by each factor-value component |
+| `ExtraPropsMapping` | Shape of `factorValueExtraProps`: extra props per factor-value input |
 | `InputProps` | **@deprecated** alias for `FactorValueComponentProps` |
 | `FactorValueType` | All possible value shapes |
 | `DynamicKeyValueType` | `{ key: ReactText; value: ReactText }` |

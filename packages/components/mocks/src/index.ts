@@ -1,3 +1,5 @@
+export type { IconProps } from '@synerise/ds-icon';
+
 export * from './ActionArea';
 export * from './AppMenu';
 export * from './Autocomplete';

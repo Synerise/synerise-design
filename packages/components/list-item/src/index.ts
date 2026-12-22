@@ -1,3 +1,7 @@
+export type { LegacyPlacement, PopoverOptions } from '@synerise/ds-popover';
+export type { TooltipProps } from '@synerise/ds-tooltip';
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export { GroupItem, HoverTooltip } from './components';
 export { HoverableSuffix } from './components/HoverableSuffix/HoverableSuffix';
 export type { HoverableSuffixProps } from './components/HoverableSuffix/HoverableSuffix.types';
@@ -11,12 +15,15 @@ export {
 export { default } from './ListItem';
 export * from './ListItem.const';
 export {
+  type AddonRenderer,
   type BasicItemProps,
+  type Copyable,
   type ItemData,
   type ItemSize,
   type ItemType,
   itemSizes,
   itemTypes,
+  type ListItemDividerProps,
   type ListItemEventHandler,
   type ListItemProps,
   type StyledListItem,

@@ -269,6 +269,10 @@ All accept `value` (the value to format) and `options` (format options). They re
 | `FormattedRelativeDateTimeFrom` | `Date \| Moment \| Dayjs` | relative options |
 | `FormattedRelativeDateTimeTo` | `Date \| Moment \| Dayjs` | relative options |
 
+Their props types are exported too: `FormattedNumberProps`, `FormattedDateProps`, `FormattedTimeProps`,
+`FormattedDateTimeProps` and `FormattedRelativeDateTimeProps` (shared by both relative components), plus
+`MomentLike` (`{ toDate(): Date }`, the Moment shape the date components accept).
+
 ### `withDataFormat`
 
 HOC for class components. Injects `UseDataFormatProps` as props. Usage: `export default withDataFormat(MyClass)`.

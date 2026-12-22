@@ -5,12 +5,12 @@ import { DATETIME } from '../constants';
 import { useDataFormat } from '../hooks';
 import type { DateToFormatOptions, MomentLike } from '../types';
 
-export type FormattedTimeProps = {
+export type FormattedDateTimeProps = {
   value: Date | MomentLike | Dayjs;
   options?: DateToFormatOptions;
 };
 
-export const FormattedDateTime: React.FC<FormattedTimeProps> = ({
+export const FormattedDateTime: React.FC<FormattedDateTimeProps> = ({
   value,
   options,
 }): JSX.Element => {

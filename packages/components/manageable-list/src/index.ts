@@ -1,3 +1,17 @@
+export type {
+  BaseButtonProps,
+  ButtonMode,
+  ButtonType,
+  CheckboxButtonProps,
+  CreatorProps,
+  ExpanderProps,
+  StarButtonProps,
+} from '@synerise/ds-button';
+export type { BaseIconProps } from '@synerise/ds-icon';
+export type { TagProps } from '@synerise/ds-tag';
+export type { TooltipProps } from '@synerise/ds-tooltip';
+export type { DataAttributes, LiteralStringUnion } from '@synerise/ds-utils';
+
 export { default as AddItem } from './AddItem/AddItem';
 export type { AddItemProps } from './AddItem/AddItem.types';
 export { default as ContentItem } from './Item/ContentItem/ContentItem';

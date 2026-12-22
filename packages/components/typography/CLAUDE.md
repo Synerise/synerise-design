@@ -59,7 +59,8 @@ a repo-wide audit (portal-ui-bridge, portal-next, universal-list) found zero usa
 ### `Title`
 
 DS-customised heading. Renders `<h1>`–`<h6>` elements (level 7 renders as `<h6>`). Accepts standard
-heading HTML attributes (`HTMLAttributes<HTMLHeadingElement>`) plus the props below.
+heading HTML attributes (`HTMLAttributes<HTMLHeadingElement>`) plus the props below. Its props type is exported
+as `TitleProps`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -132,7 +133,7 @@ Overflow-detection wrapper that conditionally shows a tooltip when text is trunc
 
 ### `EllipsisProps`
 
-Type exported from `Ellipsis.tsx` (re-exported via `export * from './Text'`).
+Type declared in `Ellipsis.tsx`, exported from the package root.
 
 ### `Description`
 

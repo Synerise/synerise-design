@@ -6,6 +6,7 @@ export {
   type ArrayValueElement,
   type DefinedFactorTypes,
   type DynamicKeyValueType,
+  type ExtraPropsMapping,
   type FactorsProps,
   type FactorsTexts,
   type FactorType,

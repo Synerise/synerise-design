@@ -9,7 +9,13 @@ import * as ExpanderStyles from './Expander/Expander.styles';
 import StarButton from './Star/Star';
 import * as StarStyles from './Star/Star.styles';
 
-export type { ButtonProps, ButtonType, StyledButton } from './Button.types';
+export type { BaseButtonProps } from './BaseButton.types';
+export type {
+  ButtonMode,
+  ButtonProps,
+  ButtonType,
+  StyledButton,
+} from './Button.types';
 export { default as ButtonToggle } from './ButtonToggle/ButtonToggle';
 export type { ButtonToggleProps } from './ButtonToggle/ButtonToggle.types';
 export type { CheckboxButtonProps } from './Checkbox/Checkbox.types';
@@ -38,3 +44,6 @@ const staticComponents = {
 };
 
 export default Object.assign(Button, staticComponents);
+export type { TagProps } from '@synerise/ds-tag';
+export type { TooltipProps } from '@synerise/ds-tooltip';
+export type { LiteralStringUnion } from '@synerise/ds-utils';
