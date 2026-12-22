@@ -9,7 +9,7 @@ import StoriesMeta, { Deletable } from './ImageThumbnail.stories';
 export default {
   ...StoriesMeta,
   title: 'Components/Image/Thumbnail/Tests',
-  tags: ['visualtests'],
+  tags: ['visualtests', 'nucleon-adapted'],
 } as Meta<ThumbnailProps>;
 
 type Story = StoryObj<ThumbnailProps>;

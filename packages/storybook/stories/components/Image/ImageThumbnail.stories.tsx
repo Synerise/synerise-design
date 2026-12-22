@@ -6,7 +6,7 @@ import styled from 'styled-components';
 import { Thumbnail, type ThumbnailProps } from '@synerise/ds-image';
 
 import { avatar2, avatar4 } from '../../constants';
-import { NO_SNAPSHOT } from '../../utils/chromatic';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 
 const DEFAULT_IMAGE = avatar4;
 const SOURCE_IMAGE = avatar2;
@@ -14,6 +14,7 @@ const BROKEN = 'https://example.com/does-not-exist.jpg';
 
 const meta: Meta<ThumbnailProps> = {
   title: 'Components/Image/Thumbnail',
+  tags: ['nucleon-adapted'],
   component: Thumbnail,
   argTypes: {
     src: { control: 'text' },
@@ -103,6 +104,11 @@ export const OpensPreview: Story = {
   args: { openZoom: true },
 };
 
+export const CustomFallback: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  args: { src: BROKEN, fallback: <span>No preview</span> },
+};
+
 const VARIANTS = {
   Default,
   AspectRatioSource,
@@ -112,6 +118,7 @@ const VARIANTS = {
   Deletable,
   Empty,
   ErrorFallback,
+  CustomFallback,
   OpensPreview,
 };
 
@@ -131,6 +138,7 @@ const MatrixCell = styled.div`
 
 /** Every variant above side by side, so they need no snapshot of their own. */
 export const Matrix: Story = {
+  parameters: { ...NUCLEON_MODE },
   // lazy images below the fold may not have loaded when the snapshot is taken
   args: { loading: 'eager' },
   render: (args) => (

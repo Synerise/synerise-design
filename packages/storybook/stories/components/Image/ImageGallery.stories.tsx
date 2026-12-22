@@ -17,6 +17,7 @@ const IMAGES = [
 
 const meta: Meta<GalleryProps> = {
   title: 'Components/Image/Gallery',
+  tags: ['nucleon-adapted'],
   component: Gallery,
   argTypes: {
     aspectRatio: {
