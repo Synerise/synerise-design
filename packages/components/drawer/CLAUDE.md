@@ -8,7 +8,11 @@
 
 ```
 src/
-  Drawer.tsx          — functional component; attaches sub-components as static properties
+  Drawer.tsx          — design switch: LegacyDrawer, or NucleonDrawer under DSProvider design="nucleon";
+                        attaches the sub-components (each switches on the design too)
+  LegacyDrawer.tsx    — the legacy component (portal + mask + slide-in panel)
+  NucleonDrawer/      — the Nucleon adapter: NucleonDrawer.tsx, NucleonDrawerParts.tsx (the sub-components),
+                        .map.ts (MAPPING), .styles.ts, __specs__
   Drawer.types.ts     — DrawerProps (DrawerOwnProps + data-*/aria-* passthrough)
   Drawer.styles.tsx   — styled-components: overlay, mask, panel, body + sub-components
   Drawer.figma.tsx    — Figma Code Connect mapping
@@ -16,6 +20,38 @@ src/
   __specs__/
     Drawer.spec.tsx   — render/visibility/close/inline/a11y-name tests (vitest)
 ```
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"`, `Drawer` renders `NucleonDrawer`. Nucleon has no drawer component of its
+own beyond Dialog's drawer placement, so the adapter picks one of two compositions; the decisions are on the
+batch-10 decision page, and `MAPPING` in `NucleonDrawer/NucleonDrawer.map.ts` lists every row.
+
+- **Modal drawer** (`mask` on and portalled, the default) → Nucleon `Dialog` + `DialogContent
+  placement="drawer"`: 12 px from the window edges, Nucleon's scrim, focus trap, scroll lock and Escape.
+  The panel is the root: it takes the ref, `ds-drawer` and the other legacy root classes, `className`,
+  `style` and `data-*`, so a call site's `right` offset or `margin-top` moves the panel. It portals into a
+  `div.ds-drawer-host` (in `getContainer()`, else the body) that keeps `ds-drawer-open` and `data-visible`
+  for end-to-end locators. The caller's content sits in `div.ds-drawer-body`, a column that gives
+  `DrawerBody` the room left.
+  - `width`: a number is px (`DialogContent width`), a CSS length goes to `--nc-dialog-width`; the drawer
+    never exceeds the window minus its margins.
+  - `keyboard={false}` cancels the Escape close. `afterVisibleChange` fires from `onOpenChangeComplete`.
+  - `maskClosable` is dropped: Nucleon's drawer never closes on its scrim.
+  - `destroyOnClose={false}` cannot keep the content: Nucleon's drawer unmounts it on close (an explicit
+    `false` warns).
+  - Focus moves to the panel on open, as in the legacy drawer, and back to the trigger on close.
+  - `zIndex`, and a drawer opened inside another overlay, set `--nc-dialog-z-index` on the host; legacy
+    overlays opened inside stack above it (`OverlayZIndexProvider`). `closeAllOverlays()` still closes it.
+- **Drawer in place or without a mask** (`getContainer={false}` or `mask={false}`) → the legacy slide-in
+  root and box, so the call site's position and z-index still apply, with a Nucleon `Surface kind="modal"`
+  as the panel (`ds-drawer-body`) and a Nucleon `Scrim` when it has a mask. All legacy props behave as before.
+- **`placement`** other than `right` warns and opens at the right edge; Nucleon has only that drawer.
+- **Sub-components**: `DrawerHeader` → `SurfaceSection size="md"` and a `Separator` under it;
+  `DrawerHeaderBar` → the title and its buttons on one line; `DrawerHeaderBack` → 8 px before the title;
+  `DrawerBody` → the scrolling region (`ds-drawer-scroll-body`); `DrawerContent` → `SurfaceSection
+  size="md"`; `DrawerHeaderWithoutPadding` → a plain wrapper. Each takes `className`, `style`, `data-*` and
+  a ref.
 
 ## Public exports
 
@@ -129,6 +165,7 @@ Styles live in `Drawer.styles.tsx`, using `theme` tokens (no hardcoded values):
 - `@synerise/ds-utils` — `useFocusTrap` (focus trap + restore) and `PassthroughAttributes`.
 - `@synerise/ds-core` — `theme.variables` (`zindex-modal`, `zindex-dropdown`) via styled-components `theme`; colours are `var(--ds-*)` tokens.
 - `styled-components` — styling + sub-component primitives.
+- `@synerise/nucleon` — `Dialog`, `Surface`, `Separator` and `Scrim` under `design="nucleon"`.
 
 ## Implementation notes
 
