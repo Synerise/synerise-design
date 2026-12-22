@@ -1,3 +1,7 @@
+export type { PopoverOptions } from '@synerise/ds-popover';
+export type { SubtleTextAreaProps } from '@synerise/ds-subtle-form';
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export { default } from './InformationCard';
 export * from './InformationCard.types';
 export {

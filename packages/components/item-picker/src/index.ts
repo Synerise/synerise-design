@@ -1,3 +1,15 @@
+export type { DropdownSharedProps } from '@synerise/ds-dropdown';
+export type {
+  ContentAboveProps,
+  ContentBelowProps,
+  FormFieldCommonProps,
+} from '@synerise/ds-form-field';
+export type { InformationCardTooltipProps } from '@synerise/ds-information-card';
+export type { ListItemProps } from '@synerise/ds-list-item';
+export type { ScrollbarAdditionalProps } from '@synerise/ds-scrollbar';
+export type { SearchBarProps } from '@synerise/ds-search-bar';
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export { default as ItemPickerLegacy } from './components/ItemPickerLegacy/ItemPickerLegacy';
 export type { ItemPickerProps } from './components/ItemPickerLegacy/ItemPickerLegacy.types';
 export { ItemPickerList } from './components/ItemPickerList/ItemPickerList';

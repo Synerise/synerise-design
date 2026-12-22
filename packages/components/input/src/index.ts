@@ -1,7 +1,14 @@
+export type {
+  BaseLabelProps,
+  ContentAboveProps,
+  ContentBelowProps,
+  FormFieldLabelProps,
+} from '@synerise/ds-form-field';
 /**
  * @deprecated - import { FormFieldLabel } from '@synerise/ds-form-field';
  */
 export { FormFieldLabel as Label } from '@synerise/ds-form-field';
+export type { DataAttributes } from '@synerise/ds-utils';
 
 export { default as AutosizeInput } from './AutosizeInput/AutosizeInput';
 export type { AutosizeInputProps } from './AutosizeInput/AutosizeInput.types';

@@ -1,3 +1,6 @@
+export type { ListItemProps } from '@synerise/ds-list-item';
+export type { ModalProps } from '@synerise/ds-modal';
+
 export { default } from './Confirmation';
 export type {
   ConfirmationProps,

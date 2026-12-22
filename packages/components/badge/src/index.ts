@@ -1,3 +1,5 @@
+export type { PassthroughAttributes } from '@synerise/ds-utils';
+
 export { default } from './Badge';
 export type {
   BadgeProps,

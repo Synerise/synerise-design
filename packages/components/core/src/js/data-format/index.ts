@@ -6,6 +6,11 @@ export {
   FormattedRelativeDateTimeTo,
   FormattedTime,
 } from './components';
+export type { FormattedDateProps } from './components/FormattedDate';
+export type { FormattedDateTimeProps } from './components/FormattedDateTime';
+export type { FormattedNumberProps } from './components/FormattedNumber';
+export type { FormattedRelativeDateTimeProps } from './components/FormattedRelativeDateTime';
+export type { FormattedTimeProps } from './components/FormattedTime';
 export * from './constants';
 export { DataFormatConfigContext, DataFormatIntlsContext } from './contexts';
 export {
@@ -34,6 +39,7 @@ export type {
   DateToFormat,
   DateToFormatOptions,
   Delimiter,
+  MomentLike,
   NamingConvention,
   NumberTargetFormat,
   NumberToFormatOptions,

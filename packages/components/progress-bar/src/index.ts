@@ -1,3 +1,5 @@
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export { default as Multivalue } from './Multivalue/Multivalue';
 export type {
   MultivalueProps,

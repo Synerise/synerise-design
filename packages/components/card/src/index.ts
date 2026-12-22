@@ -16,3 +16,4 @@ export const CardStyles = {
   CardGroup: CardGroupStyles,
   CardBadge: CardBadgeStyles,
 };
+export type { DataAttributes } from '@synerise/ds-utils';

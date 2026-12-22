@@ -1,3 +1,6 @@
+export type { BadgeStatus } from '@synerise/ds-badge';
+export type { DataAttributes } from '@synerise/ds-utils';
+
 export { default } from './Avatar';
 export type {
   AvatarProps,
