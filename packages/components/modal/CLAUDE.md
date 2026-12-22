@@ -6,7 +6,15 @@
 
 ```
 src/
-  Modal.tsx               — main component: state, portal, forwardRef
+  Modal.tsx               — the design switch (useDesign): LegacyModal, or NucleonModal under design="nucleon"
+  LegacyModal.tsx         — the legacy component: state, portal, forwardRef
+  ModalFooter.tsx         — the exported ModalFooter's design switch
+  NucleonModal/
+    NucleonModal.tsx      — the Nucleon adapter (Nucleon Dialog)
+    NucleonModalFooter.tsx — the footer buttons, and the exported ModalFooter under nucleon
+    NucleonModal.map.ts   — MAPPING (legacy API → Nucleon) and the adapter's pure helpers
+    NucleonModal.styles.ts — a blank modal's corner ×
+    __specs__/            — mapping helpers, DOM contract parity, close paths, stacking, footer
   Modal.types.ts          — ModalProps, ModalContentProps, ModalTitleProps, ModalFooterProps, ModalRef, ModalHandle
   Modal.const.ts          — SIZE_MAP (size name → pixel width)
   ShowModal.tsx            — imperative showModal() API via ds-core's setPortalContent
@@ -33,7 +41,7 @@ src/
 
 ### `Modal` (default export)
 
-`forwardRef` component. Renders `ModalContent` via `createPortal` into `getContainer() || document.body`.
+`forwardRef` component. In the legacy design it renders `ModalContent` via `createPortal` into `getContainer() || document.body`.
 
 **Props (ModalProps):**
 
@@ -96,6 +104,43 @@ Footer sub-component. Props: `Pick<ModalContentProps, 'footer' | 'prefix' | 'inf
 ### Exported types
 
 `ModalProps`, `ModalSize`, `ModalContentProps`, `ModalTitleProps`, `ModalFooterProps`, `ModalRef`, `ModalHandle`
+
+## Nucleon adapter
+
+Under `DSProvider design="nucleon"` `Modal` renders Nucleon's `Dialog` (`@synerise/nucleon/Dialog`):
+`DialogContent` with `DialogHeader` (`title`, `description`, `headerActions` and the ×), a `SurfaceSection` each for
+`headerTabProps` (ds-tabs) and `headerBottomBar`, `DialogBody` (`children`) and `DialogFooter` (the same
+ds-buttons in the same order). The full table is `MAPPING` in `NucleonModal/NucleonModal.map.ts`; the decisions
+are rows `modal-NN` of the batch-10 decision page.
+
+- **Behaviour is the legacy one.** Visibility follows `open`; ×, Escape (with `closable` and `onCancel`), a scrim
+  press (with `maskClosable`) and `closeAllOverlays` run the legacy cancel path: `onCancel`, awaited, or a
+  self-close when there is none. `afterClose` fires on every true → false. Registered with the overlay registry
+  (kind `modal`) while open.
+- **Geometry.** `small` (the default) / `medium` / `large` / `extraLarge` are a `normal` layer at 520 / 792 / 1044 /
+  1280 px (Nucleon's `width`); `fullSize` and `fullScreen` are `full`. A small modal that is `blank` or `centered`
+  is a `prompt` (Nucleon's centred placement); `centered` on a wider one warns. `maxViewportHeight` caps the
+  dialog's `max-height`; Nucleon positions it (no bottom anchoring).
+- **The ×** stays a ghost icon ds-button (`data-testid="modal-close"`, `.close-modal`, `closeButtonAriaLabel` or
+  `DS.MODAL.CLOSE`): at the end of the header actions, or in the corner of a blank modal.
+- **DOM.** The popup (`data-slot="dialog-content"`, `role="dialog"`) carries `ds-modal`, `ds-modal-dialog`
+  (`ds-modal-fullscreen`), `data-testid="ds-modal"` (or the caller's), `className`, `style`, `data-visible` and the
+  other passed props; `modal-title` is on the header, `modal-footer` on the default footer. There is no
+  `.ds-modal-mask` or `.ds-modal-wrap` (Nucleon's scrim; the body scrolls inside the dialog).
+- **Body.** `bodyStyle` and `bodyFullWidth` (padding 0) go on `DialogBody`; `bodyScrollRef` and the `ModalRef`
+  scroll handle reach its scrolling viewport.
+- **Focus.** `initialFocusRef`, else the dialog itself, as legacy.
+- **Stacking.** An explicit `zIndex`, or an enclosing modal or drawer, puts the dialog in a `useLayerContainer`
+  host (ds-core, layer `dialog`) carrying `--nc-dialog-z-index`; otherwise the design bridge's lift
+  (`zindex-modal`) applies. The resolved z-index is republished (`OverlayZIndexProvider`), so a nested modal or
+  drawer stacks above. `getContainer` is where the host, or the dialog, mounts. A nested modal is also a level of
+  Nucleon's dialog stack (its peek geometry).
+- **Dropped, warned once:** `bodyBackground="grey"` (one body fill), `disableScrollbar` (the body always scrolls in
+  a ScrollArea), an explicit `destroyOnClose={false}` (the content unmounts when closed), `centered` on a modal
+  wider than small.
+- **`ModalFooter`** under nucleon renders only its buttons in a Nucleon `Actions` row (the dialog's footer is the
+  frame); `footer={null}` renders nothing, a footer node renders as given.
+- **`showModal()`** renders the same switch, so it follows the design.
 
 ## Usage patterns
 
@@ -182,7 +227,8 @@ document.body (portal target)
 - `@synerise/ds-tabs` — optional tab bar via `headerTabProps`
 - `@synerise/ds-scrollbar` — wraps children when `maxViewportHeight` is set
 - `@synerise/ds-typography` — `Typography.Title` for the modal title
-- `@synerise/ds-core` (peer) — `setPortalContent` for `showModal`; `renderWithProvider` for tests, from its `/testing` subpath
+- `@synerise/ds-core` (peer) — `setPortalContent` for `showModal`, `useDesign` and the overlay helpers; `renderWithProvider` for tests, from its `/testing` subpath
+- `@synerise/nucleon` — `Dialog`, `Surface` and `Actions` for the Nucleon adapter
 - `styled-components` (peer) — all styling
 - `react` (peer) — `forwardRef`, `useImperativeHandle`
 - `react-dom` (peer) — `createPortal`

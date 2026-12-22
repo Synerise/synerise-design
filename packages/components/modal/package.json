@@ -44,7 +44,8 @@
     "@synerise/ds-scrollbar": "workspace:^",
     "@synerise/ds-tabs": "workspace:^",
     "@synerise/ds-typography": "workspace:^",
-    "@synerise/ds-utils": "workspace:^"
+    "@synerise/ds-utils": "workspace:^",
+    "@synerise/nucleon": "^0.9.0"
   },
   "devDependencies": {
     "@synerise/ds-dropdown": "workspace:^",
@@ -53,8 +54,8 @@
   },
   "peerDependencies": {
     "@synerise/ds-core": "*",
-    "react": ">=16.9.0 <= 18.3.1",
-    "react-dom": ">=16.9.0 <= 18.3.1",
+    "react": ">=18.3.0 <= 18.3.1",
+    "react-dom": ">=18.3.0 <= 18.3.1",
     "react-intl": ">=3.12.0 <= 6.8",
     "styled-components": "^5.3.3"
   }

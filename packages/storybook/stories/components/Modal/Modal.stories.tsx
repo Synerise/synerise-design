@@ -38,6 +38,8 @@ const NAME_COLUMN: ColumnDef<RecordRow>[] = [
 
 export default {
   title: 'Components/Modal',
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['nucleon-adapted'],
   component: Modal,
   render: (args, storyContext) => {
     const open = storyContext.viewMode === 'docs' ? false : args.open;
@@ -118,6 +120,8 @@ export const Blank: Story = {
     children: <div style={{ height: 362 }}></div>,
   },
   parameters: {
+    // Shown in ModalMatrix.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: '<Modal blank footer={null} size="small" open>\n  <div style={{ height: 362 }} />\n</Modal>',
@@ -134,6 +138,8 @@ export const withHeader: Story = {
     children: <div style={{ height: 362 }}></div>,
   },
   parameters: {
+    // Shown in ModalMatrix.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: '<Modal title="title" footer={null} size="small" open>\n  <div style={{ height: 362 }} />\n</Modal>',
@@ -160,6 +166,8 @@ export const withTabs: Story = {
     children: <Placeholder $height={400} />,
   },
   parameters: {
+    // Shown in ModalMatrix.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: '<Modal\n  title="title"\n  headerTabProps={TAB_PROPS}\n  headerBottomBar={<div>bottom bar</div>}\n  footer={null}\n  size="small"\n  open\n>\n  {/* content */}\n</Modal>',
@@ -175,6 +183,8 @@ export const Fullscreen: Story = {
     children: <Placeholder $height={1400} />,
   },
   parameters: {
+    // Shown in ModalMatrix.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: '<Modal title="title" size="fullScreen" open>\n  {/* content */}\n</Modal>',
@@ -209,6 +219,8 @@ export const withFooterPrefixAndSuffix: Story = {
     suffix: <Button>suffix</Button>,
   },
   parameters: {
+    // Shown in ModalMatrix.
+    ...NO_SNAPSHOT,
     docs: {
       source: {
         code: '<Modal\n  title="title"\n  size="small"\n  infix={<Button>infix</Button>}\n  prefix={<Button>prefix</Button>}\n  suffix={<Button>suffix</Button>}\n  onOk={handleOk}\n  onCancel={handleCancel}\n  open\n>\n  Modal content...\n</Modal>',

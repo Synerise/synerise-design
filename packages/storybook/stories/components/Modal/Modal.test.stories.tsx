@@ -10,7 +10,8 @@ import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 const meta: Meta<ModalProps> = {
   title: 'Components/Modal/Tests',
-  tags: ['visualtests'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['visualtests', 'nucleon-adapted'],
   parameters: { layout: 'centered' },
   component: Modal,
 };
@@ -18,6 +19,20 @@ const meta: Meta<ModalProps> = {
 export default meta;
 
 type Story = StoryObj<ModalProps>;
+
+type Scoped = ReturnType<typeof within>;
+
+/** Closed in either design: legacy hides the modal, Nucleon unmounts it. */
+const expectClosed = (body: Scoped) =>
+  waitFor(() => {
+    const modal = body.queryByTestId('ds-modal');
+    if (modal) {
+      expect(modal).not.toBeVisible();
+    }
+  });
+
+/** What a press beside the dialog lands on: legacy's mask wrap, or Nucleon's scrim. */
+const maskOf = (doc: Document) => doc.elementFromPoint(4, 4) as HTMLElement;
 
 // ---------------------------------------------------------------------------
 // Close via X button
@@ -48,7 +63,7 @@ export const ClosesViaXButton: Story = {
     const closeBtn = body.getByTestId('modal-close');
     await userEvent.click(closeBtn);
 
-    await waitFor(() => expect(body.getByTestId('ds-modal')).not.toBeVisible());
+    await expectClosed(body);
   },
 };
 
@@ -77,13 +92,9 @@ export const ClosesViaMaskClick: Story = {
       expect(body.getByTestId('ds-modal')).toBeInTheDocument(),
     );
 
-    // Click the scroll-wrap (the mask area) directly via the portal container
-    const scrollWrap = doc.querySelector(
-      '[data-testid="ds-modal"] > div:nth-child(2)',
-    ) as HTMLElement;
-    await userEvent.click(scrollWrap);
+    await userEvent.click(maskOf(doc));
 
-    await waitFor(() => expect(body.getByTestId('ds-modal')).not.toBeVisible());
+    await expectClosed(body);
   },
 };
 
@@ -112,10 +123,7 @@ export const MaskClickDoesNotClose: Story = {
       expect(body.getByTestId('ds-modal')).toBeInTheDocument(),
     );
 
-    const scrollWrap = doc.querySelector(
-      '[data-testid="ds-modal"] > div:nth-child(2)',
-    ) as HTMLElement;
-    await userEvent.click(scrollWrap);
+    await userEvent.click(maskOf(doc));
 
     // modal should still be present
     expect(body.getByTestId('ds-modal')).toBeInTheDocument();
@@ -148,7 +156,7 @@ export const OkButtonCallsHandler: Story = {
     const applyBtn = body.getByText('Apply');
     await userEvent.click(applyBtn);
 
-    await waitFor(() => expect(body.getByTestId('ds-modal')).not.toBeVisible());
+    await expectClosed(body);
   },
 };
 
@@ -192,7 +200,7 @@ export const AsyncOnCancelResolvesBeforeClose: Story = {
     await waitFor(() =>
       expect(body.getByTestId('resolved-marker')).toBeInTheDocument(),
     );
-    await waitFor(() => expect(body.getByTestId('ds-modal')).not.toBeVisible());
+    await expectClosed(body);
   },
 };
 
@@ -237,9 +245,10 @@ export const StacksNestedModalsAboveTheirParent: Story = {
 
     await waitFor(() => expect(scoped.getByText('Grandchild')).toBeVisible());
 
+    // A Nucleon dialog hides the page behind it, its parent dialogs included.
     const zIndexOf = (title: string) => {
       const root = scoped
-        .getByRole('dialog', { name: title })
+        .getByRole('dialog', { name: title, hidden: true })
         .closest('[data-testid="ds-modal"]') as HTMLElement;
       return Number(window.getComputedStyle(root).zIndex);
     };
@@ -276,19 +285,23 @@ export const AlignsStackedModalsOfDifferentHeights: Story = {
 
     await waitFor(() => expect(scoped.getByText('Short')).toBeVisible());
 
-    const tall = scoped.getByRole('dialog', { name: 'Tall' });
-    const short = scoped.getByRole('dialog', { name: 'Short' });
+    // A Nucleon dialog hides the page behind it, the other dialog included.
+    const tall = scoped.getByRole('dialog', { name: 'Tall', hidden: true });
+    const short = scoped.getByRole('dialog', { name: 'Short', hidden: true });
 
     expect(short.getBoundingClientRect().left).toBe(
       tall.getBoundingClientRect().left,
     );
     // The CI browser runs with --hide-scrollbars, so the offset above cannot
-    // appear there; the reserved gutter is what keeps it away elsewhere.
+    // appear there; the reserved gutter is what keeps it away elsewhere. A
+    // Nucleon dialog has no scroll wrap: its body scrolls inside it.
     for (const dialog of [tall, short]) {
-      const scrollWrap = dialog.parentElement as HTMLElement;
-      expect(window.getComputedStyle(scrollWrap).scrollbarGutter).toBe(
-        'stable',
-      );
+      const scrollWrap = dialog.closest<HTMLElement>('.ds-modal-wrap');
+      if (scrollWrap) {
+        expect(window.getComputedStyle(scrollWrap).scrollbarGutter).toBe(
+          'stable',
+        );
+      }
     }
   },
 };
