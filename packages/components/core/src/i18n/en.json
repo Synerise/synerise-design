@@ -571,6 +571,13 @@
     "TOAST": {
       "NOTIFICATIONS": "Notifications",
       "CLOSE": "Close"
+    },
+    "STEPPER": {
+      "STEPS": "Steps",
+      "STEP": "Step",
+      "DONE": "Done",
+      "WARNING": "Needs attention",
+      "INVALID": "Invalid"
     }
   }
 }
