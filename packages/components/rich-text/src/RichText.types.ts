@@ -86,7 +86,7 @@ export type RichTextFormat = 'html' | 'document' | 'markdown';
 export type RichTextAIOption = {
   key: string;
   label: ReactNode;
-  /** Rendered as the ds-button `icon` — pass e.g. `<Icon component={<AiStarM />} />`. */
+  /** Rendered as the dropdown list item's `prefixel` — pass e.g. `<Icon component={<AiStarM />} />`. */
   icon?: ReactNode;
   /**
    * Called with the current selection (or the full text when nothing is

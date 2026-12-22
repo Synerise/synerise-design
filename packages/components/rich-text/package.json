@@ -40,6 +40,7 @@
   "dependencies": {
     "@synerise/ds-button": "workspace:^",
     "@synerise/ds-copy-icon": "workspace:^",
+    "@synerise/ds-dropdown": "workspace:^",
     "@synerise/ds-form-field": "workspace:^",
     "@synerise/ds-icon": "workspace:^",
     "@synerise/ds-input": "workspace:^",

@@ -7,6 +7,10 @@ import React, {
 } from 'react';
 
 import Button from '@synerise/ds-button';
+import {
+  DropdownMenu,
+  type DropdownMenuListItemProps,
+} from '@synerise/ds-dropdown';
 import Icon, {
   AddM,
   AiStarM,
@@ -170,7 +174,6 @@ export const Toolbar = ({
   const [showBlockMenu, setShowBlockMenu] = useState(false);
   const [showTableMenu, setShowTableMenu] = useState(false);
   const [showAlignMenu, setShowAlignMenu] = useState(false);
-  const [showAiMenu, setShowAiMenu] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [morePanel, setMorePanel] = useState<MorePanel>('menu');
   const [aiLoading, setAiLoading] = useState(false);
@@ -336,6 +339,16 @@ export const Toolbar = ({
   const has = (feature: string) => features.includes(feature as never);
 
   const hasAiOptions = !!editWithAIOptions?.length;
+  const aiMenuItems: DropdownMenuListItemProps[] = (
+    editWithAIOptions ?? []
+  ).map((option) => ({
+    key: option.key,
+    text: option.label,
+    prefixel: option.icon,
+    onClick: () => {
+      void runAIAction(option.onSelect);
+    },
+  }));
 
   const closeBlockMenu = () => setShowBlockMenu(false);
 
@@ -907,11 +920,7 @@ export const Toolbar = ({
                     component={<AiStarM />}
                   />
                 }
-                onClick={
-                  hasAiOptions
-                    ? () => setShowAiMenu((prev) => !prev)
-                    : handleEditWithAI
-                }
+                {...(!hasAiOptions && { onClick: handleEditWithAI })}
               >
                 <S.AiGradientLabel>{texts.editWithAI}</S.AiGradientLabel>
               </Button>
@@ -922,35 +931,14 @@ export const Toolbar = ({
             }
 
             return (
-              <Popover
-                open={showAiMenu}
-                onOpenChange={(open) => {
-                  if (!open) {
-                    setShowAiMenu(false);
-                  }
-                }}
-                placement="bottom-end"
+              <DropdownMenu
+                dataSource={aiMenuItems}
+                placement="bottomRight"
+                trigger="click"
+                asChild
               >
-                <PopoverTrigger asChild>{aiButton}</PopoverTrigger>
-                <PopoverContent>
-                  <S.BlockMenu>
-                    {(editWithAIOptions ?? []).map((option) => (
-                      <Button
-                        key={option.key}
-                        type="ghost"
-                        mode={option.icon ? 'icon-label' : undefined}
-                        icon={option.icon}
-                        onClick={() => {
-                          setShowAiMenu(false);
-                          void runAIAction(option.onSelect);
-                        }}
-                      >
-                        {option.label}
-                      </Button>
-                    ))}
-                  </S.BlockMenu>
-                </PopoverContent>
-              </Popover>
+                {aiButton}
+              </DropdownMenu>
             );
           })()}
         </ToolbarGroup>
