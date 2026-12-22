@@ -90,6 +90,34 @@ export const RadioButtons: StoryObj<StoryProps> = {
   },
 };
 
+/** Segmented groups: the sizes, a disabled group, options, and a big full-width group. */
+export const RadioButtonVariants: StoryObj<StoryProps> = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['small', 'middle', 'large'] as const).map((size) => (
+        <Radio.Group key={size} size={size} defaultValue="a">
+          <Radio.Button value="a">Day</Radio.Button>
+          <Radio.Button value="b">Week</Radio.Button>
+          <Radio.Button value="c">Month</Radio.Button>
+        </Radio.Group>
+      ))}
+      <Radio.Group disabled defaultValue="a">
+        <Radio.Button value="a">Day</Radio.Button>
+        <Radio.Button value="b">Week</Radio.Button>
+      </Radio.Group>
+      <Radio.Group
+        optionType="button"
+        defaultValue="Day"
+        options={['Day', { label: 'Week', value: 'Week', disabled: true }]}
+      />
+      <Radio.Group fullWidth big defaultValue="b">
+        <Radio.Button value="a">Day</Radio.Button>
+        <Radio.Button value="b">Week</Radio.Button>
+      </Radio.Group>
+    </div>
+  ),
+};
+
 export const RadioWithLabelAndTooltip: StoryObj<StoryProps> = {
   render: ({ defaultValue, onChange, children, ...args }) => {
     const handleChange = (event: RadioChangeEvent) => {

@@ -1,6 +1,14 @@
-import styled, { css } from 'styled-components';
+import styled, {
+  css,
+  type DefaultTheme,
+  type StyledComponent,
+} from 'styled-components';
 
 import { RadioGroup } from '@synerise/nucleon/Radio';
+import {
+  ToggleGroup as NucleonToggleGroup,
+  Toggle,
+} from '@synerise/nucleon/Toggle';
 
 /** `fullWidth`: the options in one full-width row, equal widths, Nucleon's horizontal gap. */
 export const Group = styled(RadioGroup)<{ $isRow: boolean }>`
@@ -30,3 +38,26 @@ export const InfoTrigger = styled.span`
   display: inline-flex;
   --nc-icon-size: 16px;
 `;
+
+type FullWidth = { $fullWidth?: boolean };
+
+/** A button-style group: Nucleon's segment track; `fullWidth` stretches it and its cells. */
+// Annotated: the inferred type names Base UI's RenderProp, which the d.ts cannot reference.
+export const ToggleGroup: StyledComponent<
+  typeof NucleonToggleGroup,
+  DefaultTheme,
+  FullWidth
+> = styled(NucleonToggleGroup)<FullWidth>`
+  ${(props) =>
+    props.$fullWidth &&
+    css`
+      && {
+        width: 100%;
+      }
+    `}
+`;
+
+/** One segmented option. */
+export const RadioToggle: StyledComponent<typeof Toggle, DefaultTheme> = styled(
+  Toggle,
+)``;

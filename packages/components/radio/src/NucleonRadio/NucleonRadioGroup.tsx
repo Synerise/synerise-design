@@ -1,7 +1,6 @@
 import '@synerise/nucleon/Radio/styles';
 
 import React, {
-  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -30,17 +29,29 @@ import {
   type RadioGroupContextValue,
 } from '../RadioContext';
 import NucleonRadio from './NucleonRadio';
-import { hasButtonChild, mapGroupLayout, toRadioKey } from './NucleonRadio.map';
+import {
+  hasButtonChild,
+  hasOnlyButtonChildren,
+  mapGroupLayout,
+  toRadioKey,
+} from './NucleonRadio.map';
 import * as S from './NucleonRadio.styles';
 import NucleonRadioButton from './NucleonRadioButton';
+import NucleonRadioButtonGroup from './NucleonRadioButtonGroup';
 import {
   NucleonRadioGroupContext,
   type NucleonRadioGroupContextValue,
   type SelectRadio,
 } from './NucleonRadioContext';
+import NucleonRadioToggle from './NucleonRadioToggle';
 
 const OWNER = 'ds-radio';
-const BUTTON_TYPES = [RadioButtonSwitch, NucleonRadioButton, RadioButton];
+const BUTTON_TYPES = [
+  RadioButtonSwitch,
+  NucleonRadioButton,
+  NucleonRadioToggle,
+  RadioButton,
+];
 
 const cx = (...classes: (string | false | undefined)[]): string =>
   classes.filter(Boolean).join(' ');
@@ -210,19 +221,23 @@ const NucleonDefaultRadioGroup = ({
   );
 };
 
-const rendersButtons = ({
-  optionType,
-  children,
-}: {
-  optionType?: RadioGroupProps['optionType'];
-  children?: ReactNode;
-}) => optionType === 'button' || hasButtonChild(children, BUTTON_TYPES);
+/** Options as buttons, or children that are all `Radio.Button`s: a Nucleon toggle group. */
+const isToggleGroup = ({ optionType, options, children }: RadioGroupProps) =>
+  optionType === 'button'
+    ? Boolean(options) || hasOnlyButtonChildren(children, BUTTON_TYPES)
+    : !options && hasOnlyButtonChildren(children, BUTTON_TYPES);
+
+const rendersButtons = ({ optionType, children }: RadioGroupProps) =>
+  optionType === 'button' || hasButtonChild(children, BUTTON_TYPES);
 
 /**
- * `Radio.Group` under `design="nucleon"`: Nucleon's RadioGroup around Choice rows. A group of
- * segmented buttons stays legacy until Nucleon's toggle group lands.
+ * `Radio.Group` under `design="nucleon"`: Nucleon's RadioGroup around Choice rows, or a segment
+ * ToggleGroup for a group of buttons. A group mixing buttons with other children stays legacy.
  */
 export const NucleonRadioGroup = (props: RadioGroupProps) => {
+  if (isToggleGroup(props)) {
+    return <NucleonRadioButtonGroup {...props} />;
+  }
   if (rendersButtons(props)) {
     return (
       <LegacyDesignScope>
