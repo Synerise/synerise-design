@@ -94,8 +94,10 @@ export const BannerIcon = styled.div`
   display: flex;
   flex: 0 0 auto;
 
+  /* Under Nucleon, ds-icon wraps the svg in Nucleon's own 24 px icon span, so it is sized too. */
   & > .ds-icon,
-  & > .ds-icon > svg,
+  & > .ds-icon [data-slot='icon'],
+  & > .ds-icon svg,
   & > svg {
     width: ${ICON_SIZE_PX}px;
     height: ${ICON_SIZE_PX}px;
