@@ -27,13 +27,16 @@ import Toolbar, {
 import type { TooltipProps } from '@synerise/ds-tooltip';
 
 import { fixedWrapper800 } from '../../utils';
+import { NO_SNAPSHOT } from '../../utils/chromatic';
 
 export default {
   component: Toolbar,
   title: 'Components/Toolbar',
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   parameters: {
     layout: 'centered',
+    // ToolbarMatrix shows every story in both designs.
+    ...NO_SNAPSHOT,
   },
   decorators: [fixedWrapper800],
   args: {},

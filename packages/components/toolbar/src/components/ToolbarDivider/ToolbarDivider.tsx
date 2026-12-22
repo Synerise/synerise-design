@@ -1,8 +1,18 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 
-import * as S from '../../Toolbar.styles';
+import { useDesign } from '@synerise/ds-core';
+
+import { NucleonToolbarDivider } from '../../NucleonToolbar/NucleonToolbarDivider';
 import type { ToolbarDividerProps } from '../../Toolbar.types';
+import { LegacyToolbarDivider } from './LegacyToolbarDivider';
 
-export const ToolbarDivider = (props: ToolbarDividerProps) => {
-  return <S.ToolbarDivider {...props} />;
-};
+/** Only the Nucleon adapter takes the ref. */
+export const ToolbarDivider = forwardRef<HTMLDivElement, ToolbarDividerProps>(
+  (props, ref) =>
+    useDesign() === 'nucleon' ? (
+      <NucleonToolbarDivider {...props} ref={ref} />
+    ) : (
+      <LegacyToolbarDivider {...props} />
+    ),
+);
+ToolbarDivider.displayName = 'ToolbarDivider';

@@ -1,11 +1,18 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 
-import * as S from '../../Toolbar.styles';
+import { useDesign } from '@synerise/ds-core';
+
+import { NucleonToolbarLabel } from '../../NucleonToolbar/NucleonToolbarLabel';
 import type { ToolbarLabelProps } from '../../Toolbar.types';
+import { LegacyToolbarLabel } from './LegacyToolbarLabel';
 
-export const ToolbarLabel = ({
-  children,
-  ...htmlAttributes
-}: ToolbarLabelProps) => {
-  return <S.ToolbarLabel {...htmlAttributes}>{children}</S.ToolbarLabel>;
-};
+/** Only the Nucleon adapter takes the ref. */
+export const ToolbarLabel = forwardRef<HTMLSpanElement, ToolbarLabelProps>(
+  (props, ref) =>
+    useDesign() === 'nucleon' ? (
+      <NucleonToolbarLabel {...props} ref={ref} />
+    ) : (
+      <LegacyToolbarLabel {...props} />
+    ),
+);
+ToolbarLabel.displayName = 'ToolbarLabel';
