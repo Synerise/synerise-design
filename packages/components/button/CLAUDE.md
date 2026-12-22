@@ -12,14 +12,16 @@ src/
   Button.tsx              — design switch: LegacyButton, or NucleonButton under DSProvider design="nucleon"
   LegacyButton.tsx        — the DS button (forwardRef), adds ripple, spinner, focus ring
   BaseButton.utils.ts     — class hooks (ds-button-*, ant-btn-*) and delayed loading, shared by both designs
-  NucleonButton/          — the Nucleon adapter: NucleonButton.tsx, .map.ts (mapButtonLook, MAPPING), .styles.ts
+  NucleonButton/          — the Nucleon adapter: NucleonButton.tsx, .map.ts (mapButtonLook, MAPPING), .styles.ts,
+                            .content.tsx (shared children → Nucleon content), NucleonCreator.tsx,
+                            NucleonButtonToggle.tsx, NucleonParts.map.ts (CREATOR_MAPPING, BUTTON_TOGGLE_MAPPING)
   Button.types.tsx        — ButtonProps, ButtonMode, ButtonType, StyledButton
   Button.styles.tsx       — StyledButton styled wrapper + variant colours + DS overrides
   Button.variants.ts      — 15 colour variant definitions (primary, ghost, danger, etc.)
   index.tsx               — public exports; attaches deprecated static sub-components
-  ButtonToggle/           — two-state toggle button (activated / default)
+  ButtonToggle/           — two-state toggle button: ButtonToggle.tsx (design switch), LegacyButtonToggle.tsx
   Checkbox/               — checkbox-style icon button (controlled + uncontrolled)
-  Creator/                — "add item" dashed button with optional label (uses BaseButton)
+  Creator/                — "add item" dashed button: Creator.tsx (design switch), LegacyCreator.tsx (uses BaseButton)
   Expander/               — chevron expand/collapse icon button (uses BaseButton)
   Star/                   — star favourite toggle icon button
 ```
@@ -66,7 +68,9 @@ Under `DSProvider design="nucleon"`, `Button` renders `NucleonButton`: the legac
 - **Mapping** (`MAPPING` in `NucleonButton.map.ts` is the full table): `type` → `variant` (default stays secondary; tertiary/ghost-* → ghost, danger → destructive, success/warning/custom-color → primary); `size` small/middle/large → sm/md/lg, or icon-sm/icon/icon-lg with `mode="single-icon"`; `loading` (delay kept) → `isLoading`; `disabled` → `isDisabled`; `htmlType` → `type`; `href` → `render={<a />}`; `tooltipProps.title` → `tooltip`; `tagProps` keeps the legacy Tag (inside ds-core's `LegacyDesignScope`, since ds-tag's `Tag` now switches with the design; its `prefixel`, `suffixel` and tooltip title keep the outer design through `withOuterDesign`); legacy `<Icon component={<Glyph />} />` children (Fragments flattened) and the `icon` prop become Nucleon `<Icon glyph={Glyph} />` through ds-core's `toNucleonIcon`, and `tooltipProps` is read with `tooltipTitle`; `mode="split"` puts a vertical Separator before the last child; each run of text and other non-icon children is wrapped in `span[data-slot=button-label]` (`display: contents`), as Nucleon's Button does, so an icon gets the 8 px icon-side padding only on the edge it sits on (12 px on the text side); the Tag and the loading marker sit in a trailing `span[data-slot=button-trail]` and never move the icon off its edge; `block`, `groupVariant`, `readOnly`, `fluidMinWidth` are adapter styles.
 - **jsdom**: the icon-side padding rules wrap their `:has()` in `:where()`, as Nucleon's own Button CSS does. nwsapi unescapes the element's id inside a bare `:has()`, so a Base UI id such as `base-ui-:r1:` (any tooltip or overlay trigger) made every jsdom style check (`toBeVisible`, `getComputedStyle`) throw; inside `:where()` it skips the rule instead.
 - **Dropped** with a `[nucleon-compat]` warning: `error`, `iconColor`, `color` on custom-colour types, `tooltipProps` other than `title`, unknown `type` values. Also gone: the ripple and the `pressed` class.
-- ButtonToggle, Creator, Expander, Star and Checkbox stay legacy in both designs (recoloured by the design bridge).
+- **Creator** → Nucleon `SlotButton size="lg"` (every legacy Creator was 48 px; the plus is SlotButton's). `label` → children in `span[data-testid=ds-add-button-label]`; `block` fills the row (`ds-button-creator-block`), whose words stay centred unless `labelAlign="left"` (Nucleon's start); `status` Error → `isInvalid` (red dashes, `aria-invalid`), Upload is dropped with a warning; `disabled` → `isDisabled`. The root keeps `ds-button-creator`, the ref and rest props, and shows no tooltip from its `aria-label` (legacy showed none). `CREATOR_MAPPING` in `NucleonParts.map.ts`.
+- **ButtonToggle** → Nucleon `Toggle`, still controlled (`activated` → `isPressed`, the caller's `onClick` flips it; `aria-pressed` is new). `type="ghost"` → `variant="ghost"` (pressed: accent fill), `type="solid"` → `variant="segment"` (pressed: Nucleon's white card, not the blue primary). Content, sizes and icons as Button (`.content.tsx`, `span.ds-button-label`); root classes `ds-button`, `ds-button-{primary|secondary|ghost}` (the type legacy rendered), `mode`, the size and block hooks; `tooltipProps.title` → a ds-tooltip around it; `block`, `groupVariant`, `readOnly`, `fluidMinWidth` as Button. Under nucleon the switch forwards the ref (a Nucleon tooltip anchors to it). Dropped with a warning: `loading`, `tagProps`, `href`, `error`, `iconColor`; the 200 ms blur after a click is gone (the ring is `:focus-visible` only). `BUTTON_TOGGLE_MAPPING` in `NucleonParts.map.ts`.
+- Expander, Star and Checkbox stay legacy in both designs (recoloured by the design bridge).
 
 ## Public exports
 
@@ -185,7 +189,7 @@ Star favourite toggle. Uses `Button`.
 - **Ripple origin** — click handler computes `x/y` relative to the button element (found with `closest('.ds-button')`).
 - **`readOnly` vs `disabled`** — `readOnly` keeps the button visually enabled but prevents interaction appearance changes. `disabled` is the standard HTML attribute.
 - **`custom-color-ghost`** — has its own variant entry in `Button.variants.ts` (maps to ghost-primary base styles). Hover preserves the custom color instead of switching to blue.
-- **`ButtonToggle` blurs after pointer-up** — `setTimeout(..., 200)` removes focus after mouse use.
+- **`ButtonToggle` blurs after pointer-up** (legacy only) — `setTimeout(..., 200)` removes focus after mouse use.
 - **`Checkbox` indeterminate click** — always transitions to `checked=true`.
 - **Error state tokens** — `error` uses `--ds-buttons-error-*` (bg default/hover/pressed, border, text default/pressed). Hover is red-200 (was `palette['red-200']`).
 - **Creator tokens** — hover/pressed backgrounds use `--ds-button-creator-bg-hover` / `-bg-pressed`; upload hover text uses `--ds-button-creator-upload-text-hover`.

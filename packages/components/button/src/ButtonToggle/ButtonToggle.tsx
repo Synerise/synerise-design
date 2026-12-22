@@ -1,40 +1,24 @@
-import React, { type PointerEvent, useMemo } from 'react';
+import React, { forwardRef } from 'react';
 
-import * as S from './ButtonToggle.styles';
+import { useDesign } from '@synerise/ds-core';
+
+import NucleonButtonToggle from '../NucleonButton/NucleonButtonToggle';
 import type { ButtonToggleProps } from './ButtonToggle.types';
+import LegacyButtonToggle from './LegacyButtonToggle';
 
-const ButtonToggle = ({
-  activated,
-  type,
-  ...buttonProps
-}: ButtonToggleProps) => {
-  const mappedButtonType = useMemo(() => {
-    switch (type) {
-      case 'ghost':
-        return activated ? 'ghost' : 'ghost';
-      case 'solid':
-      default:
-        return activated ? 'primary' : 'secondary';
-    }
-  }, [activated, type]);
+/**
+ * Design switch: the legacy toggle, or Nucleon's Toggle under `design="nucleon"`. The Nucleon
+ * toggle takes the ref, so a Nucleon tooltip around it can anchor; the legacy one never took one.
+ */
+const ButtonToggle = forwardRef<HTMLButtonElement, ButtonToggleProps>(
+  (props, ref) =>
+    useDesign() === 'nucleon' ? (
+      <NucleonButtonToggle {...props} ref={ref} />
+    ) : (
+      <LegacyButtonToggle {...props} />
+    ),
+);
 
-  const handlePointerUp = (event: PointerEvent<HTMLButtonElement>) => {
-    const button = event.currentTarget;
+ButtonToggle.displayName = 'ButtonToggle';
 
-    buttonProps.onPointerUp?.(event);
-    setTimeout(() => {
-      button && button.blur();
-    }, 200);
-  };
-
-  return (
-    <S.ButtonToggle
-      {...buttonProps}
-      toggleType={type}
-      activated={activated}
-      onPointerUp={handlePointerUp}
-      type={mappedButtonType}
-    />
-  );
-};
 export default ButtonToggle;

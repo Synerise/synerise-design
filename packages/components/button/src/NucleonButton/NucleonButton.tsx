@@ -1,39 +1,27 @@
 import '@synerise/nucleon/Button/styles';
 import '@synerise/nucleon/Separator/styles';
 
-import React, {
-  Children,
-  Fragment,
-  forwardRef,
-  isValidElement,
-  type ReactNode,
-  useEffect,
-} from 'react';
+import React, { forwardRef, useEffect } from 'react';
 
 import {
   designCompatWarning,
-  isLegacyIcon,
   LegacyDesignScope,
   toNucleonIcon,
   tooltipTitle,
   withOuterDesign,
 } from '@synerise/ds-core';
 import { type TagProps, TagShape } from '@synerise/ds-tag';
-import { Icon } from '@synerise/nucleon/Icon';
-import { Separator } from '@synerise/nucleon/Separator';
 
 import { getButtonClassHooks, useDelayedLoading } from '../BaseButton.utils';
 import * as LegacyStyles from '../Button.styles';
 import { ButtonMode, type ButtonProps } from '../Button.types';
+import {
+  toNucleonContent,
+  withSplit,
+  wrapLabelRuns,
+} from './NucleonButton.content';
 import { mapButtonLook } from './NucleonButton.map';
 import * as S from './NucleonButton.styles';
-
-const flattenFragments = (children: ReactNode): ReactNode[] =>
-  Children.toArray(children).flatMap((child) =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
-      ? flattenFragments(child.props.children)
-      : [child],
-  );
 
 /** The tag stays legacy; the nodes the caller put in it keep the outer design. */
 const withOuterDesignContent = (tagProps: TagProps): TagProps => {
@@ -49,49 +37,6 @@ const withOuterDesignContent = (tagProps: TagProps): TagProps => {
       },
     }),
   } as TagProps;
-};
-
-const isBlank = (node: ReactNode): boolean =>
-  typeof node === 'string' && node.trim() === '';
-
-// toNucleonIcon gives a Nucleon Icon, or a box that already carries data-slot="icon".
-const isSlotted = (node: ReactNode): boolean =>
-  isValidElement<{ 'data-slot'?: string }>(node) &&
-  (node.type === Icon ||
-    node.type === Separator ||
-    node.props['data-slot'] === 'icon');
-
-/**
- * Wraps each run of text and other non-icon nodes in a `button-label` span, as Nucleon's own Button
- * does. A bare text node is no element, so without it an icon next to text would match both
- * `:first-child` and `:last-child` and get the icon-side padding on both sides.
- */
-const wrapLabelRuns = (nodes: ReactNode[]): ReactNode[] => {
-  const wrapped: ReactNode[] = [];
-  let run: ReactNode[] = [];
-  const closeRun = () => {
-    if (run.length > 0) {
-      wrapped.push(
-        <span key={`label-${wrapped.length}`} data-slot="button-label">
-          {run}
-        </span>,
-      );
-      run = [];
-    }
-  };
-  for (const node of nodes) {
-    if (node === null || node === undefined || typeof node === 'boolean') {
-      continue;
-    }
-    if (isSlotted(node)) {
-      closeRun();
-      wrapped.push(node);
-    } else {
-      run.push(node);
-    }
-  }
-  closeRun();
-  return wrapped;
 };
 
 const NucleonButton = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -142,18 +87,7 @@ const NucleonButton = forwardRef<HTMLButtonElement, ButtonProps>(
     }, [droppedKey]);
 
     const iconNode = toNucleonIcon(icon, 'ds-button');
-    const content = flattenFragments(children)
-      .filter((node) => !isBlank(node))
-      .map((node) =>
-        isLegacyIcon(node) ? toNucleonIcon(node, 'ds-button') : node,
-      );
-    if (mode === 'split' && content.length > 1) {
-      content.splice(
-        content.length - 1,
-        0,
-        <Separator key="split" orientation="vertical" />,
-      );
-    }
+    const content = withSplit(toNucleonContent(children), mode);
 
     const rootClassName = [
       ...getButtonClassHooks({ type, size, block, isLoading }),

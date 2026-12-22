@@ -17,7 +17,7 @@ import {
   controlFromOptionsArray,
   reactNodeAsSelect,
 } from '../../utils';
-import { NO_SNAPSHOT } from '../../utils/chromatic';
+import { NO_SNAPSHOT, NUCLEON_MODE } from '../../utils/chromatic';
 
 type Story = StoryObj<ButtonToggleProps>;
 
@@ -35,7 +35,7 @@ const meta: Meta<ButtonToggleProps> = {
       </ButtonToggle>
     );
   },
-  tags: ['autodocs'],
+  tags: ['autodocs', 'nucleon-adapted'],
   component: ButtonToggle,
   decorators: [buttonDecorator],
   parameters: {
@@ -391,6 +391,7 @@ const MatrixGrid = styled.div`
 
 /** Every mode in every state, so the single-mode stories above need no snapshot of their own. */
 export const ToggleMatrix: Story = {
+  parameters: { ...NUCLEON_MODE },
   render: () => (
     <MatrixGrid>
       {Object.keys(TOGGLE_STATES).map((state) => (

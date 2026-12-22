@@ -1,58 +1,20 @@
-import classnames from 'classnames';
-import React, { forwardRef, useCallback, useState } from 'react';
+import React, { forwardRef } from 'react';
 
-import Icon, { AddM } from '@synerise/ds-icon';
+import { useDesign } from '@synerise/ds-core';
 
-import * as S from './Creator.styles';
+import NucleonCreator from '../NucleonButton/NucleonCreator';
 import type { CreatorProps } from './Creator.types';
+import LegacyCreator from './LegacyCreator';
 
-const Creator = forwardRef<HTMLButtonElement, CreatorProps>(
-  (
-    {
-      onClick,
-      disabled,
-      label,
-      block,
-      status,
-      className,
-      labelAlign = 'center',
-      ...htmlAttributes
-    },
-    ref,
-  ) => {
-    const [pressed, setPressed] = useState(false);
-    const onPress = useCallback(() => {
-      setPressed(true);
-    }, []);
-    const onRelease = useCallback(() => {
-      setPressed(false);
-    }, []);
-    return (
-      <S.Creator
-        ref={ref}
-        block={block}
-        labelAlign={labelAlign}
-        className={classnames([className, 'ds-button-creator'])}
-        disabled={disabled}
-        onClick={onClick}
-        onMouseDown={onPress}
-        onMouseUp={onRelease}
-        onMouseLeave={onRelease}
-        withLabel={Boolean(label)}
-        pressed={pressed}
-        status={status}
-        {...htmlAttributes}
-      >
-        <>
-          <Icon component={<AddM />} />
-          {label && (
-            <S.CreatorLabel data-testid="ds-add-button-label">
-              {label}
-            </S.CreatorLabel>
-          )}
-        </>
-      </S.Creator>
-    );
-  },
+/** Design switch: the legacy Creator, or Nucleon's SlotButton under `design="nucleon"`. */
+const Creator = forwardRef<HTMLButtonElement, CreatorProps>((props, ref) =>
+  useDesign() === 'nucleon' ? (
+    <NucleonCreator {...props} ref={ref} />
+  ) : (
+    <LegacyCreator {...props} ref={ref} />
+  ),
 );
+
+Creator.displayName = 'Creator';
+
 export default Creator;

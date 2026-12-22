@@ -2,13 +2,15 @@ import styled, { css } from 'styled-components';
 
 import { toCssSize } from '@synerise/ds-utils';
 import NucleonButtonBase from '@synerise/nucleon/Button';
+import NucleonSlotButton from '@synerise/nucleon/SlotButton';
+import NucleonToggle from '@synerise/nucleon/Toggle';
 
 type AdapterStyleProps = {
   $fluidMinWidth?: string | number;
 };
 
-// `&&` outranks Nucleon's one-class `.root:where(...)` rules whichever stylesheet loads last.
-export const Button = styled(NucleonButtonBase)<AdapterStyleProps>`
+/** The adapter rules every Nucleon button-like root shares (Button, ButtonToggle). */
+const adapterRules = css<AdapterStyleProps>`
   && {
     &.ds-button-block {
       width: 100%;
@@ -53,6 +55,42 @@ export const Button = styled(NucleonButtonBase)<AdapterStyleProps>`
         )
       ) {
       padding-inline-end: var(--nucleon-space-2);
+    }
+  }
+`;
+
+// `&&` outranks Nucleon's one-class `.root:where(...)` rules whichever stylesheet loads last.
+export const Button = styled(NucleonButtonBase)<AdapterStyleProps>`
+  ${adapterRules}
+`;
+
+export const ButtonToggle = styled(NucleonToggle)<AdapterStyleProps>`
+  ${adapterRules}
+
+  /* Toggle wraps the label span in its own label run; it steps aside too, so the separator and
+     icons stay flex items of the toggle. */
+  && [data-slot='toggle-label'] {
+    display: contents;
+  }
+
+  /* A segment grows to share a toggle group's track; on its own it keeps its width, or a flex
+     column around it would stretch it to the column's height. */
+  &&:where([data-variant='segment']):not([data-slot='toggle-group'] *) {
+    flex: 0 0 auto;
+  }
+`;
+
+/**
+ * Creator's 48 px tile. `block` fills the row; a full-width row keeps its words centred unless
+ * `labelAlign="left"`, which is Nucleon's start.
+ */
+export const Creator = styled(NucleonSlotButton)`
+  && {
+    &.ds-button-creator-block {
+      width: 100%;
+    }
+    &.ds-button-creator-block[data-label-align='center'] {
+      justify-content: center;
     }
   }
 `;
