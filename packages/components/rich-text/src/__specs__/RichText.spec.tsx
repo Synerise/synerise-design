@@ -147,7 +147,7 @@ describe('RichText', () => {
   });
 
   describe('edit with AI', () => {
-    it('opens a dropdown with consumer options and applies the selected one', async () => {
+    it('opens a DS dropdown menu with consumer options and applies the selected one', async () => {
       let editorInstance: import('@tiptap/react').Editor | undefined;
       const { container } = renderWithProvider(
         <RichText
@@ -168,10 +168,39 @@ describe('RichText', () => {
       fireEvent.click(screen.getByText('Edit with AI'));
       await waitFor(() => expect(screen.getByText('Uppercase')).toBeTruthy());
       expect(screen.getByText('External action')).toBeTruthy();
+      expect(screen.getAllByTestId('ds-list-item')).toHaveLength(2);
 
       fireEvent.click(screen.getByText('Uppercase'));
       await waitFor(() =>
         expect(editorInstance?.getHTML()).toContain('HELLO'),
+      );
+    });
+
+    it('opens the options again after the dropdown was closed', async () => {
+      const { container } = renderWithProvider(
+        <RichText
+          defaultValue="<p>hello</p>"
+          editWithAIOptions={[
+            { key: 'noop', label: 'External action', onSelect: () => undefined },
+          ]}
+        />,
+      );
+      await waitFor(() =>
+        expect(container.querySelector('.ProseMirror')).toBeTruthy(),
+      );
+
+      fireEvent.click(screen.getByText('Edit with AI'));
+      await waitFor(() =>
+        expect(screen.getByText('External action')).toBeTruthy(),
+      );
+      fireEvent.click(screen.getByText('Edit with AI'));
+      await waitFor(() =>
+        expect(screen.queryByText('External action')).toBeNull(),
+      );
+      fireEvent.click(screen.getByText('Edit with AI'));
+
+      await waitFor(() =>
+        expect(screen.getByText('External action')).toBeTruthy(),
       );
     });
 
