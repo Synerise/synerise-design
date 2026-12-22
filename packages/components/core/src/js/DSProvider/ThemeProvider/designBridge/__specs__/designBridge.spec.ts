@@ -74,6 +74,12 @@ describe('getLayerCssText', () => {
       Number(NUCLEON_LAYER_Z_INDEX['--nc-popup-z-index']),
     );
   });
+
+  it('lifts toasts to the tooltip layer, above every legacy overlay of a modal', () => {
+    expect(NUCLEON_LAYER_Z_INDEX['--nc-toast-z-index']).toBe(
+      vars.variables['zindex-tooltip'],
+    );
+  });
 });
 
 describe('parseTokenReferences', () => {

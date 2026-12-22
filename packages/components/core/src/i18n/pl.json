@@ -509,6 +509,10 @@
     "ESTIMATION": {
       "MORE-INFO": "Więcej informacji",
       "SPLIT": "Podział szacunku"
+    },
+    "TOAST": {
+      "NOTIFICATIONS": "Powiadomienia",
+      "CLOSE": "Zamknij"
     }
   }
 }

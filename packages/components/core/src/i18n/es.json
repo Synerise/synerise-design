@@ -562,6 +562,10 @@
     "ESTIMATION": {
       "MORE-INFO": "Más información",
       "SPLIT": "Desglose de la estimación"
+    },
+    "TOAST": {
+      "NOTIFICATIONS": "Notificaciones",
+      "CLOSE": "Cerrar"
     }
   }
 }

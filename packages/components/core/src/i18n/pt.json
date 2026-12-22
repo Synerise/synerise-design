@@ -564,6 +564,10 @@
     "ESTIMATION": {
       "MORE-INFO": "Mais informações",
       "SPLIT": "Divisão da estimativa"
+    },
+    "TOAST": {
+      "NOTIFICATIONS": "Notificações",
+      "CLOSE": "Fechar"
     }
   }
 }

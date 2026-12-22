@@ -41,7 +41,10 @@ src/js/
  types/ — DataFormatConfig, DataFormatNotationType, etc.
  constants/ — DEFAULT_DATA_FORMAT_CONFIG, DATE_CONSTANTS_TARGET_FORMATS
  toaster/
- Toaster.tsx — thin wrapper around react-hot-toast <Toaster>
+ Toaster.tsx — design switch: react-hot-toast's <Toaster>, or NucleonToaster under design="nucleon"; claims the toasts
+ toasterClaim.ts — claimToaster, getToasterDesign: which design's toaster is mounted (for ds-toast)
+ nucleon/NucleonToaster.tsx — Nucleon's ToastProvider fed the legacy toaster options
+ nucleon/nucleonToasterOptions.ts — toNucleonToasterOptions: legacy ToasterProps → timeout, zIndex, dropped keys
  contexts/ToasterContext.ts — ToastContextType { options, setOptions }
  providers/ToasterProvider.tsx — manages ToasterProps state
  hooks/useToaster.ts — reads ToasterContext
@@ -88,7 +91,7 @@ Root provider. Must wrap the entire application. Composes `LocaleProvider` → `
 | `mode` | `'light' \| 'dark' \| 'system'` | — | Colour scheme. Sets `data-ds-theme` on `<html>` and selects the `theme.tokens` map. `'system'` follows `prefers-color-scheme`. Omit to let the app own the attribute. |
 | `design` | `'legacy' \| 'nucleon'` | `'legacy'` | Which implementation the ds-* components render. `'nucleon'` switches every adapted component to its Nucleon adapter and turns on the design bridge (see *Design flag*). Outermost provider only, like `mode` |
 | `dataFormatConfig` | `DataFormatConfig` | EU notation | Date/number format notation config |
-| `toasterProps` | `false \| Partial<ToasterProps>` | `false` | Pass `TOASTER_DEFAULTS` or a custom config to enable the toast container; `false` disables the `<Toaster>` element |
+| `toasterProps` | `false \| Partial<ToasterProps>` | `false` | Pass `TOASTER_DEFAULTS` or a custom config to enable the toast container; `false` disables the `<Toaster>` element. Under `design="nucleon"` it mounts Nucleon's toast stack instead (see *Toasts under Nucleon*) |
 | `children` | `ReactNode` | — | App content |
 
 > `toasterProps !== false` is required for `<Toaster>` to render. The `ToasterProvider` is always mounted; only the `<Toaster>` output element is conditional.
@@ -132,7 +135,9 @@ Monaco theming) that can't resolve `var()`. It is the resolved map of the active
   (`NUCLEON_LAYER_Z_INDEX` in `designBridge.utils.ts`): `--nc-popup-z-index`, `--nc-dropdown-menu-z-index`,
   `--nc-select-z-index` and `--nc-combobox-z-index` take `zindex-dropdown`, `--nc-tooltip-z-index` takes
   `zindex-tooltip`, and `--nc-dialog-z-index` takes `zindex-modal`. A Nucleon popup, menu or tooltip opened inside a
-  legacy modal then stays on top. Drop the lift once the legacy modal and drawer are gone.
+  legacy modal then stays on top. `--nc-toast-z-index` takes `zindex-tooltip` too; Nucleon's toast viewport declares
+  its own `--nc-toast-layer`, which `:root` cannot reach, so the bridge also sets
+  `[data-slot='toast-viewport'] { --nc-toast-layer: var(--nc-toast-z-index) }`. Drop the lift once the legacy modal and drawer are gone.
 - **Stroke glyphs.** Nucleon's Icon fills its glyph with `currentColor`. ds-icon glyphs drawn in strokes declare
   `fill="none"` on the SVG; the same bridge style keeps that (`[data-slot='icon'] > svg[fill='none'] { fill: none }`),
   for ds-icon's adapter and every `toNucleonIcon` slot.
@@ -147,6 +152,15 @@ Monaco theming) that can't resolve `var()`. It is the resolved map of the active
 - `nucleonColors.ts` is generated: run `node scripts/generate-nucleon-colors.mjs` after bumping `@synerise/nucleon-tokens`. `designBridge.spec.ts` fails until you do, and fails on any bridge key missing from ds-tokens or value missing from Nucleon's `variables.json`.
 - The Nucleon theme CSS is loaded by importing `@synerise/nucleon/Icon/styles` in `ThemeProvider.tsx`: a bare `tokens.css` import needs the `exports` map, which some consumers' bundlers ignore, and every styles entry carries the theme.
 - `<LegacyDesignScope>` / `<OuterDesignScope>`: `LegacyDesignScope` gives its subtree the legacy design, whatever the document design; theme, tokens, `mode` and the `<html>` attributes stay as they are, and a provider nested inside it follows it. **Every legacy-fallback path of an adapter wraps its legacy render in it**, so the ds-* components the fallback renders itself (ds-status's Tag) stay legacy too: a fallback that shows a Nucleon internal is a bug. **Consumer content keeps the outer design**: wherever a fallback renders what the caller passed in (children, a node prop, a label, later popover and modal bodies or render props), it wraps that content in `<OuterDesignScope>`, which re-provides the design in effect outside the outermost `LegacyDesignScope` (a no-op outside one). `withOuterDesign(node)` does that for a prop value and passes strings, numbers and empty values through unchanged, so the legacy code's type checks still see them; where the legacy code tells elements apart from other nodes (`isValidElement`), wrap only an element. `DesignContext` itself is not exported.
+- **Toasts under Nucleon.** With `toasterProps` set, `Toaster` renders `NucleonToaster` under `design="nucleon"`:
+  `@synerise/nucleon/Toast`'s `ToastProvider` (one stack at the bottom left, limit 4), named by `DS.TOAST.NOTIFICATIONS`
+  and `DS.TOAST.CLOSE`. From the legacy options it keeps `toastOptions.duration` (as `timeout`; `Infinity` → 0) and
+  `containerStyle.zIndex` (set as the viewport's `--nc-toast-z-index`, in place of the lift); any other option that
+  departs from `TOASTER_DEFAULTS` (position, gutter, reverseOrder, other container styles or toast options) warns once
+  (`[nucleon-compat] ds-core toasterProps …`) and is ignored. Each mounted `Toaster` claims the toasts for its design
+  in a layout effect, first mounted first; `getToasterDesign()` returns that design, or `undefined` with none, and
+  `@synerise/ds-toast` reads it on every call to send a toast to the stack that draws it. `@synerise/ds-core` and
+  `@synerise/ds-toast` must resolve one copy of `@synerise/nucleon`: its toast manager is module state.
 - `designCompatWarning(component, prop, message)` warns once per component and prop, in every build (the library build inlines `NODE_ENV`).
 - `toNucleonIcon(node, owner)` converts what a legacy package took as an icon: `<Icon component={<Glyph />} />` and a bare `<Glyph />` become `<Icon glyph={Glyph} />` (Nucleon `Icon`, styles imported). Anything else still shows, unchanged, in a `span[data-slot=icon]` sized `var(--nc-icon-size)`, with a one-time `icon` warning; a legacy Icon's `color` / `size` are dropped with an `icon color / size` warning. `owner` (e.g. `'ds-button'`) prefixes the warnings. `isLegacyIcon(node)` tells a legacy Icon apart, for adapters that convert icons among other children. `toNucleonGlyph(node)` returns the glyph component itself (or `undefined`), for Nucleon props that take a glyph, such as Message's `icon`.
 - **Overlay positioning** (`design/nucleonPosition.ts`, for the popover / tooltip / popconfirm adapters):
@@ -266,6 +280,11 @@ HOC for class components. Injects `UseDataFormatProps` as props. Usage: `export 
 ### `useToaster`
 
 `() => ToastContextType` — returns `{ options: Partial<ToasterProps>, setOptions }`. Use `setOptions` to dynamically change toast position/style after mount.
+
+### `getToasterDesign`
+
+`() => 'legacy' | 'nucleon' | undefined` — the design of the toaster that shows the toasts (the first mounted), or
+`undefined` while none is. For `@synerise/ds-toast`, which shows toasts outside React.
 
 ### `ToasterProvider`
 
@@ -482,7 +501,7 @@ different element.
 - `react-intl` — i18n; `LocaleProvider` wraps `IntlProvider`
 - `react-dom` (peer) — `createPortal` in `PortalRenderer`
 - `styled-components` — theming via `ThemeProvider`
-- `react-hot-toast` — toast notifications (`Toaster` is a thin wrapper)
+- `react-hot-toast` — toast notifications in the legacy design (`Toaster` wraps its `<Toaster>`); Nucleon's own under `design="nucleon"`
 - `dayjs`, `moment` — date value detection in `useDataFormat`
 - `@date-fns/tz` — `TZDate` + `tzOffset` for the timezone utilities. Standalone: no `date-fns` dependency and no peers, so ds-core takes no position on the consumer's `date-fns` major
 

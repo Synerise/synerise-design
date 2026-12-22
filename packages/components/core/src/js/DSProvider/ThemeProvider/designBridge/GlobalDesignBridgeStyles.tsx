@@ -18,6 +18,12 @@ export const GlobalDesignBridgeStyles = createGlobalStyle`
     ${layerCssText}
   }
 
+  /* Nucleon's toast viewport declares its own --nc-toast-layer, which a :root property cannot reach,
+     so the lift is set on the viewport itself. */
+  :root[${DESIGN_ATTRIBUTE}='nucleon'] [data-slot='toast-viewport'] {
+    --nc-toast-layer: var(--nc-toast-z-index);
+  }
+
   /* Nucleon's Icon fills its glyph with currentColor; a ds-icon glyph drawn in strokes declares
      fill="none" on its svg and would be filled in. */
   :root[${DESIGN_ATTRIBUTE}='nucleon'] [data-slot='icon'] > svg[fill='none'] {
