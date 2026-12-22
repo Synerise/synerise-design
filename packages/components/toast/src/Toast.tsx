@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
-import toast from 'react-hot-toast';
+import React, { forwardRef } from 'react';
 
-import Icon, { AngleDownS, CloseM } from '@synerise/ds-icon';
+import { getToasterDesign, useDesign } from '@synerise/ds-core';
 import { generateUuid } from '@synerise/ds-utils';
 
-import { ICONS } from './constants';
-import * as S from './Toast.styles';
+import { LegacyToast, showLegacyToast } from './LegacyToast';
+import { NucleonToast, showNucleonToast } from './NucleonToast/NucleonToast';
 import type {
   ShowToastProps,
   ToastCustomisationOptions,
@@ -13,137 +12,39 @@ import type {
   ToastType,
 } from './Toast.types';
 
-export const Toast = ({
-  type,
-  message,
-  description,
-  expander,
-  expandedContent,
-  withClose,
-  customIcon,
-  expanded,
-  onExpand,
-  onCloseClick,
-  onDismiss,
-  button,
-  toastId,
-  show = true,
-  ...htmlAttributes
-}: ToastProps) => {
-  const hasToastContent = button || description || expandedContent;
-  const toastContent = hasToastContent && (
-    <S.AlertContent
-      hasBottomMargin={Boolean(
-        button || description || (expandedContent && expanded),
-      )}
-    >
-      {description && (
-        <S.AlertDescription
-          expandedContent={!!expandedContent}
-          button={!!button}
-        >
-          {description}
-        </S.AlertDescription>
-      )}
-      {expandedContent && (
-        <S.ListWrapper description={description} visible={expanded}>
-          {expandedContent}
-        </S.ListWrapper>
-      )}
-      {button}
-    </S.AlertContent>
-  );
-
-  const iconComponentForType = useMemo(() => {
-    return ICONS[type];
-  }, [type]);
-
-  const expandContent = useCallback(() => {
-    onExpand && onExpand(!expanded);
-  }, [onExpand, expanded]);
-
-  const handleCloseClick = () => {
-    onCloseClick?.();
-    if (toastId) {
-      toast.dismiss(toastId);
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      onDismiss?.();
-    };
-  }, []);
-
-  return (
-    <S.AnimationContainer $show={show}>
-      <S.Container toastType={type} data-toastType={type} {...htmlAttributes}>
-        <S.IconWrapper>
-          {customIcon || <Icon component={iconComponentForType} />}
-        </S.IconWrapper>
-
-        <S.WrapperSectionMessage>
-          <S.AlertMessage
-            noToastContent={!hasToastContent}
-            hasClose={!!withClose}
-            hasExpander={!!expander}
-          >
-            {message}
-          </S.AlertMessage>
-
-          <S.ButtonWrapper>
-            {expander && (
-              <S.IconExpanderWrapper
-                onClick={expandContent}
-                expanded={expanded}
-              >
-                <Icon component={<AngleDownS />} size={24} />
-              </S.IconExpanderWrapper>
-            )}
-            {withClose && (
-              <S.IconCloseWrapper onClick={handleCloseClick}>
-                <Icon component={<CloseM />} />
-              </S.IconCloseWrapper>
-            )}
-          </S.ButtonWrapper>
-
-          {toastContent}
-        </S.WrapperSectionMessage>
-      </S.Container>
-    </S.AnimationContainer>
-  );
-};
-
+/**
+ * Shows a toast in the stack DSProvider mounted: Nucleon's under a Nucleon toaster, react-hot-toast's
+ * otherwise (also while no toaster is mounted, as before). Returns the toast's id.
+ */
 export const showToast = (
   type: ToastType,
   props: ShowToastProps,
   options?: ToastCustomisationOptions,
-) => {
+): string => {
   const toastId = props.toastId || `toast-${generateUuid()}`;
-  return toast.custom(
-    (t) => <Toast {...props} toastId={toastId} type={type} show={t.visible} />,
-    {
-      ...options,
-      id: toastId,
-    },
-  );
+  return getToasterDesign() === 'nucleon'
+    ? showNucleonToast(type, props, options, toastId)
+    : showLegacyToast(type, props, options, toastId);
 };
 
-Toast.success = (
-  props: ShowToastProps,
-  options?: ToastCustomisationOptions,
-) => {
-  return showToast('success', props, options);
-};
-Toast.error = (props: ShowToastProps, options?: ToastCustomisationOptions) => {
-  return showToast('negative', props, options);
-};
-Toast.info = (props: ShowToastProps, options?: ToastCustomisationOptions) => {
-  return showToast('informative', props, options);
-};
-Toast.warning = (
-  props: ShowToastProps,
-  options?: ToastCustomisationOptions,
-) => {
-  return showToast('warning', props, options);
-};
+// Only the Nucleon card takes the ref: the legacy Toast never forwarded one.
+const ToastComponent = forwardRef<HTMLDivElement, ToastProps>((props, ref) => {
+  const design = useDesign();
+  return design === 'nucleon' ? (
+    <NucleonToast {...props} ref={ref} />
+  ) : (
+    <LegacyToast {...props} />
+  );
+});
+ToastComponent.displayName = 'Toast';
+
+export const Toast = Object.assign(ToastComponent, {
+  success: (props: ShowToastProps, options?: ToastCustomisationOptions) =>
+    showToast('success', props, options),
+  error: (props: ShowToastProps, options?: ToastCustomisationOptions) =>
+    showToast('negative', props, options),
+  info: (props: ShowToastProps, options?: ToastCustomisationOptions) =>
+    showToast('informative', props, options),
+  warning: (props: ShowToastProps, options?: ToastCustomisationOptions) =>
+    showToast('warning', props, options),
+});
