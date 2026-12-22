@@ -430,7 +430,8 @@
     },
     "INPUT": {
       "SHOW-PASSWORD": "Pokaż hasło",
-      "HIDE-PASSWORD": "Ukryj hasło"
+      "HIDE-PASSWORD": "Ukryj hasło",
+      "EXPAND": "Rozwiń"
     },
     "PLACEHOLDER": {
       "CHOOSE-CONDITION": "Wybierz rodzaj warunku"

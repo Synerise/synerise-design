@@ -20,7 +20,8 @@ type Story = StoryObj<TextareaProps>;
 export default {
   component: TextArea,
   title: 'Components/InputElements/TextArea',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper300],
   render: (args) => {
     const [value, setValue] = useState(args.value);
