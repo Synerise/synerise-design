@@ -29,7 +29,8 @@ const RATIO = ['50-50', '40-60', '25-75'] as const;
 export default {
   component: Description,
   title: 'Components/Description',
-  tags: ['autodocs'],
+  // nucleon-adapted: the Nucleon interaction-test project runs these stories too.
+  tags: ['autodocs', 'nucleon-adapted'],
   decorators: [fixedWrapper400],
   render: (args) => <Description {...args} />,
   argTypes: {
@@ -55,6 +56,7 @@ export const Default: Story = {
 };
 
 export const TableRatioMatrix: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {RATIO.map((ratio) => (
@@ -70,7 +72,48 @@ export const TableRatioMatrix: Story = {
   ),
 };
 
+export const Types: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {SELECT.map((type) => (
+        <div key={type}>
+          <strong>{type}</strong>
+          <Description type={type as 'table' | 'inline' | 'corner'}>
+            <DescriptionRow label="Created:" value="12 Dec 2026" />
+            <DescriptionRow
+              label="Author:"
+              labelIcon={<Icon component={<UserM />} />}
+              value="James Giles Peterson"
+              copyValue="James Giles Peterson"
+            />
+          </Description>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** A row inside an app component, and a list of one row (no padding). */
+const AppRow = () => <DescriptionRow label="From an app row:" value="Value" />;
+
+export const WrappedAndSingleRow: Story = {
+  parameters: { ...NO_SNAPSHOT },
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Description type="table" ratio="25-75">
+        <DescriptionRow label="Direct row:" value="Value" />
+        <AppRow />
+      </Description>
+      <Description type="inline">
+        <DescriptionRow label="Single row:" value="Value" />
+      </Description>
+    </div>
+  ),
+};
+
 export const moreExamples: Story = {
+  parameters: { ...NO_SNAPSHOT },
   render: (args) => (
     <Description {...args}>
       <DescriptionRow label="Label:" value={'Value'} />
